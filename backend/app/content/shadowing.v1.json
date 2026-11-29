@@ -1,0 +1,449 @@
+{
+  "label": "AI tạo, chưa thẩm định",
+  "sets": [
+    {
+      "id": "daily",
+      "level": "A1",
+      "sentences": [
+        {
+          "id": "daily-1",
+          "sentence": "Good morning, how are you?",
+          "translation_vi": "Chào buổi sáng, bạn khỏe không?",
+          "chunks": [
+            {
+              "id": "daily-1-1",
+              "text": "Good morning,"
+            },
+            {
+              "id": "daily-1-2",
+              "text": "how are you?"
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "Good morning"
+          ]
+        },
+        {
+          "id": "daily-2",
+          "sentence": "I would like a cup of tea.",
+          "translation_vi": "Tôi muốn một tách trà.",
+          "chunks": [
+            {
+              "id": "daily-2-1",
+              "text": "I would like"
+            },
+            {
+              "id": "daily-2-2",
+              "text": "a cup of tea."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "cup of tea"
+          ]
+        },
+        {
+          "id": "daily-3",
+          "sentence": "Please wait at the door.",
+          "translation_vi": "Vui lòng chờ ở cửa.",
+          "chunks": [
+            {
+              "id": "daily-3-1",
+              "text": "Please wait"
+            },
+            {
+              "id": "daily-3-2",
+              "text": "at the door."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "at the door"
+          ]
+        },
+        {
+          "id": "daily-4",
+          "sentence": "We have breakfast at home.",
+          "translation_vi": "Chúng tôi ăn sáng ở nhà.",
+          "chunks": [
+            {
+              "id": "daily-4-1",
+              "text": "We have breakfast"
+            },
+            {
+              "id": "daily-4-2",
+              "text": "at home."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "have breakfast"
+          ]
+        },
+        {
+          "id": "daily-5",
+          "sentence": "Can you help me with this bag?",
+          "translation_vi": "Bạn giúp tôi với chiếc túi này được không?",
+          "chunks": [
+            {
+              "id": "daily-5-1",
+              "text": "Can you help me"
+            },
+            {
+              "id": "daily-5-2",
+              "text": "with this bag?"
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "help me"
+          ]
+        },
+        {
+          "id": "daily-6",
+          "sentence": "My sister lives near the park.",
+          "translation_vi": "Chị tôi sống gần công viên.",
+          "chunks": [
+            {
+              "id": "daily-6-1",
+              "text": "My sister lives"
+            },
+            {
+              "id": "daily-6-2",
+              "text": "near the park."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "near the park"
+          ]
+        },
+        {
+          "id": "daily-7",
+          "sentence": "Turn left at the corner.",
+          "translation_vi": "Rẽ trái ở góc đường.",
+          "chunks": [
+            {
+              "id": "daily-7-1",
+              "text": "Turn left"
+            },
+            {
+              "id": "daily-7-2",
+              "text": "at the corner."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "Turn left"
+          ]
+        },
+        {
+          "id": "daily-8",
+          "sentence": "See you after lunch.",
+          "translation_vi": "Hẹn gặp bạn sau bữa trưa.",
+          "chunks": [
+            {
+              "id": "daily-8-1",
+              "text": "See you"
+            },
+            {
+              "id": "daily-8-2",
+              "text": "after lunch."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "after lunch"
+          ]
+        },
+        {
+          "id": "daily-9",
+          "sentence": "Take a seat by the window.",
+          "translation_vi": "Mời bạn ngồi bên cửa sổ.",
+          "chunks": [
+            {
+              "id": "daily-9-1",
+              "text": "Take a seat"
+            },
+            {
+              "id": "daily-9-2",
+              "text": "by the window."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "Take a seat"
+          ]
+        },
+        {
+          "id": "daily-10",
+          "sentence": "I usually walk to school.",
+          "translation_vi": "Tôi thường đi bộ đến trường.",
+          "chunks": [
+            {
+              "id": "daily-10-1",
+              "text": "I usually walk"
+            },
+            {
+              "id": "daily-10-2",
+              "text": "to school."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "to school"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "level": "A2",
+      "sentences": [
+        {
+          "id": "work-1",
+          "sentence": "Please take notes during the meeting.",
+          "translation_vi": "Vui lòng ghi chép trong cuộc họp.",
+          "chunks": [
+            {
+              "id": "work-1-1",
+              "text": "Please take notes"
+            },
+            {
+              "id": "work-1-2",
+              "text": "during the meeting."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "take notes"
+          ]
+        },
+        {
+          "id": "work-2",
+          "sentence": "Could we meet on Monday morning?",
+          "translation_vi": "Chúng ta gặp nhau sáng thứ Hai được không?",
+          "chunks": [
+            {
+              "id": "work-2-1",
+              "text": "Could we meet"
+            },
+            {
+              "id": "work-2-2",
+              "text": "on Monday morning?"
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "Monday morning"
+          ]
+        },
+        {
+          "id": "work-3",
+          "sentence": "The train leaves in ten minutes.",
+          "translation_vi": "Tàu sẽ khởi hành sau mười phút nữa.",
+          "chunks": [
+            {
+              "id": "work-3-1",
+              "text": "The train leaves"
+            },
+            {
+              "id": "work-3-2",
+              "text": "in ten minutes."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "ten minutes"
+          ]
+        },
+        {
+          "id": "work-4",
+          "sentence": "Let me know when you arrive.",
+          "translation_vi": "Hãy báo tôi khi bạn đến.",
+          "chunks": [
+            {
+              "id": "work-4-1",
+              "text": "Let me know"
+            },
+            {
+              "id": "work-4-2",
+              "text": "when you arrive."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "Let me know"
+          ]
+        },
+        {
+          "id": "work-5",
+          "sentence": "We need a return ticket.",
+          "translation_vi": "Chúng tôi cần vé khứ hồi.",
+          "chunks": [
+            {
+              "id": "work-5-1",
+              "text": "We need"
+            },
+            {
+              "id": "work-5-2",
+              "text": "a return ticket."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "return ticket"
+          ]
+        },
+        {
+          "id": "work-6",
+          "sentence": "Check in at reception.",
+          "translation_vi": "Hãy đăng ký tại quầy lễ tân.",
+          "chunks": [
+            {
+              "id": "work-6-1",
+              "text": "Check in"
+            },
+            {
+              "id": "work-6-2",
+              "text": "at reception."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "Check in"
+          ]
+        },
+        {
+          "id": "work-7",
+          "sentence": "Please book a meeting room.",
+          "translation_vi": "Vui lòng đặt một phòng họp.",
+          "chunks": [
+            {
+              "id": "work-7-1",
+              "text": "Please book"
+            },
+            {
+              "id": "work-7-2",
+              "text": "a meeting room."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "meeting room"
+          ]
+        },
+        {
+          "id": "work-8",
+          "sentence": "The next stop is the airport.",
+          "translation_vi": "Điểm dừng tiếp theo là sân bay.",
+          "chunks": [
+            {
+              "id": "work-8-1",
+              "text": "The next stop"
+            },
+            {
+              "id": "work-8-2",
+              "text": "is the airport."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "next stop"
+          ]
+        },
+        {
+          "id": "work-9",
+          "sentence": "Please send me the final report.",
+          "translation_vi": "Vui lòng gửi cho tôi báo cáo cuối cùng.",
+          "chunks": [
+            {
+              "id": "work-9-1",
+              "text": "Please send me"
+            },
+            {
+              "id": "work-9-2",
+              "text": "the final report."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "final report"
+          ]
+        },
+        {
+          "id": "work-10",
+          "sentence": "We can talk after the presentation.",
+          "translation_vi": "Chúng ta có thể trao đổi sau bài thuyết trình.",
+          "chunks": [
+            {
+              "id": "work-10-1",
+              "text": "We can talk"
+            },
+            {
+              "id": "work-10-2",
+              "text": "after the presentation."
+            }
+          ],
+          "tips": [
+            "ə"
+          ],
+          "collocations": [
+            "after the presentation"
+          ]
+        }
+      ]
+    }
+  ],
+  "words": [
+    {
+      "id": "word-computer",
+      "text": "computer",
+      "translation_vi": "máy tính"
+    },
+    {
+      "id": "word-ticket",
+      "text": "ticket",
+      "translation_vi": "vé"
+    }
+  ]
+}

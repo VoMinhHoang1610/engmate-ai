@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
+from app.core.pronunciation import PronunciationSettings
+
 
 class Settings(BaseModel):
     """Validate credentials privately; mock is an explicit test configuration."""
@@ -39,6 +41,7 @@ class Settings(BaseModel):
     voice_vad_silence_ms: int = Field(default=900, ge=500, le=2000)
     voice_vad_threshold: float = Field(default=0.5, ge=0.1, le=0.9)
     blaze_api_key: SecretStr | None = None
+    pronunciation: PronunciationSettings = Field(default_factory=PronunciationSettings)
     blaze_tts_model: str = "v2.0_pro"
     blaze_stt_model: Literal["stt-async-1.0", "stt-async-1.5"] = "stt-async-1.5"
     blaze_stt_mode: Literal["batch", "realtime"] = "batch"
@@ -136,6 +139,11 @@ def get_settings() -> Settings:
         raise ValueError("Mock is test-only; configure LLM_PROVIDER=gemini.")
     return Settings.model_validate(
         {
+            "pronunciation": {
+                name: os.environ[f"PRONUNCIATION_{name.upper()}"]
+                for name in PronunciationSettings.model_fields
+                if f"PRONUNCIATION_{name.upper()}" in os.environ
+            },
             "app_name": os.getenv("APP_NAME", "EngMate-AI"),
             **(
                 {"avatar_storage_dir": os.environ["AVATAR_STORAGE_DIR"]}

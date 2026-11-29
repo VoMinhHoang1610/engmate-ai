@@ -25,6 +25,7 @@ def capabilities(request: Request) -> Record:
         "chat": settings.chat_configured,
         "streaming": settings.chat_configured,
         "speech": bool(settings.blaze_api_key),
+        "pronunciation_scoring": settings.pronunciation.ready(settings.blaze_api_key),
         "realtime": settings.voice_configured,
         "reason": (
             None

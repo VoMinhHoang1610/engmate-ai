@@ -1,5 +1,9 @@
 # Kiểm thử bản hội thoại
 
+## Agent P / 2026-11-29 — Giới hạn của Phát âm
+
+Phản hồi 413 sớm của middleware dùng chung không có `no-store` và chỉ chứa lỗi chung, không có dữ liệu cá nhân. Hành vi này nằm ngoài phạm vi tính năng.
+
 ## Agent P / 2026-11-20 — Đo 15+15 ca Settings
 
 **test chập chờn có sẵn, đã đo**. Phép đo chỉ chạy riêng `App.test.tsx:1183`, ca
