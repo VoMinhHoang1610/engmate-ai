@@ -1,5 +1,9 @@
 # Yêu cầu EngMate-AI — lớp học đối thoại TOEIC, 2026-10-18
 
+## Phát âm theo cụm · 08/12/2026
+
+Mục Phát âm giữ luồng STT tự đối chiếu khi capability chấm tắt. Khi được bật, bài shadowing chấm từng cụm 1–4 từ hoặc một từ đơn. Thu, nghe lại và điểm chỉ phục vụ buổi luyện. UI hiển thị “Gợi ý luyện tập”, feedback dưới dạng văn bản và nhãn cho âm bỏ sót. Điểm luyện câu được tính từ các cụm. Tiến độ TOEIC độc lập với hoạt động này.
+
 ## Năm mục học tập, ưu tiên Từ vựng — 15/11/2026 (duyệt có điều kiện)
 
 | Mã | Yêu cầu | Trạng thái |

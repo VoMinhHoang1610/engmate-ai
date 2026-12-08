@@ -1,5 +1,9 @@
 # Changelog
 
+## Phát âm theo cụm · 08/12/2026
+
+Thêm chế độ Shadowing theo cụm và Luyện từ đơn trong mục Phát âm, có kiểm capability. Người học có thể nghe mẫu thường/chậm, thu lại, xem điểm theo từ/âm và nghe lại bản thu trong màn. Preview có nhãn mô phỏng. Cổng A và B được kiểm ngoại tuyến. tính năng chấm vẫn tắt mặc định.
+
 ## Agent P / 2026-11-20 — Persona v8 và định dạng tin nhắn
 
 - Persona v8 đã commit ở `9c8d43e`; danh sách mặc định 10, tối đa 30 từ,

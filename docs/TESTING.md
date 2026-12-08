@@ -1,5 +1,18 @@
 # Kiểm thử bản hội thoại
 
+## Phát âm theo cụm · 08/12/2026
+
+Bản frontend hoàn thành 546/546 test với một worker, gồm 29 ca pronunciation. Coverage statements 88,57%, branches 80,81%, functions 85,11%, lines 91,69%. Prettier, ESLint, TypeScript và build đạt. Kiểm backend với MySQL cô lập trước đó đạt 396/396, coverage 93,42% toàn backend và 96,83% cho sáu module pronunciation.
+
+Đối chứng từng ca với Node 25.9.0, timeout 5.000 ms, sau một warm-up mỗi bản. Mỗi hàng ghi ba lượt đo bằng ms, theo trình tự xen kẽ C (7dae5c3) rồi B (workspace). Ca mở bài học đạt cả sáu lượt. Ca Settings dao động quanh ngưỡng ở cả hai bản.
+
+| Ca | C | B |
+|---|---|---|
+| Mở bài học và Blaze voice | 4077, 3831, 4075 | 4294, 4058, 4185 |
+| Khôi phục Settings | 4600, 4980, 5478 (timeout) | 4700, 5312 (timeout), 4819 |
+
+Ảnh trong `docs/assets/shadowing-20261208-*.png` là component preview chạy bằng dữ liệu mô phỏng. Mic/loa vật lý, mobile/iOS, scoring và TTS thật còn chờ kiểm chứng.
+
 ## Agent P / 2026-11-29 — Giới hạn của Phát âm
 
 Phản hồi 413 sớm của middleware dùng chung không có `no-store` và chỉ chứa lỗi chung, không có dữ liệu cá nhân. Hành vi này nằm ngoài phạm vi tính năng.

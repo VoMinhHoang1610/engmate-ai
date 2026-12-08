@@ -1,5 +1,9 @@
 # Quyết định kỹ thuật
 
+## Phát âm theo cụm · 08/12/2026
+
+Duyệt lịch sử A, giọng en-GB, strictness 0.3 và denoise tắt. Chỉ mở mic sau đồng ý. tự thu sau mẫu mặc định tắt. Khi mọi cụm đã có điểm, app lấy trung bình đều lượt thành công gần nhất và ghi “tính từ các cụm”. Retake bảo toàn điểm trước đó. Trước khi mở thật cần chốt bộ đếm lượt/giây bền qua restart, điều khoản dữ liệu, hợp đồng Blaze và ngân sách. Ngân sách gọi thật hiện bằng 0.
+
 **scope/voice**
 
 ## 2026-11-16 — Kiểm byte C1/C2 và tách test judge khỏi raw private
@@ -654,7 +658,7 @@ Khôi phục HoSo từ lịch sử Git, chuyển từ demo provider cũ sang API
 
 Theo yêu cầu mới, triển khai các màn của Figma Tutor journey trên React hiện có. Dùng linh thú trang đăng nhập thay orb trong bản mẫu; giữ token màu, nhịp bố cục, các orbit/ambient SVG và chuyển động nhẹ, không cài thêm thư viện giao diện. Chat/voice/auth dùng nguyên API và cơ chế bảo vệ hiện có.
 
-Backend hiện chưa có API đánh giá phát âm hoặc tiến độ học. Vì vậy, bài giảng và từ vựng là curriculum xác định, bài/từ hoàn thành được người học chủ động ghi nhận, lưu theo username trong localStorage. Không trình bày dữ liệu demo như kết quả thật; không hứa đồng bộ nhiều thiết bị. Nếu bổ sung đồng bộ, cần endpoint/schema có quyền sở hữu và kiểm thử riêng. Mọi yêu cầu thực hành được người học xem/gửi qua ô chat; không tự gọi provider khi chuyển tab.
+Tại thời điểm quyết định này, backend chưa có API đánh giá phát âm hoặc tiến độ học. Vì vậy, bài giảng và từ vựng là curriculum xác định, bài/từ hoàn thành được người học chủ động ghi nhận, lưu theo username trong localStorage. Không trình bày dữ liệu demo như kết quả thật; không hứa đồng bộ nhiều thiết bị. Nếu bổ sung đồng bộ, cần endpoint/schema có quyền sở hữu và kiểm thử riêng. Mọi yêu cầu thực hành được người học xem/gửi qua ô chat; không tự gọi provider khi chuyển tab.
 
 Prompt mới `persona.v5` định nghĩa cách giảng dạy chung cho text/voice, giữ quy tắc ngôn ngữ, chờ học viên trả lời trước khi nhận xét và không bịa điểm số. Không đổi provider/model local trong tác vụ giao diện.
 

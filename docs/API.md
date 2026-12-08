@@ -1,5 +1,9 @@
 # REST API EngMate-AI — hội thoại
 
+## Phát âm theo cụm · 08/12/2026
+
+Các route dưới `/api/pronunciation` yêu cầu phiên đăng nhập và capability `pronunciation_scoring`. `GET /catalog` trả câu, cụm, từ đơn và mẹo IPA. `POST /attempts` nhận JSON gồm `reference_id` và `chunk_id`, trả 201 cùng `attempt_id`. `POST /attempts/{attempt_id}` nhận body `audio/wav` PCM16 mono 16 kHz. UUID gắn với owner và nội dung. Kết quả có trạng thái `scored`, `retake` hoặc `processing`. Lỗi nghiệp vụ trả `detail.code`, `detail.message` và `Retry-After` khi có thời điểm mở lại.
+
 ## Từ vựng — lát cắt 2×50 trong worktree (16/11/2026)
 
 Đã có năm route sau trong mã feature, **đang chạy source-mount trong Docker demo

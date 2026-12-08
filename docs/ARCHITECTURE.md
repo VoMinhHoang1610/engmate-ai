@@ -1,5 +1,9 @@
 # Kiến trúc hội thoại EngMate-AI
 
+## Phát âm theo cụm · 08/12/2026
+
+Trong TutorWorkspace, capability `pronunciation_scoring` và lựa chọn của người học điều khiển việc mount Shadowing. Component dùng EnergyVad trên frame PCM của worklet, đóng WAV trong RAM rồi gửi qua route khởi tạo và route nhận audio. Cache nghe mẫu theo cụm, giọng và tốc độ nằm trong bộ nhớ của màn luyện. Khi hủy hoặc rời màn, client dừng capture, playback và request, thu hồi URL cục bộ. Phiên preview dùng dữ liệu mô phỏng. Xem [thiết kế shadowing](PRONUNCIATION_SHADOWING_20261129.md).
+
 ## Module từ vựng — mã lát cắt 2×50, Docker demo source-mount, chưa build/deploy image (xác nhận lần cuối 16/11/2026)
 
 - `backend/app/content/vocabulary.v1.json` → schema/loader
