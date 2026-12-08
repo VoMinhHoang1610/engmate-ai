@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chat } from '../Chat';
+import { Shadowing } from '../pronunciation/Shadowing';
 import { BieuTuong } from '../components/BieuTuong';
 import { docVanBan, dungDoc } from '../speech/audio';
 import { activateSpeechPreferences } from '../speech/preferences';
@@ -44,6 +45,8 @@ interface Props {
 
 export function TutorWorkspace(props: Props) {
   const { account, capabilities, conversations, selected, busy, error } = props;
+  const [shadowing, setShadowing] = useState(false);
+  const showShadowing = Boolean(capabilities?.pronunciation_scoring && shadowing);
   useLayoutEffect(() => {
     activateSpeechPreferences(account.username);
     return () => {
@@ -619,7 +622,21 @@ export function TutorWorkspace(props: Props) {
                     </div>
                   </>
                 )}
-                {view === 'pronunciation' && (
+                {view === 'pronunciation' && capabilities?.pronunciation_scoring && (
+                  <button
+                    className="tutor-button"
+                    disabled={recording.active || audioBusy}
+                    onClick={() => {
+                      audioAbort.current?.abort();
+                      dungDoc();
+                      setShadowing(!shadowing);
+                    }}
+                  >
+                    {shadowing ? 'Quay lại tự đối chiếu' : 'Shadowing theo cụm / Luyện từ đơn'}
+                  </button>
+                )}
+                {view === 'pronunciation' && showShadowing && <Shadowing key={account.username} />}
+                {view === 'pronunciation' && !showShadowing && (
                   <label className="practice-topic">
                     Chủ đề giao tiếp
                     <select
@@ -639,7 +656,7 @@ export function TutorWorkspace(props: Props) {
                     <span>Câu mẫu và cụm từ giao tiếp; nội dung TOEIC nằm trong từng bài học.</span>
                   </label>
                 )}
-                {view === 'pronunciation' && (
+                {view === 'pronunciation' && !showShadowing && (
                   <>
                     <article className="tutor-card phrase-card">
                       <span className="eyebrow">CÂU LUYỆN TẬP</span>

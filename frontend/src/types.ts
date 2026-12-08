@@ -3,6 +3,7 @@ export interface Account {
   email: string;
 }
 export interface Capabilities {
+  pronunciation_scoring?: boolean;
   provider: 'mock' | 'blaze' | 'openai' | 'gemini';
   streaming?: boolean;
   is_mock: boolean;

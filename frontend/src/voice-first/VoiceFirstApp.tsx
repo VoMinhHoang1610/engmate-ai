@@ -16,6 +16,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { applyTheme, readTheme } from '../theme';
+import { Shadowing } from '../pronunciation/Shadowing';
 import { BottomTabBar, SidebarNav, type MatePage } from './SidebarNav';
 import { ChatInput, ChipSuggestion, IconButton, Orb, VoiceButton } from './components';
 import { ExploreView, ProgressView, PronunciationView, RoadmapView } from './LearningViews';
@@ -302,7 +303,10 @@ export default function VoiceFirstApp() {
                 ) : page === 'roadmap' ? (
                   <RoadmapView onStartLesson={startVoice} />
                 ) : page === 'pronunciation' ? (
-                  <PronunciationView />
+                  <>
+                    <PronunciationView />
+                    <Shadowing preview />
+                  </>
                 ) : page === 'progress' ? (
                   <ProgressView />
                 ) : page === 'explore' ? (

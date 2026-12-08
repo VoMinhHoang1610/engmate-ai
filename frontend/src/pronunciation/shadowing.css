@@ -1,0 +1,83 @@
+.shadowing {
+  display: grid;
+  gap: 1rem;
+  max-width: 54rem;
+  margin: 1rem auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: inherit;
+  border: 1px solid #81949c;
+  border-radius: 1rem;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+}
+.shadowing h2,
+.shadowing h3,
+.shadowing p {
+  margin: 0.25em 0;
+}
+.shadow-controls,
+.shadowing nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.shadow-controls label {
+  display: grid;
+  gap: 0.35rem;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.shadowing select,
+.shadowing button {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  font: inherit;
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  max-width: 100%;
+}
+.shadowing button {
+  cursor: pointer;
+  width: fit-content;
+}
+.shadowing button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.shadowing :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.shadow-stage,
+.shadowing article {
+  border-inline-start: 4px solid #309481;
+  padding: 0.8rem 1rem;
+  background: rgba(57, 151, 132, 0.1);
+}
+.shadow-stage {
+  display: grid;
+  gap: 0.65rem;
+}
+.shadow-stage h3 {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+}
+.shadowing label {
+  display: block;
+}
+.shadowing audio {
+  max-width: 100%;
+}
+.shadowing .shadow-deleted {
+  border-inline-start: 3px solid #bb7042;
+  padding-inline-start: 0.5rem;
+  font-weight: bold;
+}
+.shadowing [role='alert'] {
+  font-weight: 600;
+}
+.shadowing * {
+  overflow-wrap: anywhere;
+}
