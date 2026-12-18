@@ -151,11 +151,17 @@ async def test_prepare_composes_private_lesson_in_order(
         turn = service.prepare(1, 7, data)
     assert isinstance(turn, PendingTurn)
     lesson = find_lesson(LESSON_ID)[1]
-    payload = {"phase": phase, "lesson": lesson.model_dump(exclude={"checks"})}
+    payload = {
+        "phase": phase,
+        "coach_directive": learning.PHASE_COACH_DIRECTIVES[phase],
+        "lesson": lesson.model_dump(exclude={"checks"}),
+    }
     expected = (
         read_prompt(conversations.PROMPT_PATH)
         + "\n"
         + read_prompt(learning.LESSON_PROMPT_PATH)
+        + "\n"
+        + read_prompt(learning.TOEIC_COACH_PROMPT_PATH)
         + "\n"
         + json.dumps(payload, ensure_ascii=False)
     )

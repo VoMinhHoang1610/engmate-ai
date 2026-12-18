@@ -826,11 +826,11 @@ export function Chat({
         {identity && !open && (
           <p className="muted">Hội thoại đã kết thúc. Bạn vẫn có thể đọc lại lịch sử.</p>
         )}
-        <p className="chat-disclaimer">
-          {capabilities?.is_mock
-            ? 'Chế độ kiểm thử: câu trả lời là mock, chưa phải AI thật.'
-            : 'Mate có thể mắc lỗi. Hãy kiểm tra thông tin quan trọng.'}
-        </p>
+        {capabilities?.is_mock && (
+          <p className="chat-disclaimer">
+            Chế độ kiểm thử: câu trả lời là mock, chưa phải AI thật.
+          </p>
+        )}
       </div>
     </section>
   );

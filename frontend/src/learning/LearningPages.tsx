@@ -55,7 +55,6 @@ function LearningPage({
   return (
     <section className="tutor-page learning-page">
       <header className="tutor-page-heading">
-        <p className="eyebrow">KHÔNG GIAN HỌC TẬP</p>
         <h1>{title}</h1>
         <p>{description}</p>
       </header>

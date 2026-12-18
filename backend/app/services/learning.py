@@ -26,6 +26,31 @@ from app.services.curriculum import all_lessons, course, find_lesson
 
 LESSON_PROMPT_VERSION = "toeic.v1"
 LESSON_PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "lesson.v1.txt"
+TOEIC_COACH_PROMPT_PATH = (
+    Path(__file__).resolve().parents[1] / "prompts" / "toeic-coach.v1.txt"
+)
+PHASE_COACH_DIRECTIVES = {
+    0: (
+        "Khởi động: chủ động chào ngắn, nêu mục tiêu kỹ năng của bài "
+        "và mời người học trả lời ngay câu hỏi mở đầu."
+    ),
+    1: (
+        "Giảng mẫu câu: giải thích ngắn gọn cấu trúc cùng 1 mẹo thi TOEIC sát bài, "
+        "làm mẫu 1 câu tiếng Anh rồi mời người học đặt 1 câu biến thể."
+    ),
+    2: (
+        "Luyện có hướng dẫn: đưa từng yêu cầu luyện tập, sửa tối đa 1 lỗi trọng tâm "
+        "mỗi lượt và cho người học nói lại ngay."
+    ),
+    3: (
+        "Đối thoại thực chiến: nhập vai đối tác trong tình huống TOEIC, "
+        "đặt câu hỏi nối tiếp tự nhiên và nhắc mẹo paraphrase khi cần."
+    ),
+    4: (
+        "Tổng kết & tự kiểm tra: mời người học vận dụng mẫu câu ở ngữ cảnh mới, "
+        "tóm tắt 1 điểm mạnh cùng 1 điểm cần chú ý rồi nhắc làm bài kiểm tra."
+    ),
+}
 MIN_PRACTICE_TURNS = 3
 GOAL_STAGE_INDEX = {450: 1, 650: 2, 800: 3, 900: 4, 990: 4}
 NEXT_COMMANDS = (
@@ -195,10 +220,16 @@ def learning_context(
         if phase != row["Phase"]:
             _update(repo.connection, progress, user_id, LessonId=lesson_id, Phase=phase)
     material = lesson.model_dump(exclude={"checks"})
-    payload = {"phase": phase, "lesson": material}
+    payload = {
+        "phase": phase,
+        "coach_directive": PHASE_COACH_DIRECTIVES.get(phase, PHASE_COACH_DIRECTIVES[0]),
+        "lesson": material,
+    }
     return (
         "\n"
         + read_prompt(LESSON_PROMPT_PATH)
+        + "\n"
+        + read_prompt(TOEIC_COACH_PROMPT_PATH)
         + "\n"
         + json.dumps(payload, ensure_ascii=False)
     )

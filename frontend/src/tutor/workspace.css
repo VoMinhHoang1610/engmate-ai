@@ -40,7 +40,11 @@
   --violet: var(--workspace-violet);
   --ink: var(--workspace-on-primary);
   --success: #18754c;
+  --workspace-success-soft: #e9f9f0;
+  --workspace-success-line: #34a86e;
   --danger: #bd343b;
+  --workspace-danger-soft: #fdeeee;
+  --workspace-danger-line: #dc4c54;
   color: var(--workspace-text);
   background: var(--workspace-bg);
   color-scheme: light;
@@ -79,7 +83,11 @@
   --workspace-amber-soft: #3b3020;
   --workspace-amber-line: #8b6c38;
   --success: #80cba5;
+  --workspace-success-soft: #133526;
+  --workspace-success-line: #3d9a6d;
   --danger: #f69ca2;
+  --workspace-danger-soft: #3c1920;
+  --workspace-danger-line: #c9525a;
   color-scheme: dark;
 }
 
@@ -305,7 +313,8 @@
 }
 @media (min-width: 768px) {
   .workspace-sidebar[data-expanded='false'] .workspace-sidebar-brand {
-    flex: 0 0 41px;
+    flex: 0 0 46px;
+    justify-content: center;
     gap: 0;
   }
   .workspace-sidebar[data-expanded='false'] .workspace-sidebar-top {
@@ -315,29 +324,38 @@
 .workspace-sidebar-top {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 38px;
+  gap: 8px;
+  min-height: 46px;
 }
 .workspace-sidebar-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-width: 41px;
+  min-width: 44px;
   flex: 1;
-  min-height: 38px;
-  padding: 0 7px;
+  min-height: 46px;
+  padding: 2px 6px;
   color: var(--workspace-text);
   background: transparent;
   white-space: nowrap;
 }
 .workspace-sidebar-brand .logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 0;
-  width: 27px;
-  flex: 0 0 27px;
+  width: 34px;
+  height: 42px;
+  flex: 0 0 34px;
 }
 .workspace-sidebar-brand .logo-mark {
-  width: 27px;
-  height: 33px;
+  display: block;
+  width: 34px;
+  height: 42px;
+  object-fit: contain;
+}
+:root[data-theme='dark'] .workspace-sidebar-brand .logo-mark {
+  filter: drop-shadow(0 0 6px rgba(138, 178, 255, 0.28));
 }
 .workspace-sidebar-brand .logo-copy {
   display: none;
@@ -363,8 +381,8 @@
   flex-direction: column;
   gap: 4px;
   min-height: 0;
-  overflow: auto;
-  flex: 1 0 auto;
+  overflow-y: auto;
+  flex: 1 1 auto;
 }
 .workspace-shell.workspace-shell.workspace-shell .workspace-nav-item {
   display: flex;
@@ -661,24 +679,39 @@
   font-size: 15px;
 }
 .workspace-shell.workspace-shell.workspace-shell .conversation-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
   max-width: 560px;
-  padding: 20px 4px;
+  padding: 24px 12px;
   margin: auto;
   color: var(--workspace-muted);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.65;
 }
 .workspace-shell.workspace-shell.workspace-shell .conversation-empty .teacher-mate {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 16px;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 8px;
+  transform: none;
 }
-.workspace-shell.workspace-shell.workspace-shell .conversation-empty .teacher-mate > .mate {
-  width: 88px;
-  height: 88px;
+.workspace-shell.workspace-shell.workspace-shell .conversation-empty .teacher-mate > .mate,
+.workspace-shell.workspace-shell.workspace-shell .conversation-empty .teacher-mate svg {
+  width: 96px;
+  height: 96px;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
 }
 .workspace-shell.workspace-shell.workspace-shell .conversation-empty h2 {
+  margin: 0;
   color: var(--workspace-text);
-  font-size: 16px;
+  font-size: 18px;
+}
+.workspace-shell.workspace-shell.workspace-shell .conversation-empty p {
+  margin: 0;
 }
 .workspace-shell.workspace-shell.workspace-shell .tutor-chat-empty .chat-top {
   display: none;
@@ -1292,17 +1325,22 @@
     color: var(--workspace-text);
   }
   .workspace-mobile-bar .logo {
-    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
   }
   .workspace-mobile-bar .logo-mark {
-    width: 24px;
-    height: 30px;
+    display: block;
+    width: 28px;
+    height: 34px;
+    object-fit: contain;
   }
   .workspace-shell.workspace-shell.workspace-shell .workspace-mobile-toggle {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border: 1px solid var(--workspace-line);
     border-radius: 8px;
     background: var(--workspace-bg);
@@ -1546,7 +1584,8 @@
 
 /* Learning and account surfaces use the same visual hierarchy as the chat. */
 :root .workspace-shell.workspace-shell.workspace-shell .course-studio .chat-panel {
-  height: clamp(280px, calc(100dvh - 360px), 600px);
+  height: clamp(540px, calc(100dvh - 120px), 780px);
+  min-height: 540px;
   border-radius: var(--card-radius);
 }
 :root .workspace-shell.workspace-shell.workspace-shell .tutor-page-heading h1 {

@@ -271,29 +271,31 @@
   text-align: left;
 }
 .workspace-shell .workspace-welcome > p {
-  margin: 0;
-  max-width: 320px;
-  font-size: 14px;
-}
-.workspace-shell .workspace-welcome-badge {
-  background: transparent;
-  padding: 0;
+  margin: 8px 0 0;
+  max-width: 420px;
+  font-size: 15px;
+  line-height: 1.65;
   color: var(--workspace-muted);
-  font-size: 12px;
-  letter-spacing: 0.14em;
 }
 .workspace-shell .workspace-welcome h1 {
-  font-size: clamp(30px, 4vw, 44px);
-  letter-spacing: -0.045em;
+  font-size: clamp(32px, 4vw, 44px);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.workspace-shell.workspace-shell.workspace-shell .tutor-chat-empty > .chat-top {
+  display: none;
 }
 .workspace-shell.workspace-shell.workspace-shell
   .tutor-chat-empty:not([data-voice-active='true'])
   .chat-messages {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(230px, 0.8fr);
-  gap: 0 24px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.85fr);
+  gap: 24px 40px;
+  max-width: 1040px;
+  width: 100%;
+  margin-inline: auto;
   align-content: center;
-  padding: 36px 24px;
+  padding: 40px 32px;
 }
 .mate-live-welcome-orb {
   grid-column: 2;
@@ -653,10 +655,7 @@
   }
   .workspace-shell .workspace-starters {
     justify-content: center;
-    margin-top: 12px;
-  }
-  .workspace-shell.workspace-shell.workspace-shell .workspace-starters > :last-child {
-    display: none;
+    margin-top: 16px;
   }
   .workspace-shell .workspace-progress-strip {
     margin-top: 12px;
@@ -743,6 +742,26 @@
 .workspace-shell.workspace-shell.workspace-shell .tutor-live-teacher {
   min-height: 0;
   overflow-y: auto;
+}
+.workspace-shell.workspace-shell.workspace-shell .course-studio .tutor-live-teacher {
+  grid-template-columns: minmax(0, 1fr) 168px;
+  align-content: start;
+  align-items: center;
+  gap: 18px;
+  padding: 24px 20px;
+}
+.workspace-shell.workspace-shell.workspace-shell .course-studio .tutor-live-teacher > .em-orb {
+  --em-size: 160px;
+}
+.workspace-shell.workspace-shell.workspace-shell .course-studio .tutor-live-teacher h3 {
+  font-size: 20px;
+}
+.workspace-shell.workspace-shell.workspace-shell
+  .course-studio
+  .tutor-live-teacher
+  .mate-current-caption {
+  font-size: 15px;
+  line-height: 1.65;
 }
 .workspace-shell .practice-topic {
   display: grid;
@@ -843,8 +862,8 @@
   box-shadow: none;
 }
 .workspace-sidebar-inner {
-  padding: 24px 16px 16px;
-  gap: 24px;
+  padding: 18px 14px 14px;
+  gap: 14px;
 }
 .workspace-sidebar-brand {
   gap: 12px;

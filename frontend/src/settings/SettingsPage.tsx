@@ -63,17 +63,13 @@ export function SettingsPage({
         {/* Section 1: Giao diện & Trải nghiệm */}
         <section className="tutor-card settings-card">
           <div className="settings-section-head">
-            <span className="eyebrow">
-              <i /> GIAO DIỆN & TRẢI NGHIỆM
-            </span>
             <h2>Hiển thị & Chuyển động</h2>
-            <p>Tùy chọn 2 màu nền tối giản: Nền Trắng (mặc định) và Nền Đen.</p>
           </div>
 
           <div className="settings-item">
             <div className="settings-item-copy">
               <strong>Màu nền giao diện</strong>
-              <span>Chỉ gồm 2 tùy chọn Nền Trắng (mặc định) hoặc Nền Đen.</span>
+              <span>Chọn Nền Trắng hoặc Nền Đen.</span>
             </div>
             <div className="settings-pill-selector">
               <button

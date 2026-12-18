@@ -5,6 +5,13 @@ import type { CheckResult, LearningLesson, LessonProgress } from './types';
 import './learning.css';
 
 const learningPhases = ['Khởi động', 'Mate giảng', 'Luyện cùng', 'Đối thoại', 'Tự kiểm tra'];
+const phaseActionGuides = [
+  'Đọc nhanh tình huống bên dưới rồi trả lời câu hỏi mở đầu của Mate bằng giọng nói hoặc khung chat.',
+  'Xem cấu trúc trọng tâm và ví dụ, sau đó thử đặt 1 câu tương tự để Mate sửa ngay.',
+  'Luyện lần lượt từng câu thực hành dưới đây cùng Mate; mở thêm bài nghe/đọc nếu cần.',
+  'Đóng vai trực tiếp với Mate trong tình huống công việc thực tế để rèn phản xạ.',
+  'Đảm bảo đủ 3 lượt luyện cùng Mate và chọn đáp án đúng cho tất cả câu hỏi bên dưới.',
+];
 
 interface Props {
   lesson: LearningLesson;
@@ -121,7 +128,6 @@ export function LessonGuide({
         <span role="status">
           {progress.completed ? '✓ Đã hoàn thành' : `Đã luyện ${progress.practice_turns} lượt`}
         </span>
-        <small>Nghe, nói và luyện lại cùng Mate</small>
       </div>
       <nav className="learning-phase-steps" aria-label="Các bước của buổi học">
         {learningPhases.map((name, index) => (
@@ -139,15 +145,14 @@ export function LessonGuide({
       </nav>
 
       <div className="learning-phase-body">
+        <p className="learning-step-guide">
+          <strong>Bước {phase + 1}:</strong> {phaseActionGuides[phase]}
+        </p>
         {phase === 0 && (
           <>
             <h3>Cùng Mate bắt đầu</h3>
             <p>{lesson.situation}</p>
             <blockquote>{lesson.opening}</blockquote>
-            <p className="learning-fine-print">
-              Bật micro, nói câu trả lời đầu tiên để Mate bắt đầu hướng dẫn. Bạn cũng có thể gõ
-              trong khung chat.
-            </p>
           </>
         )}
         {phase === 1 && (
@@ -224,11 +229,6 @@ export function LessonGuide({
         {phase === 4 && (
           <>
             <h3>Tự kiểm tra sau buổi học</h3>
-            <p className="learning-fine-print">
-              Để hoàn thành: luyện ít nhất 3 lượt trả lời thực tế với Mate và trả lời đúng tất cả
-              câu kiểm tra. Đây là kiểm tra kiến thức của bài, không phải điểm TOEIC hay điểm phát
-              âm.
-            </p>
             <details className="learning-check-details" open>
               <summary>Làm bài kiểm tra ({lesson.checks.length} câu)</summary>
               <form onSubmit={(event) => void check(event)} className="learning-check-form">
@@ -247,23 +247,47 @@ export function LessonGuide({
                         ) : (
                           <blockquote lang="en">{question.stimulus}</blockquote>
                         ))}
-                      {question.options.map((option, choice) => (
-                        <label key={choice} className="learning-answer">
-                          <input
-                            type="radio"
-                            name={`${lesson.id}-${question.id}`}
-                            value={choice}
-                            checked={answers[question.id] === choice}
-                            onChange={() => {
-                              setAnswers((old) => ({ ...old, [question.id]: choice }));
-                              setResult(null);
-                            }}
-                          />
-                          <span>
-                            {String.fromCharCode(65 + choice)}. {option}
-                          </span>
-                        </label>
-                      ))}
+                      {question.options.map((option, choice) => {
+                        const isChosen = answers[question.id] === choice;
+                        const answerState = !feedback
+                          ? undefined
+                          : choice === feedback.answer
+                            ? 'correct'
+                            : isChosen && !feedback.correct
+                              ? 'wrong'
+                              : undefined;
+                        return (
+                          <label
+                            key={choice}
+                            className="learning-answer"
+                            data-answer-state={answerState}
+                          >
+                            <input
+                              type="radio"
+                              name={`${lesson.id}-${question.id}`}
+                              value={choice}
+                              checked={isChosen}
+                              onChange={() => {
+                                setAnswers((old) => ({ ...old, [question.id]: choice }));
+                                setResult(null);
+                              }}
+                            />
+                            <span>
+                              {String.fromCharCode(65 + choice)}. {option}
+                            </span>
+                            {answerState === 'correct' && (
+                              <span className="learning-answer-mark" aria-hidden="true">
+                                ✓
+                              </span>
+                            )}
+                            {answerState === 'wrong' && (
+                              <span className="learning-answer-mark" aria-hidden="true">
+                                ✕
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })}
                       {feedback && (
                         <p className={feedback.correct ? 'learning-success' : 'learning-error'}>
                           <strong>

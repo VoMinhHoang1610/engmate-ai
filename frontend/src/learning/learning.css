@@ -558,13 +558,13 @@
   border: 0;
   background: transparent;
   color: var(--muted);
-  padding: 8px 2px;
-  font-size: 10px;
-  line-height: 1.5;
+  padding: 8px 4px;
+  font-size: 11px;
+  line-height: 1.4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   border-bottom: 2px solid var(--border);
 }
 .learning-phase-steps button > span {
@@ -582,6 +582,19 @@
 }
 .learning-phase-body {
   font-size: 13px;
+}
+.learning-step-guide {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--workspace-blue-line, var(--border));
+  border-radius: 10px;
+  background: var(--workspace-blue-soft, var(--brand-soft));
+  color: var(--workspace-text, var(--text));
+  font-size: 13px;
+  line-height: 1.55;
+}
+.learning-step-guide strong {
+  color: var(--workspace-blue, var(--cyan));
 }
 .learning-phase-body h3 {
   font-size: 15px;
@@ -675,23 +688,42 @@
 }
 .learning-answer {
   display: flex;
+  flex-direction: row;
   gap: 10px;
-  align-items: start;
-  padding: 10px;
-  margin: 4px 0;
-  border-radius: 9px;
+  align-items: center;
+  padding: 12px 14px;
+  margin: 6px 0;
+  border-radius: 10px;
   border: 1px solid var(--border);
   cursor: pointer;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 .learning-answer:has(input:checked) {
   background: var(--brand-soft);
   border-color: var(--cyan);
 }
+.learning-answer[data-answer-state='correct'] {
+  background: var(--workspace-success-soft, rgba(24, 117, 76, 0.14));
+  border-color: var(--workspace-success-line, var(--success));
+  color: var(--success);
+  font-weight: 600;
+}
+.learning-answer[data-answer-state='wrong'] {
+  background: var(--workspace-danger-soft, rgba(189, 52, 59, 0.14));
+  border-color: var(--workspace-danger-line, var(--danger));
+  color: var(--danger);
+  font-weight: 600;
+}
+.learning-answer-mark {
+  margin-left: auto;
+  font-weight: 700;
+}
 .learning-answer input {
-  margin: 4px 0 0;
+  margin: 0;
+  width: 18px;
+  height: 18px;
   accent-color: var(--cyan);
-  flex: 0 0 auto;
+  flex: 0 0 18px;
 }
 .learning-guide-footer {
   display: flex;
@@ -703,12 +735,14 @@
   margin-top: 18px;
 }
 .learning-guide-footer .tutor-button {
-  font-size: 12px;
-  padding: 9px 12px;
+  font-size: 13px;
+  padding: 9px 14px;
+  white-space: nowrap;
 }
 .learning-guide-footer > span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 :root[data-theme='light'] .learning-error {
   color: #ad2336;

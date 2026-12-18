@@ -587,7 +587,6 @@ export function Shadowing({ preview = false }: { preview?: boolean }) {
           {preview && (
             <strong className="shadow-badge is-preview">Mô phỏng · không sử dụng micro</strong>
           )}
-          <small className="shadow-badge">AI tạo, chưa thẩm định</small>
         </div>
       </header>
 

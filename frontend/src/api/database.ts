@@ -29,12 +29,51 @@ async function boundedFetch(path: string, options: RequestInit = {}): Promise<Re
     window.clearTimeout(timer);
   }
 }
-try {
-  // A new page starts at login; account data remains durable in MySQL.
-  sessionStorage.removeItem('engmate-session');
-} catch {
-  /* Storage may be disabled; authentication still works in memory. */
+const SESSION_STORAGE_KEY = 'engmate-session';
+
+function readStoredSession(): Session | null {
+  for (const store of [() => window.localStorage, () => window.sessionStorage]) {
+    try {
+      const raw = store().getItem(SESSION_STORAGE_KEY);
+      if (!raw) continue;
+      const parsed: unknown = JSON.parse(raw);
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        typeof (parsed as Session).access_token === 'string' &&
+        (parsed as Session).access_token.length > 0 &&
+        typeof (parsed as Session).refresh_token === 'string' &&
+        (parsed as Session).refresh_token.length > 0
+      ) {
+        return {
+          access_token: (parsed as Session).access_token,
+          refresh_token: (parsed as Session).refresh_token,
+        };
+      }
+      store().removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      try {
+        store().removeItem(SESSION_STORAGE_KEY);
+      } catch {
+        /* Storage may be disabled; authentication still works in memory. */
+      }
+    }
+  }
+  return null;
 }
+
+function writeStoredSession(value: Session | null) {
+  for (const store of [() => window.localStorage, () => window.sessionStorage]) {
+    try {
+      if (value) store().setItem(SESSION_STORAGE_KEY, JSON.stringify(value));
+      else store().removeItem(SESSION_STORAGE_KEY);
+    } catch {
+      /* Storage may be disabled; authentication still works in memory. */
+    }
+  }
+}
+
+session = readStoredSession();
 
 export function hasSession() {
   return Boolean(session);
@@ -46,6 +85,7 @@ export function saveSession(value: Session | null) {
 }
 function persistSession(value: Session | null) {
   session = value;
+  writeStoredSession(value);
   window.dispatchEvent(new Event('engmate-session'));
 }
 export function authHeaders(): Record<string, string> {

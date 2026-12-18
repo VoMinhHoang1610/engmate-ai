@@ -382,7 +382,6 @@ export function TutorWorkspace(props: Props) {
       <div className="workspace-body">
         <header className="workspace-topbar">
           <div className="workspace-context">
-            <span>Không gian học tập</span>
             <strong>
               {view === 'course'
                 ? 'Lớp học TOEIC'
@@ -433,7 +432,6 @@ export function TutorWorkspace(props: Props) {
                   onDraftChange={setDraft}
                   welcome={
                     <div className="workspace-welcome">
-                      <span className="workspace-welcome-badge">MATE LẮNG NGHE</span>
                       <h1>Nói cùng Mate</h1>
                       <p>Một cuộc trò chuyện nhỏ, thêm chút tự tin.</p>
                       <div className="workspace-starters">
@@ -495,11 +493,10 @@ export function TutorWorkspace(props: Props) {
               </>
             ) : (
               <section className="tutor-page">
-                {!['roadmap', 'lesson', 'setup', 'progress'].includes(view) && (
+                {!['roadmap', 'lesson', 'setup', 'progress', 'course'].includes(view) && (
                   <header className="tutor-page-heading">
-                    <span className="eyebrow">{pageHeading[0]}</span>
                     <h1>{pageHeading[1]}</h1>
-                    <p>{pageHeading[2]}</p>
+                    {pageHeading[2] && <p>{pageHeading[2]}</p>}
                   </header>
                 )}
                 {['profile', 'settings', 'summary'].includes(view) && (
@@ -572,13 +569,6 @@ export function TutorWorkspace(props: Props) {
                 )}
                 {view === 'course' && courseLesson && (
                   <>
-                    <div className="course-help">
-                      <span>
-                        Nói “Mate next step” hoặc “Mate previous step”. Chọn tiếng Việt trong menu
-                        âm thanh nếu muốn hỏi bằng tiếng Việt.
-                      </span>
-                      <span>Tiến độ lưu vào tài khoản của bạn.</span>
-                    </div>
                     {!capabilities?.realtime && (
                       <p role="status">
                         Giọng nói chưa sẵn sàng. Bạn vẫn có thể gõ để học với Mate.{' '}

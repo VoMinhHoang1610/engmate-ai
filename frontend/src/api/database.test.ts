@@ -3,7 +3,7 @@ import { api, apiFetch, authenticate, authHeaders, hasSession, saveSession } fro
 
 beforeEach(() => saveSession(null));
 describe('authenticated database transport', () => {
-  it('keeps tokens in memory and attaches a bearer to private calls', async () => {
+  it('persists tokens across reload, attaches a bearer, and clears storage on logout', async () => {
     const tokens = { access_token: 'access', refresh_token: 'refresh' };
     const fetch = vi
       .fn()
@@ -12,22 +12,31 @@ describe('authenticated database transport', () => {
     await authenticate(false, { identifier: 'learner', password: 'private-password' });
     expect(hasSession()).toBe(true);
     expect(authHeaders()).toEqual({ Authorization: 'Bearer access' });
-    expect(sessionStorage.getItem('engmate-session')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('engmate-session') ?? 'null')).toEqual(tokens);
     expect(await api('/me')).toEqual(tokens);
     expect(fetch.mock.calls.at(-1)?.[1].headers.Authorization).toBe('Bearer access');
     saveSession(null);
     expect(hasSession()).toBe(false);
+    expect(localStorage.getItem('engmate-session')).toBeNull();
+    expect(sessionStorage.getItem('engmate-session')).toBeNull();
   });
-  it('starts a new page without restoring an older browser session', async () => {
-    sessionStorage.setItem(
+  it('restores a valid stored session on page reload and ignores malformed storage', async () => {
+    localStorage.setItem(
       'engmate-session',
       JSON.stringify({ access_token: 'previous', refresh_token: 'previous-refresh' }),
     );
     vi.resetModules();
-    const freshPage = await import('./database');
-    expect(freshPage.hasSession()).toBe(false);
-    expect(freshPage.authHeaders()).toEqual({});
-    expect(sessionStorage.getItem('engmate-session')).toBeNull();
+    const restored = await import('./database');
+    expect(restored.hasSession()).toBe(true);
+    expect(restored.authHeaders()).toEqual({ Authorization: 'Bearer previous' });
+
+    localStorage.setItem('engmate-session', 'not-valid-json');
+    sessionStorage.removeItem('engmate-session');
+    vi.resetModules();
+    const cleaned = await import('./database');
+    expect(cleaned.hasSession()).toBe(false);
+    expect(cleaned.authHeaders()).toEqual({});
+    expect(localStorage.getItem('engmate-session')).toBeNull();
   });
   it('rotates once when concurrent private calls have expired access', async () => {
     saveSession({ access_token: 'old', refresh_token: 'refresh' });

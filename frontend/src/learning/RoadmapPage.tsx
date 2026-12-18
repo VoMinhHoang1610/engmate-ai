@@ -28,7 +28,6 @@ export function RoadmapPage({ onStudy, progressOnly = false }: Props) {
   return (
     <section className="tutor-page learning-page" aria-labelledby="roadmap-title">
       <header className="tutor-page-heading">
-        <p className="eyebrow">MỖI NGÀY MỘT BƯỚC CÙNG MATE</p>
         <h1 id="roadmap-title">
           {progressOnly ? 'Tiến độ học TOEIC' : 'Lộ trình TOEIC bằng giọng nói'}
         </h1>
