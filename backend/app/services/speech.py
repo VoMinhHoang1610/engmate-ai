@@ -307,10 +307,15 @@ class SpeechService:
             logger.warning("speech_failure operation=tts_job reason=timeout")
             raise HTTPException(504, "Blaze TTS job timed out.") from exc
 
-    async def transcribe(
-        self, content: bytes, content_type: str, language: SpeechLanguage
-    ) -> STTResponse:
-        """Send a bounded audio file and extract the documented transcript."""
+    async def transcribe_with_confidence(
+        self,
+        content: bytes,
+        content_type: str,
+        language: SpeechLanguage,
+        *,
+        prompt: str | None = None,
+    ) -> tuple[str, float | None]:
+        """Send a bounded audio file and return (transcript, optional_confidence)."""
         timing = VoiceTimings()
         if not content:
             raise HTTPException(422, "Audio file is empty.")
@@ -320,25 +325,44 @@ class SpeechService:
         extension = AUDIO_TYPES.get(mime)
         if extension is None:
             raise HTTPException(422, "Unsupported audio format.")
+        params: dict[str, str] = {
+            "language": language,
+            "model": self.settings.blaze_stt_model,
+            "lazy_process": "false",
+        }
+        if prompt:
+            params["prompt"] = prompt[:200]
         async with self.client() as client:
             data = self.object(
                 await self.request(
                     client,
                     "POST",
                     "/v1/stt/execute",
-                    params={
-                        "language": language,
-                        "model": self.settings.blaze_stt_model,
-                        "lazy_process": "false",
-                    },
+                    params=params,
                     files={"audio_file": (f"recording.{extension}", content, mime)},
                 )
             )
         try:
-            text = data["result"]["data"]["transcription"]
+            result_data = data["result"]["data"]
+            text = result_data["transcription"]
         except (KeyError, TypeError) as exc:
             raise HTTPException(502, "Invalid Blaze STT result.") from exc
         if not isinstance(text, str):
             raise HTTPException(502, "Invalid Blaze STT transcript.")
+        raw_conf = (
+            result_data.get("confidence") if isinstance(result_data, dict) else None
+        )
+        confidence = (
+            float(raw_conf)
+            if isinstance(raw_conf, (int, float)) and 0.0 <= float(raw_conf) <= 1.0
+            else None
+        )
         timing.mark("stt_final")
+        return text, confidence
+
+    async def transcribe(
+        self, content: bytes, content_type: str, language: SpeechLanguage
+    ) -> STTResponse:
+        """Send a bounded audio file and extract the documented transcript."""
+        text, _ = await self.transcribe_with_confidence(content, content_type, language)
         return STTResponse(text=text, language=language)

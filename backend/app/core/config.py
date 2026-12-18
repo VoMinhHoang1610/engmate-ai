@@ -41,6 +41,17 @@ class Settings(BaseModel):
     voice_vad_silence_ms: int = Field(default=900, ge=500, le=2000)
     voice_vad_threshold: float = Field(default=0.5, ge=0.1, le=0.9)
     blaze_api_key: SecretStr | None = None
+    shadowing_api_key: SecretStr | None = None
+    shadowing_pass_threshold: float = Field(default=80.0, ge=1.0, le=100.0)
+    shadowing_easy_threshold: float = Field(default=75.0, ge=1.0, le=100.0)
+    shadowing_strict_threshold: float = Field(default=90.0, ge=1.0, le=100.0)
+    shadowing_vad_gate_enabled: bool = True
+    shadowing_vad_trim_enabled: bool = True
+    shadowing_min_voiced_ms: int = Field(default=300, ge=0, le=5000)
+    shadowing_denoise_mode: Literal["none", "bandpass", "afftdn"] = "none"
+    shadowing_context_hint_enabled: bool = False
+    shadowing_confidence_gate_enabled: bool = True
+    shadowing_equivalences_enabled: bool = True
     pronunciation: PronunciationSettings = Field(default_factory=PronunciationSettings)
     blaze_tts_model: str = "v2.0_pro"
     blaze_stt_model: Literal["stt-async-1.0", "stt-async-1.5"] = "stt-async-1.5"
@@ -124,6 +135,13 @@ class Settings(BaseModel):
         )
 
     @property
+    def effective_shadowing_key(self) -> SecretStr | None:
+        """Prefer the dedicated shadowing key, falling back to BLAZE_API_KEY."""
+        if self.shadowing_api_key and self.shadowing_api_key.get_secret_value():
+            return self.shadowing_api_key
+        return self.blaze_api_key
+
+    @property
     def voice_configured(self) -> bool:
         """Require the text brain and the selected speech service independently."""
         return self.chat_configured and (
@@ -168,6 +186,27 @@ def get_settings() -> Settings:
             "voice_vad_silence_ms": os.getenv("VOICE_VAD_SILENCE_MS", "900"),
             "voice_vad_threshold": os.getenv("VOICE_VAD_THRESHOLD", "0.5"),
             "blaze_api_key": os.getenv("BLAZE_API_KEY") or None,
+            "shadowing_api_key": os.getenv("SHADOWING_API_KEY") or None,
+            "shadowing_pass_threshold": os.getenv("SHADOWING_PASS_THRESHOLD", "80"),
+            "shadowing_easy_threshold": os.getenv("SHADOWING_EASY_THRESHOLD", "75"),
+            "shadowing_strict_threshold": os.getenv("SHADOWING_STRICT_THRESHOLD", "90"),
+            "shadowing_vad_gate_enabled": os.getenv(
+                "SHADOWING_VAD_GATE_ENABLED", "true"
+            ),
+            "shadowing_vad_trim_enabled": os.getenv(
+                "SHADOWING_VAD_TRIM_ENABLED", "true"
+            ),
+            "shadowing_min_voiced_ms": os.getenv("SHADOWING_MIN_VOICED_MS", "300"),
+            "shadowing_denoise_mode": os.getenv("SHADOWING_DENOISE_MODE", "none"),
+            "shadowing_context_hint_enabled": os.getenv(
+                "SHADOWING_CONTEXT_HINT_ENABLED", "false"
+            ),
+            "shadowing_confidence_gate_enabled": os.getenv(
+                "SHADOWING_CONFIDENCE_GATE_ENABLED", "true"
+            ),
+            "shadowing_equivalences_enabled": os.getenv(
+                "SHADOWING_EQUIVALENCES_ENABLED", "true"
+            ),
             "blaze_tts_model": os.getenv("BLAZE_TTS_MODEL", "v2.0_pro"),
             "blaze_stt_model": os.getenv("BLAZE_STT_MODEL", "stt-async-1.5"),
             "blaze_stt_mode": os.getenv("BLAZE_STT_MODE", "batch"),

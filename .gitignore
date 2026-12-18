@@ -36,3 +36,6 @@ test-results/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Self-hosted Silero VAD assets (copied from node_modules by frontend/scripts/copy-vad-assets.mjs)
+frontend/public/vad/

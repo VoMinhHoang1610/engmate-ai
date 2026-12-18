@@ -13,8 +13,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY app ./app
 RUN useradd --create-home --uid 10001 appuser \
-    && mkdir /app/media \
-    && chown appuser:appuser /app/media
+    && mkdir -p /app/media /data/avatars /data/pronunciation \
+    && chown appuser:appuser /app/media /data/avatars /data/pronunciation
 USER appuser
 EXPOSE 8000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=15s --retries=20 \

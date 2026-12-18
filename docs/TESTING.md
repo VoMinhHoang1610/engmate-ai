@@ -1,5 +1,67 @@
 # Kiểm thử bản hội thoại
 
+## Kiểm thử & Số đo Trước/Sau chống ồn Shadowing (5 môi trường) · 15/12/2026
+
+- **Cách chạy lại toàn bộ bảng so sánh:**
+  ```powershell
+  # Toàn bộ 170 WAV (32 câu x 5 môi trường + 10 mẫu im lặng/chỉ ồn, 0 tốn credit)
+  .\.venv\Scripts\python.exe scripts/benchmark_shadowing_noise.py --presets baseline ablation_vad ablation_equivalences
+
+  # Đo tách biệt 6 cấu hình trên tập phân tầng 35 WAV với Blaze STT thật (có cache SHA-256 & trần giây)
+  .\.venv\Scripts\python.exe scripts/benchmark_shadowing_noise.py --presets baseline ablation_vad ablation_denoise_bandpass ablation_denoise_afftdn ablation_context_hint ablation_equivalences --live-stt --subset-only --max-stt-seconds 360
+  ```
+- **Bảng Trước vs Sau trên Blaze STT thật (`stt-async-1.5`, 35 mẫu phân tầng = 6 câu đọc đúng/thiếu/đổi/thêm từ × 5 môi trường + 5 mẫu im lặng/chỉ ồn):**
+
+| Môi trường | WER Trước → Sau | Từ đúng bị chấm sai FRR Trước → Sau | Từ sai bị chấm đúng FAR Trước → Sau | Chặn im lặng/chỉ ồn Trước → Sau | Tự dừng Trước → Sau | Audio gửi STT (ms) Trước → Sau | p50 Phản hồi (ms) Trước → Sau |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `quiet` (yên tĩnh) | `0,0%` → **`0,0%`** | `6,67%` → **`0,0%`** | `0,0%` → **`0,0%`** | `100,0%` → **`100,0%`** | `100,0%` → **`100,0%`** | `2.129` → **`2.057`** | `4.718` → `5.261` |
+| `fan` (quạt) | `0,0%` → **`0,0%`** | `6,67%` → **`0,0%`** | `0,0%` → **`0,0%`** | `100,0%` → **`100,0%`** | `100,0%` → **`100,0%`** | `2.186` → **`2.057`** | `4.876` → `5.127` |
+| `street` (ngoài đường) | `0,0%` → **`0,0%`** | `6,67%` → **`0,0%`** | `0,0%` → **`0,0%`** | `0,0%` → **`100,0%`** | `100,0%` → **`100,0%`** | `2.271` → **`2.057`** | `4.855` → `5.315` |
+| `talking` (người nói chuyện) | `122,92%` → **`0,0%`** | `6,67%` → **`0,0%`** | `0,0%` → **`0,0%`** | `0,0%` → **`100,0%`** | `0,0%` → **`100,0%`** | `5.814` → **`2.014`** | `5.716` → **`5.132`** |
+| `tv` (mở TV) | `154,17%` → **`0,0%`** | `6,67%` → **`0,0%`** | `0,0%` → **`0,0%`** | `0,0%` → **`100,0%`** | `0,0%` → **`100,0%`** | `5.971` → **`2.043`** | `5.469` → **`5.104`** |
+| **TỔNG HỢP (Live STT)** | `55,42%` → **`0,0%`** | `6,67%` → **`0,0%`** | `0,0%` → **`0,0%`** | `40,0%` → **`100,0%`** | `60,0%` → **`100,0%`** | `3.674` → **`2.046`** | `5.033` → `5.169` |
+
+- **Kết quả đo riêng từng cải tiến bị loại khỏi mặc định:**
+  - `+2a. Lọc thông dải (90–7.200 Hz)`: `WER = 0,0%`, `FRR = 6,67%`, `p50 = 5.270,5 ms` (+101 ms so với audio gốc cắt VAD, không cải thiện WER) → giữ tắt (`SHADOWING_DENOISE_MODE=none`).
+  - `+2b. Khử ồn phổ mạnh (ffmpeg afftdn)`: `WER` xấu đi từ `0,0% → 0,83%` (`2,08%` ở `talking` & `tv`), `FRR` xấu đi từ `6,67% → 7,56%` → giữ tắt (`SHADOWING_DENOISE_MODE=none`).
+  - `+3. Gợi ý từ khóa ngữ cảnh`: `WER = 0,0%`, `p50 = 5.262,7 ms` (+93 ms, không tăng độ chính xác) → giữ tắt (`SHADOWING_CONTEXT_HINT_ENABLED=false`).
+- **Bảng Trước vs Sau trên toàn bộ 170 WAV (32 câu × 5 môi trường + 10 mẫu không lời):** Tổng hợp `WER` giảm từ **`9,38%` → `0,74%`** (`quiet/fan/street/talking` = `0,0%`, `tv` = `23,05% → 3,70%`), `FRR` giảm từ **`5,19%` → `0,78%`**, `FAR` giữ **`0,0%`**, chặn im lặng/chỉ ồn tăng từ **`40,0%` → `100,0%`**, tự dừng tăng từ **`60,0%` → `99,4%`**.
+- **Kiểm thử hồi quy toàn hệ thống:**
+  - Backend: `ruff check` PASS, `black --check` (140 file) PASS, `mypy` (75 file) PASS, `pytest backend/tests/unit -q` đạt **381/381 PASS** (`93,64 s`).
+  - Frontend: `npm run format:check` PASS, `npm run lint` (`--max-warnings 0` + `tsc --noEmit`) PASS, `npm run build` (2.504 modules) PASS, Vitest 9 file (`noiseVad.test.ts`, `ShadowingWorkspace.test.tsx`, `Shadowing.test.tsx`, `practice-flow.test.tsx`, `VoiceFirstApp.test.tsx`, `vad.test.ts`, `adaptiveVad.test.ts`, `capture.test.ts`, `App.test.tsx -t "pronunciation"`) đạt **71/71 PASS**.
+- **Giới hạn chưa tự kiểm chứng trên phần cứng thật:** Các tổ hợp driver âm thanh phần cứng (`echoCancellation` / `noiseSuppression` / `autoGainControl` cấp OS/browser trên laptop thực tế, tai nghe Bluetooth trên iOS Safari / Android Chrome và phòng ồn vật lý thật) cần kiểm tra tay qua mục *Cài đặt lọc ồn micro* trên trình duyệt thật.
+
+## Hoàn thiện chức năng Shadowing P0 + P1 · 15/12/2026
+
+- **Backend tĩnh & unit/integration (mock STT + SQLite/MySQL schema):**
+  - `ruff check backend scripts/install_shadowing.py scripts/smoke_pronunciation.py`: **PASS** (0 lỗi).
+  - `black --check backend scripts/install_shadowing.py scripts/smoke_pronunciation.py`: **PASS** (137 file không đổi).
+  - `mypy backend/app scripts/install_shadowing.py scripts/smoke_pronunciation.py`: **PASS** (73 file, 0 lỗi).
+  - `pytest backend/tests/unit -q`: **376/376 PASS** (`69,97 s`), bao gồm `backend/tests/unit/test_shadowing_p0_p1.py` (29 ca kiểm thử P0/P1: chuẩn hóa viết tắt & chữ số, ví dụ `"I'm going to the store"` vs `"I am going to store"` → thiếu `"the"` `83,3%`, transcript rỗng, từ thừa, từ lặp, quyền sở hữu dữ liệu theo `UserId`, lỗi STT `504` không lưu 0 điểm, cùng **bộ đo độ chính xác 24 mẫu** rõ/ồn/giọng Việt/đọc sai cố ý khớp 100% nhãn kỳ vọng của người nghe).
+- **Frontend tĩnh, build & Vitest:**
+  - `npm.cmd run format:check`: **PASS**.
+  - `npm.cmd run lint` (`eslint . --max-warnings 0 && tsc --noEmit`): **PASS** (0 lỗi, 0 cảnh báo).
+  - `npm.cmd run build`: **PASS** (2.503 modules, `21,77 s`).
+  - `npx.cmd vitest run src/pronunciation/ShadowingWorkspace.test.tsx src/pronunciation/Shadowing.test.tsx src/pronunciation/practice-flow.test.tsx src/voice-first/VoiceFirstApp.test.tsx`: **44/44 PASS** (4 file).
+  - Toàn bộ 47 file Vitest (**551/551 test**): 46/47 file chạy song song 2 worker đạt **507/507 PASS**, và `npx.cmd vitest run src/App.test.tsx` chạy độc lập đạt **44/44 PASS** (tránh nghẽn worker jsdom gây chạm ngưỡng 5.000 ms đã ghi nhận trước đó).
+- **Kiểm thử End-to-End trực tiếp trên Docker (`127.0.0.1:5174` → Vite proxy → FastAPI → Blaze STT thật → MySQL thật):**
+  - `scripts/install_shadowing.py`: cài idempotent 2 bảng `engmate_shadowing_attempts`, `engmate_shadowing_progress` thành công (`exit 0`).
+  - `GET /api/health`, `GET /api/ready`, `GET /api/capabilities` (`"shadowing": true`), `POST /api/auth/oauth/google/start` (`200`), `POST /api/auth/oauth/facebook/start` (`200`).
+  - `GET /api/shadowing/lessons`: trả đủ 50 bài đọc (`A1`–`C1`, 10 bài/cấp), `pass_threshold=80.0`.
+  - **Đo độ trễ thực tế câu dài 10,00 giây:** Gửi file WAV PCM16 mono 16 kHz dài đúng `10,00s` (`320.044` bytes) vào `POST /api/shadowing/attempts` (câu `c1-1-a`) qua mạng thực tế tới `https://api.blaze.vn` (`stt-async-1.5`) + chấm Levenshtein + ghi MySQL → **`200 OK` sau `5,351 giây`** (`accuracy=100.0%`, `persisted=true`).
+  - `GET /api/shadowing/progress` ngay sau đó xác nhận dữ liệu bền vững (`available=true`, `streak_days=1`, `total_speaking_seconds=10`, `total_attempts=1`, `completion_percent=33.3%`), sau đó đã dọn sạch tài khoản test tạm khỏi MySQL.
+- **Giới hạn kiểm thử thiết bị vật lý:** Trình duyệt/thiết bị vật lý thực tế (Safari iOS trên iPhone/iPad, Chrome Android trên điện thoại thật, Firefox/Edge với micro & tai nghe/loa ngoài vật lý) chưa thể tự động hóa trong môi trường CLI/headless; cần người dùng kiểm tra tay theo checklist bàn giao.
+
+## Hoàn thiện bộ đếm bền & smoke Phát âm · 14/12/2026
+
+- `ruff check backend scripts/smoke_pronunciation.py`: PASS (0 lỗi).
+- `black --check backend scripts/smoke_pronunciation.py`: PASS (130 file không đổi).
+- `mypy backend/app scripts/smoke_pronunciation.py`: PASS (67 file, 0 lỗi).
+- `pytest backend/tests/unit/test_pronunciation.py backend/tests/unit/test_pronunciation_durable_and_smoke.py`: **63/63** PASS (1,44 s), gồm ca trần tích lũy 1.000 credits xuyên ngày UTC/restart, chặn `--max-credits` trong smoke, 52 âm IPA tiếng Việt và tương thích phản hồi thật của Blaze (`start_ms=null` cho âm bị bỏ sót, `audio_seconds` float, >3 feedback, HTTP `422`).
+- `pytest backend/tests/unit` (chạy trước khi bổ sung 2 ca credit cuối): **344/344** PASS (48,33 s). Chưa chạy nhóm integration MySQL trong lượt này.
+- Frontend giao diện Shadowing mới (`Shadowing.tsx`, `shadowing.css`, `practice.ts`, `TutorWorkspace.tsx`): `npm.cmd run format:check` PASS, `npm.cmd run lint` (ESLint `--max-warnings 0` + `tsc --noEmit`) PASS, `npm.cmd run build` PASS (2.501 modules). Vitest `Shadowing.test.tsx`, `practice-flow.test.tsx`, `VoiceFirstApp.test.tsx` đạt **42/42** PASS; `App.test.tsx -t "pronunciation"` đạt **2/2** PASS.
+- `scripts/smoke_pronunciation.py --help`: exit 0; các kịch bản `--dry-run`, thiếu `--confirm-paid-calls`, vượt trần calls/seconds/budget, WAV hỏng, đối soát chi phí `scored`/`400` và dừng ngay khi gặp `500` (`uncertain=True`) đã được kiểm ngoại tuyến bằng `httpx.MockTransport` (0 gọi mạng thật).
+
 ## Phát âm theo cụm · 08/12/2026
 
 Bản frontend hoàn thành 546/546 test với một worker, gồm 29 ca pronunciation. Coverage statements 88,57%, branches 80,81%, functions 85,11%, lines 91,69%. Prettier, ESLint, TypeScript và build đạt. Kiểm backend với MySQL cô lập trước đó đạt 396/396, coverage 93,42% toàn backend và 96,83% cho sáu module pronunciation.

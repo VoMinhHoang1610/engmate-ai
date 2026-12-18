@@ -1,4 +1,4 @@
-"""In-memory pronunciation attempts, admission and bounded WAV validation."""
+"""Pronunciation attempts, durable daily usage counters and bounded WAV validation."""
 
 import asyncio
 import hashlib
@@ -7,12 +7,20 @@ import struct
 import time
 from collections import deque
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
 from uuid import UUID, uuid4
 
 from app.core.pronunciation import PronunciationSettings
 from app.schemas.pronunciation import PracticeResult
 from app.services.pronunciation_provider import PracticeError
+from app.services.pronunciation_usage import (
+    Counter,
+    Day,
+    InMemoryUsageStore,
+    SqliteUsageStore,
+    UsageStore,
+)
 
 
 def seconds(audio: bytes, settings: PronunciationSettings) -> int:
@@ -57,23 +65,6 @@ class Attempt:
     error: str | None = None
 
 
-@dataclass
-class Counter:
-    """Reserved and consumed usage for one UTC dispatch day."""
-
-    attempts: int = 0
-    seconds: int = 0
-
-
-@dataclass
-class Day:
-    """Costs attributed to the day the request was dispatched."""
-
-    number: int
-    seconds: int = 0
-    users: dict[int, Counter] = field(default_factory=dict)
-
-
 class AttemptRegistry:
     """Single-event-loop service; admission and settlement contain no await."""
 
@@ -82,15 +73,34 @@ class AttemptRegistry:
         settings: PronunciationSettings,
         clock: Callable[[], float] = time.time,
         monotonic: Callable[[], float] = time.monotonic,
+        usage_store: UsageStore | None = None,
     ) -> None:
-        """Scope counters to one app instance."""
+        """Scope attempts to one app instance and daily counts to the usage store."""
         self.settings = settings
         self.clock = clock
         self.monotonic = monotonic
-        self.day = Day(int(clock() // 86400))
+        initial_day = int(clock() // 86400)
+        if usage_store is not None:
+            self.usage: UsageStore = usage_store
+        elif (
+            settings.usage_db_path.strip()
+            and settings.usage_db_path.strip() != ":memory:"
+        ):
+            self.usage = SqliteUsageStore(Path(settings.usage_db_path.strip()))
+        else:
+            self.usage = InMemoryUsageStore(initial_day)
+        self.day = Day(initial_day)
         self.records: dict[UUID, Attempt] = {}
         self.minute: dict[int, deque[float]] = {}
         self.active: dict[int, int] = {}
+
+    def close(self) -> None:
+        """Close the underlying usage store handle."""
+        self.usage.close()
+
+    def remaining_credits(self) -> int:
+        """Return remaining cumulative credits for shadowing."""
+        return max(0, self.settings.credit_limit - self.usage.total_credits())
 
     def create(self, owner: int, reference: tuple[str, str]) -> UUID:
         """Issue an unguessable ID and bound outstanding registrations."""
@@ -135,24 +145,23 @@ class AttemptRegistry:
             raise PracticeError("attempt_busy")
         wall = self.clock()
         number = int(wall // 86400)
-        if number != self.day.number:
-            self.day = Day(number)
-        user = self.day.users.get(owner, Counter())
         until_reset = math.ceil((number + 1) * 86400 - wall)
-        if user.attempts >= cfg.daily_attempts:
-            raise PracticeError("daily_attempts", retry_after=until_reset)
-        if user.seconds + duration > cfg.daily_seconds:
-            raise PracticeError("daily_seconds", retry_after=until_reset)
-        if self.day.seconds + duration > cfg.process_seconds:
-            raise PracticeError("service_budget", retry_after=until_reset)
+        reserved_credits = duration * cfg.credits_per_second
+        self.day = self.usage.reserve(
+            number,
+            owner,
+            duration,
+            daily_attempts=cfg.daily_attempts,
+            daily_seconds=cfg.daily_seconds,
+            process_seconds=cfg.process_seconds,
+            until_reset=until_reset,
+            credit_cost=reserved_credits,
+            credit_limit=cfg.credit_limit,
+        )
         recent.append(now)
         self.minute[owner] = recent
         self.active[owner] = self.active.get(owner, 0) + 1
-        self.day.users[owner] = user
-        user.attempts += 1
-        user.seconds += duration
-        self.day.seconds += duration
-        return self.day, user
+        return self.day, self.day.users[owner]
 
     async def submit(
         self,
@@ -171,31 +180,48 @@ class AttemptRegistry:
             if record.error:
                 raise PracticeError(record.error)
             return record.result or PracticeResult(status="processing")
-        day, user = self.reserve(owner, duration)
+        day, _ = self.reserve(owner, duration)
+        dispatch_day = day.number
         record.digest = digest
         record.pending = True
+        reserved_credits = duration * self.settings.credits_per_second
         billed = duration
+        billed_credits = reserved_credits
         successful = False
         try:
             result = await dispatch()
-            billed = result.audio_seconds
             successful = result.status == "scored"
+            if successful:
+                billed = result.audio_seconds
+                billed_credits = (
+                    result.credits_used
+                    if result.credits_used is not None
+                    else billed * self.settings.credits_per_second
+                )
+            else:
+                billed = 0
+                billed_credits = 0
             record.result = result
             return result
         except PracticeError as exc:
             record.error = exc.code
             if not exc.uncertain:
                 billed = 0
+                billed_credits = 0
             raise
         except (Exception, asyncio.CancelledError):
             record.error = "unknown_provider_state"
             raise
         finally:
-            user.attempts -= int(not successful)
-            user.seconds += billed - duration
-            day.seconds += billed - duration
-            if not user.attempts and not user.seconds:
-                day.users.pop(owner, None)
+            self.day = self.usage.settle(
+                dispatch_day,
+                owner,
+                duration=duration,
+                billed=billed,
+                successful=successful,
+                reserved_credits=reserved_credits,
+                billed_credits=billed_credits,
+            )
             self.active[owner] -= 1
             if not self.active[owner]:
                 del self.active[owner]

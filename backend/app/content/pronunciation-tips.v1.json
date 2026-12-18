@@ -7,11 +7,207 @@
     },
     {
       "phone": "θ",
-      "tip_vi": "Đặt nhẹ đầu lưỡi giữa hai hàm răng rồi thổi hơi ra."
+      "tip_vi": "Đặt nhẹ đầu lưỡi giữa hai hàm răng rồi thổi hơi không rung dây thanh."
+    },
+    {
+      "phone": "ð",
+      "tip_vi": "Đặt nhẹ đầu lưỡi giữa hai hàm răng và rung nhẹ dây thanh ở cổ họng."
     },
     {
       "phone": "ɪ",
-      "tip_vi": "Giữ lưỡi hơi cao và phát âm ngắn, thả lỏng môi."
+      "tip_vi": "Giữ lưỡi hơi cao và phát âm ngắn, gọn, thả lỏng môi."
+    },
+    {
+      "phone": "iː",
+      "tip_vi": "Kéo nhẹ khóe miệng sang hai bên và ngân dài âm /i/."
+    },
+    {
+      "phone": "i",
+      "tip_vi": "Nâng lưỡi lên gần vòm miệng và giữ âm /i/ rõ, gọn."
+    },
+    {
+      "phone": "ʊ",
+      "tip_vi": "Hơi tròn môi nhẹ, không chu quá sâu và phát âm ngắn."
+    },
+    {
+      "phone": "uː",
+      "tip_vi": "Tròn môi rõ và ngân dài âm /u/."
+    },
+    {
+      "phone": "u",
+      "tip_vi": "Tròn môi vừa phải và giữ luồng hơi đều cho âm /u/."
+    },
+    {
+      "phone": "e",
+      "tip_vi": "Mở miệng vừa phải, hạ lưỡi nhẹ để phát âm /e/ ngắn gọn."
+    },
+    {
+      "phone": "ɛ",
+      "tip_vi": "Hạ hàm vừa phải và mở miệng thoải mái hơn âm /e/ tiếng Việt."
+    },
+    {
+      "phone": "æ",
+      "tip_vi": "Mở rộng miệng theo cả chiều dọc và ngang, đặt lưỡi thấp sát răng dưới."
+    },
+    {
+      "phone": "ʌ",
+      "tip_vi": "Mở miệng tự nhiên và bật âm ngắn, dứt khoát từ giữa khoang miệng."
+    },
+    {
+      "phone": "ɑː",
+      "tip_vi": "Hạ thấp hàm, mở rộng khoang miệng và ngân dài âm /a/ sâu."
+    },
+    {
+      "phone": "ɑ",
+      "tip_vi": "Mở rộng miệng, hạ lưỡi thấp để âm vang rõ từ sau khoang miệng."
+    },
+    {
+      "phone": "ɒ",
+      "tip_vi": "Hơi tròn môi và mở rộng hàm để phát âm /o/ ngắn kiểu Anh-Anh."
+    },
+    {
+      "phone": "ɔː",
+      "tip_vi": "Tròn môi rõ, hạ hàm vừa phải và kéo dài âm /o/."
+    },
+    {
+      "phone": "ɔ",
+      "tip_vi": "Tròn môi nhẹ và giữ khoang miệng mở vừa phải."
+    },
+    {
+      "phone": "ɜː",
+      "tip_vi": "Giữ môi trung tính và ngân âm /ơ/ dài, đều hơi."
+    },
+    {
+      "phone": "ɝ",
+      "tip_vi": "Ngân âm /ơ/ đồng thời cong nhẹ đầu lưỡi lên nhưng không chạm vòm miệng."
+    },
+    {
+      "phone": "ɚ",
+      "tip_vi": "Đọc nhẹ âm /ơ/ cuối từ kết hợp cong nhẹ đầu lưỡi."
+    },
+    {
+      "phone": "eɪ",
+      "tip_vi": "Lướt mượt từ âm /e/ sang /ɪ/, khép dần hàm ở cuối âm."
+    },
+    {
+      "phone": "aɪ",
+      "tip_vi": "Mở miệng ở âm /a/ rồi lướt nhanh lên âm /ɪ/."
+    },
+    {
+      "phone": "ɔɪ",
+      "tip_vi": "Bắt đầu tròn môi ở /ɔ/ rồi lướt sang /ɪ/."
+    },
+    {
+      "phone": "əʊ",
+      "tip_vi": "Bắt đầu ở âm /ə/ trung tính rồi tròn môi dần sang /ʊ/."
+    },
+    {
+      "phone": "oʊ",
+      "tip_vi": "Tròn môi từ âm /o/ và khép tròn hơn khi lướt sang /ʊ/."
+    },
+    {
+      "phone": "aʊ",
+      "tip_vi": "Mở rộng miệng ở /a/ rồi thu tròn môi sang /ʊ/."
+    },
+    {
+      "phone": "p",
+      "tip_vi": "Khép hai môi giữ hơi rồi bật nhẹ luồng hơi ra, không rung cổ họng."
+    },
+    {
+      "phone": "b",
+      "tip_vi": "Khép hai môi rồi bật âm có rung dây thanh."
+    },
+    {
+      "phone": "t",
+      "tip_vi": "Chạm đầu lưỡi vào gờ lợi trên rồi bật hơi dứt khoát (nhất là ở cuối từ)."
+    },
+    {
+      "phone": "ɾ",
+      "tip_vi": "Chạm lướt rất nhanh đầu lưỡi vào vòm lợi trên (âm t/d nhẹ giữa hai nguyên âm)."
+    },
+    {
+      "phone": "d",
+      "tip_vi": "Chạm đầu lưỡi vào gờ lợi trên và bật âm có rung dây thanh."
+    },
+    {
+      "phone": "k",
+      "tip_vi": "Nâng cuống lưỡi chạm vòm mềm rồi bật hơi rõ, đặc biệt khi đứng cuối từ."
+    },
+    {
+      "phone": "g",
+      "tip_vi": "Nâng cuống lưỡi chạm vòm mềm và bật âm có rung cổ họng."
+    },
+    {
+      "phone": "ɡ",
+      "tip_vi": "Nâng cuống lưỡi chạm vòm mềm và bật âm có rung cổ họng."
+    },
+    {
+      "phone": "f",
+      "tip_vi": "Chạm nhẹ răng cửa trên vào môi dưới và thổi hơi đều."
+    },
+    {
+      "phone": "v",
+      "tip_vi": "Chạm nhẹ răng cửa trên vào môi dưới và thổi hơi có rung dây thanh."
+    },
+    {
+      "phone": "s",
+      "tip_vi": "Khép nhẹ hai hàm răng và xì luồng hơi mảnh qua đầu lưỡi, không bỏ sót âm cuối."
+    },
+    {
+      "phone": "z",
+      "tip_vi": "Khép nhẹ răng như âm /s/ nhưng thêm độ rung dây thanh ở cổ họng."
+    },
+    {
+      "phone": "ʃ",
+      "tip_vi": "Hơi chu môi ra trước và đẩy luồng hơi êm giống âm 'sh'."
+    },
+    {
+      "phone": "ʒ",
+      "tip_vi": "Hơi chu môi như âm /ʃ/ nhưng rung dây thanh ở cổ họng."
+    },
+    {
+      "phone": "tʃ",
+      "tip_vi": "Hơi chu môi, chặn lưỡi ngắn rồi bật hơi dứt khoát như 'ch' có bật hơi."
+    },
+    {
+      "phone": "dʒ",
+      "tip_vi": "Hơi chu môi, bật âm từ vòm lợi kèm rung dây thanh (như 'j' trong 'job')."
+    },
+    {
+      "phone": "m",
+      "tip_vi": "Khép kín hai môi và để âm ngân qua mũi."
+    },
+    {
+      "phone": "n",
+      "tip_vi": "Chạm đầu lưỡi lên lợi trên và để âm ngân qua mũi."
+    },
+    {
+      "phone": "ŋ",
+      "tip_vi": "Nâng cuống lưỡi chạm vòm mềm để ngân âm mũi (như 'ng' cuối từ), không thêm /g/."
+    },
+    {
+      "phone": "l",
+      "tip_vi": "Đặt đầu lưỡi chạm gờ lợi trên; ở cuối từ giữ lưỡi chạm lợi tạo âm /l/ tối."
+    },
+    {
+      "phone": "r",
+      "tip_vi": "Cong đầu lưỡi hướng lên vòm miệng nhưng không chạm, hơi tròn môi nhẹ."
+    },
+    {
+      "phone": "ɹ",
+      "tip_vi": "Cong đầu lưỡi hướng lên vòm miệng nhưng không chạm vào lợi, hơi tròn môi."
+    },
+    {
+      "phone": "w",
+      "tip_vi": "Chu tròn môi nhỏ rồi mở nhanh sang nguyên âm kế tiếp."
+    },
+    {
+      "phone": "j",
+      "tip_vi": "Nâng mặt lưỡi gần vòm cứng rồi lướt nhanh sang nguyên âm sau (như âm 'y')."
+    },
+    {
+      "phone": "h",
+      "tip_vi": "Thở nhẹ luồng hơi tự nhiên từ họng ra trước nguyên âm."
     }
   ]
 }

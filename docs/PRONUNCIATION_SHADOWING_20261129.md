@@ -89,5 +89,5 @@ Phương án B đã loại khỏi phạm vi. Cổng A không tạo bảng, SQL, 
 
 1. **Hợp đồng Blaze:** cần URL/path/method/encoding, trần byte và text, rate limit, giá/quota, lưu audio/điều khoản, ok=false, idempotency và độ trễ. Cần thêm ví dụ âm deleted và retake để chốt các trường có thể vắng. Khi chưa đủ thông tin, chỉ kiểm giao diện adapter bằng transport giả.
 2. **Sản phẩm đã duyệt:** lịch sử A, en-GB, strictness 0.3, denoise false, tự thu tắt và trung bình đều các cụm gắn nhãn “tính từ các cụm”. Ngưỡng chất lượng còn chờ hiệu chỉnh.
-3. **Chi phí:** các hạn mức mục 5 đã duyệt. Trước mở thật phải chốt bộ đếm bền chỉ ghi lượt/giây, điều khoản và ngân sách riêng cho smoke.
+3. **Chi phí:** các hạn mức mục 5 đã duyệt. Bộ đếm bền SQLite chỉ ghi lượt/giây (`PRONUNCIATION_USAGE_DB_PATH`) và script smoke thủ công có trần ngân sách (`scripts/smoke_pronunciation.py`) đã hoàn tất và kiểm ngoại tuyến (14/12/2026). Trước mở thật vẫn cần chốt hợp đồng Blaze thật, điều khoản dữ liệu và ngân sách riêng cho smoke.
 4. **Cổng 1 đã duyệt:** triển khai backend, kiểm bằng transport giả và dừng sau Cổng A.

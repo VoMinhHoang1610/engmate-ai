@@ -1,5 +1,11 @@
 # Kiến trúc hội thoại EngMate-AI
 
+## Shadowing bài đọc · 18/12/2026
+
+Khi capability `shadowing` bật, `TutorWorkspace` mở `ShadowingWorkspace`. Trình duyệt mặc định tải Silero từ `/vad/`, có thể chuyển sang bộ phát hiện phổ thích ứng hoặc năng lượng khi khởi tạo thất bại. Backend kiểm tra tiếng nói trước khi gọi Blaze STT, sau đó đối chiếu từng từ. Tiến độ MySQL gắn với người dùng đã xác thực. Xem [API Shadowing](API.md) và chạy `scripts/install_shadowing.py` theo README cho database hiện có.
+
+Luồng chấm IPA theo cụm dùng SQLite để theo dõi hạn mức qua các lần khởi động. Compose gắn thư mục `/data/pronunciation` vào máy chủ. Khi triển khai cần giữ thư mục này trên ổ lưu trữ bền vững và duy trì một backend worker.
+
 ## Phát âm theo cụm · 08/12/2026
 
 Trong TutorWorkspace, capability `pronunciation_scoring` và lựa chọn của người học điều khiển việc mount Shadowing. Component dùng EnergyVad trên frame PCM của worklet, đóng WAV trong RAM rồi gửi qua route khởi tạo và route nhận audio. Cache nghe mẫu theo cụm, giọng và tốc độ nằm trong bộ nhớ của màn luyện. Khi hủy hoặc rời màn, client dừng capture, playback và request, thu hồi URL cục bộ. Phiên preview dùng dữ liệu mô phỏng. Xem [thiết kế shadowing](PRONUNCIATION_SHADOWING_20261129.md).

@@ -10,24 +10,85 @@ export interface Sentence {
   sentence: string;
   translation_vi: string;
   chunks: Chunk[];
+  tips?: string[];
+  collocations?: string[];
+}
+export interface ReadingLesson {
+  id: string;
+  order: number;
+  title: string;
+  title_vi: string;
+  topic_vi: string;
+  focus_vi: string;
+  youtube_id?: string;
+  youtube_title?: string;
+  youtube_channel?: string;
+  youtube_start?: number;
+  sentence_ids: string[];
+}
+export interface LessonSet {
+  id: string;
+  level: string;
+  title_vi?: string;
+  description_vi?: string;
+  lessons?: ReadingLesson[];
+  sentences: Sentence[];
 }
 export interface Catalog {
   catalog: {
-    sets: { id: string; level: string; sentences: Sentence[] }[];
+    sets: LessonSet[];
     words: (Chunk & { translation_vi: string })[];
   };
   ipa_tips: { tips: { phone: string; tip_vi: string }[] };
+}
+export interface WordScore {
+  text: string;
+  score: number;
+  phones: { phone: string; score: number; deleted: boolean }[];
 }
 export interface Score {
   status: 'scored' | 'retake' | 'processing';
   chunk_score?: number;
   recognized_ipa?: string;
   feedback?: string[];
-  words?: {
-    text: string;
-    score: number;
-    phones: { phone: string; score: number; deleted: boolean }[];
-  }[];
+  words?: WordScore[];
+}
+export const WORD_PASS_THRESHOLD = 75;
+
+export function isWordMispronounced(word: WordScore, threshold = WORD_PASS_THRESHOLD): boolean {
+  return word.score < threshold || word.phones.some((p) => p.deleted);
+}
+
+export function normalizeWordToken(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/^[^a-z0-9'’-]+|[^a-z0-9'’-]+$/gi, '')
+    .replace(/’/g, "'");
+}
+
+export function diffSpokenTranscript(
+  reference: string,
+  spoken: string,
+): { text: string; correct: boolean }[] {
+  const refTokens = reference.split(/\s+/).map(normalizeWordToken).filter(Boolean);
+  const spokenRaw = spoken.trim().split(/\s+/).filter(Boolean);
+  const used = new Array(refTokens.length).fill(false);
+  return spokenRaw.map((token, idx) => {
+    const clean = normalizeWordToken(token);
+    if (!clean) return { text: token, correct: false };
+    if (idx < refTokens.length && !used[idx] && refTokens[idx] === clean) {
+      used[idx] = true;
+      return { text: token, correct: true };
+    }
+    const near = refTokens.findIndex(
+      (r, rIdx) => !used[rIdx] && Math.abs(rIdx - idx) <= 2 && r === clean,
+    );
+    if (near !== -1) {
+      used[near] = true;
+      return { text: token, correct: true };
+    }
+    return { text: token, correct: false };
+  });
 }
 const base = '/api/pronunciation';
 export async function request<T>(path: string, signal: AbortSignal, options: RequestInit = {}) {

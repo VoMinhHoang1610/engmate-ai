@@ -632,7 +632,8 @@ describe('conversation-only application', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Đọc lại câu này' }));
     expect(screen.getByText('Hello from my microphone')).toBeInTheDocument();
     expect(screen.getByText('Bản chép lời chưa phải điểm đánh giá phát âm.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục · Ôn từ vựng' }));
+    expect(screen.queryByRole('button', { name: /Ôn từ vựng/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Từ vựng' }));
     fireEvent.click(screen.getByRole('button', { name: 'Thực hành với Mate' }));
     expect(screen.getByRole('textbox', { name: 'Tin nhắn' })).toHaveProperty(
       'value',

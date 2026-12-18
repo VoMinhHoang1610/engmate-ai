@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chat } from '../Chat';
 import { Shadowing } from '../pronunciation/Shadowing';
+import { ShadowingWorkspace } from '../pronunciation/ShadowingWorkspace';
+import { diffSpokenTranscript } from '../pronunciation/practice';
 import { BieuTuong } from '../components/BieuTuong';
 import { docVanBan, dungDoc } from '../speech/audio';
 import { activateSpeechPreferences } from '../speech/preferences';
@@ -45,8 +47,16 @@ interface Props {
 
 export function TutorWorkspace(props: Props) {
   const { account, capabilities, conversations, selected, busy, error } = props;
-  const [shadowing, setShadowing] = useState(false);
-  const showShadowing = Boolean(capabilities?.pronunciation_scoring && shadowing);
+  const [pronunciationMode, setPronunciationMode] = useState<'shadowing' | 'ipa' | 'self' | null>(
+    null,
+  );
+  const defaultPronMode = capabilities?.shadowing
+    ? 'shadowing'
+    : capabilities?.pronunciation_scoring
+      ? 'ipa'
+      : 'self';
+  const activePronMode = pronunciationMode ?? defaultPronMode;
+  const showShadowing = activePronMode !== 'self';
   useLayoutEffect(() => {
     activateSpeechPreferences(account.username);
     return () => {
@@ -622,20 +632,64 @@ export function TutorWorkspace(props: Props) {
                     </div>
                   </>
                 )}
-                {view === 'pronunciation' && capabilities?.pronunciation_scoring && (
-                  <button
-                    className="tutor-button"
-                    disabled={recording.active || audioBusy}
-                    onClick={() => {
-                      audioAbort.current?.abort();
-                      dungDoc();
-                      setShadowing(!shadowing);
-                    }}
+                {view === 'pronunciation' && (
+                  <div
+                    className="pronunciation-mode-bar"
+                    role="group"
+                    aria-label="Chế độ luyện phát âm"
                   >
-                    {shadowing ? 'Quay lại tự đối chiếu' : 'Shadowing theo cụm / Luyện từ đơn'}
-                  </button>
+                    <button
+                      type="button"
+                      aria-pressed={activePronMode === 'shadowing'}
+                      className={`tutor-button ${activePronMode === 'shadowing' ? 'primary' : ''}`}
+                      disabled={recording.active || audioBusy}
+                      onClick={() => {
+                        audioAbort.current?.abort();
+                        dungDoc();
+                        setPronunciationMode('shadowing');
+                      }}
+                    >
+                      Luyện Shadowing bài đọc (A1–C1)
+                    </button>
+                    {capabilities?.pronunciation_scoring && (
+                      <button
+                        type="button"
+                        aria-pressed={activePronMode === 'ipa'}
+                        className={`tutor-button ${activePronMode === 'ipa' ? 'primary' : ''}`}
+                        disabled={recording.active || audioBusy}
+                        onClick={() => {
+                          audioAbort.current?.abort();
+                          dungDoc();
+                          setPronunciationMode('ipa');
+                        }}
+                      >
+                        Phân tích âm IPA theo cụm
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      aria-pressed={activePronMode === 'self'}
+                      className={`tutor-button ${activePronMode === 'self' ? 'primary' : ''}`}
+                      disabled={recording.active || audioBusy}
+                      onClick={() => {
+                        audioAbort.current?.abort();
+                        dungDoc();
+                        setPronunciationMode('self');
+                      }}
+                    >
+                      Đọc câu giao tiếp &amp; tự đối chiếu
+                    </button>
+                  </div>
                 )}
-                {view === 'pronunciation' && showShadowing && <Shadowing key={account.username} />}
+                {view === 'pronunciation' && activePronMode === 'shadowing' && (
+                  <ShadowingWorkspace key={account.username} />
+                )}
+                {view === 'pronunciation' && activePronMode === 'ipa' && (
+                  <Shadowing
+                    key={`${account.username}-ipa`}
+                    preview={!capabilities?.pronunciation_scoring}
+                  />
+                )}
                 {view === 'pronunciation' && !showShadowing && (
                   <label className="practice-topic">
                     Chủ đề giao tiếp
@@ -678,6 +732,22 @@ export function TutorWorkspace(props: Props) {
                           {transcript ||
                             'Đọc chậm và rõ. Mate sẽ chép lại lời bạn nói để bạn đối chiếu.'}
                         </p>
+                        {transcript && (
+                          <div
+                            className="spoken-diff-strip"
+                            aria-label="Đối chiếu từng từ bạn vừa nói"
+                          >
+                            {diffSpokenTranscript(lesson.phrase, transcript).map((item, idx) => (
+                              <span
+                                key={`${item.text}-${idx}`}
+                                data-mispronounced={item.correct ? 'false' : 'true'}
+                                className={`spoken-diff-word ${item.correct ? 'is-correct' : 'is-mispronounced'}`}
+                              >
+                                {item.text}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                         <small>Bản chép lời chưa phải điểm đánh giá phát âm.</small>
                       </article>
                       <article className="tutor-card">
@@ -713,10 +783,16 @@ export function TutorWorkspace(props: Props) {
                       </button>
                       <button
                         className="tutor-button primary"
-                        disabled={recording.active}
-                        onClick={() => navigate('vocabulary')}
+                        disabled={recording.active || audioBusy}
+                        onClick={() => {
+                          const currentIdx = lessons.findIndex((item) => item.id === lesson.id);
+                          const nextLesson = lessons[(currentIdx + 1) % lessons.length];
+                          setLearning((old) => ({ ...old, lessonId: nextLesson.id }));
+                          setTranscript('');
+                          setAudioError('');
+                        }}
                       >
-                        Tiếp tục · Ôn từ vựng <BieuTuong ten="arrow" size={16} />
+                        Câu luyện tiếp theo <BieuTuong ten="arrow" size={16} />
                       </button>
                     </div>
                   </>

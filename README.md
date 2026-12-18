@@ -291,3 +291,22 @@ và phục vụ bundle mới (dev: khởi động lại Vite). Không sửa `.en
 - Frontend: Vitest 500/500, vocabulary 21/21, lint/build passed; 7 screenshots in `docs/assets/vocabulary-ai-20261120/`.
 - Backend Step 1: 332 tests passed, 93.03% coverage; no business-code change.
 - Docker cleanup is proposed separately and awaits approval; MySQL test container on 33318 is untouched.
+
+## Shadowing P0 + P1 (15/12/2026)
+
+- **Danh mục 50 bài đọc đa cấp độ (`A1`–`C1`, 10 bài/cấp, 150 câu có `index, start_ms, end_ms, translation_vi`)** trong `backend/app/content/shadowing.v1.json`, kèm video YouTube tham khảo chính thức (`youtube-nocookie.com`).
+- **Luồng P0 đầy đủ (`ShadowingWorkspace.tsx` + `/api/shadowing/*`):** lọc CEFR & chủ đề; trình phát Phát/Tạm dừng/Phát lại/Câu trước/Câu sau, 4 tốc độ (`0.5 / 0.75 / 1 / 1.25x`), lặp câu (`1 / 3 / 5 / ∞`), ẩn/hiện phụ đề Anh – Việt, phím tắt (`Space`, `R`, `M`, `←/→`); 2 chế độ *Nghe rồi nhắc lại* và *Shadowing đồng thời* (kèm nhắc đeo tai nghe); ghi âm có thanh mức âm lượng trực tiếp, tự dừng khi im lặng, giới hạn 12–15 giây, nghe lại và so sánh A/B Mẫu → Bạn; chấm **"Độ khớp nội dung"** theo từ (`correct ✓`, `substituted ✗`, `missing ⊘`, `extra +` kết hợp màu đỏ/vàng/xanh và ký hiệu), ngưỡng đạt mặc định `SHADOWING_PASS_THRESHOLD=80`.
+- **Tiến độ & phản hồi P1 bền qua tải lại trang:** 2 bảng MySQL additive (`engmate_shadowing_attempts`, `engmate_shadowing_progress`), lưu điểm cao nhất từng câu, `%` hoàn thành bài, tự khôi phục câu đang dở khi tải lại trang, thẻ tổng kết bài (điểm TB, từ hay sai có nút nghe chậm `0.75x`, nút luyện lại câu chưa đạt), chuỗi ngày luyện (`streak_days`), tổng thời gian nói và nhận xét tiếng Việt thân thiện, thẳng thắn dựa trên số liệu thật.
+- **Chống ồn thực nghiệm & Hai mức chấm Dễ / Nghiêm ngặt:**
+  - Tùy chỉnh từng cờ thu âm (`echoCancellation`, `noiseSuppression`, `autoGainControl`) kèm hiển thị `track.getSettings()` thực tế; cảnh báo môi trường quá ồn, quá nhỏ hoặc vỡ tiếng (`clipping`); sóng âm trực tiếp khi ghi; khung `"Máy nghe được: ..."` kèm nút *Nghe lại bản thu* & *Đọc lại*.
+  - VAD phổ giọng nói (300–3.400 Hz + ZCR + ngưỡng SNR thích nghi ở cả client và backend) tự cắt tạp âm đầu/cuối và chặn 100% bản ghi im lặng/chỉ có tiếng ồn không cho điểm.
+  - Chuẩn hóa biến thể chính tả tương đương thật sự (Anh–Mỹ, số thứ tự) mà không chấm đúng cho từ phát âm gần giống (`ship≠sheep`); hỗ trợ chế độ **Dễ (`75%`)** và **Nghiêm ngặt (`90%`, không từ thừa)** với ngưỡng cấu hình được.
+  - Chạy lại bộ đo 32 câu × 5 môi trường (`quiet, fan, street, talking, tv`) + im lặng/chỉ ồn:
+    ```powershell
+    .\.venv\Scripts\python.exe scripts/benchmark_shadowing_noise.py --presets baseline ablation_vad ablation_equivalences
+    ```
+- **Cài đặt bảng MySQL additive cho Shadowing:**
+  ```powershell
+  .\.venv\Scripts\python.exe scripts/install_shadowing.py
+  ```
+  Đặt `SHADOWING_API_KEY` (hoặc dùng `BLAZE_API_KEY`) trong `.env`, sau đó chạy `docker compose up -d` (hoặc `python scripts/manage.py dev`).

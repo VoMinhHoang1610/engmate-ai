@@ -1,5 +1,9 @@
 # Yêu cầu EngMate-AI — lớp học đối thoại TOEIC, 2026-10-18
 
+## Shadowing bài đọc · 18/12/2026
+
+Đã kiểm thử tự động việc chọn bài A1–C1, luyện từng câu, chấm độ khớp nội dung theo chế độ Dễ, Tiêu chuẩn hoặc Nghiêm ngặt và lưu tiến độ riêng cho từng tài khoản. Bản ghi im lặng hoặc chỉ có tạp âm phải được yêu cầu thu lại. Cần kiểm tra thêm micro và tai nghe thật trên thiết bị di động.
+
 ## Phát âm theo cụm · 08/12/2026
 
 Mục Phát âm giữ luồng STT tự đối chiếu khi capability chấm tắt. Khi được bật, bài shadowing chấm từng cụm 1–4 từ hoặc một từ đơn. Thu, nghe lại và điểm chỉ phục vụ buổi luyện. UI hiển thị “Gợi ý luyện tập”, feedback dưới dạng văn bản và nhãn cho âm bỏ sót. Điểm luyện câu được tính từ các cụm. Tiến độ TOEIC độc lập với hoạt động này.

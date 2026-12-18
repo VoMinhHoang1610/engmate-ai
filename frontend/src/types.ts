@@ -4,6 +4,7 @@ export interface Account {
 }
 export interface Capabilities {
   pronunciation_scoring?: boolean;
+  shadowing?: boolean;
   provider: 'mock' | 'blaze' | 'openai' | 'gemini';
   streaming?: boolean;
   is_mock: boolean;

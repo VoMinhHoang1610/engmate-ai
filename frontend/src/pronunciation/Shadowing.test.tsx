@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { Shadowing } from './Shadowing';
 import { capture } from './capture';
-import { summary } from './practice';
+import { diffSpokenTranscript, isWordMispronounced, summary } from './practice';
 import { wav } from './wav';
 
 afterEach(() => {
@@ -84,4 +84,72 @@ it('releases a microphone grant that resolves after cancellation', async () => {
   expect(started).not.toHaveBeenCalled();
   expect(done).not.toHaveBeenCalled();
   expect(error).not.toHaveBeenCalled();
+});
+
+it('displays spoken words and marks mispronounced words with red highlight state', async () => {
+  render(<Shadowing preview />);
+  fireEvent.click(screen.getByRole('button', { name: 'Đồng ý luyện tập' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Thử chấm mô phỏng' }));
+
+  const list = await screen.findByRole('list', { name: 'Từ đã phát âm' });
+  const items = list.querySelectorAll('[role="listitem"]');
+  expect(items.length).toBe(2);
+  expect(items[0]).toHaveTextContent('Please');
+  expect(items[0]).toHaveClass('is-correct');
+  expect(items[0]).toHaveAttribute('data-mispronounced', 'false');
+
+  expect(items[1]).toHaveTextContent('wait');
+  expect(items[1]).toHaveClass('is-mispronounced');
+  expect(items[1]).toHaveAttribute('data-mispronounced', 'true');
+  expect(screen.getByText(/Từ cần đọc lại:/)).toHaveTextContent('wait');
+  expect(screen.getByRole('button', { name: 'Nghe riêng từ wait' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Thu lại để sửa từ màu đỏ' })).toBeEnabled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Luyện cụm tiếp theo' }));
+  expect(screen.getByRole('heading', { name: 'at the door.' })).toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText('Trình độ'), { target: { value: 'A2' } });
+  expect(screen.getByRole('heading', { name: 'Could we check' })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Chấm trọn cả câu' }));
+  expect(
+    screen.getByRole('heading', { name: 'Could we check the schedule before noon?' }),
+  ).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Video YouTube mẫu' }));
+  const frame = document.querySelector('iframe');
+  expect(frame?.getAttribute('src')).toContain('youtube-nocookie.com/embed/i8B7LefZLJc');
+});
+
+it('classifies mispronounced words and transcript word diffs accurately', () => {
+  expect(
+    isWordMispronounced({
+      text: 'good',
+      score: 88,
+      phones: [{ phone: 'ʊ', score: 88, deleted: false }],
+    }),
+  ).toBe(false);
+  expect(
+    isWordMispronounced({
+      text: 'low',
+      score: 60,
+      phones: [{ phone: 'əʊ', score: 60, deleted: false }],
+    }),
+  ).toBe(true);
+  expect(
+    isWordMispronounced({
+      text: 'dropped',
+      score: 80,
+      phones: [{ phone: 't', score: 0, deleted: true }],
+    }),
+  ).toBe(true);
+
+  const diff = diffSpokenTranscript("I'd like a latte, please.", "I'd want a late, please");
+  expect(diff).toEqual([
+    { text: "I'd", correct: true },
+    { text: 'want', correct: false },
+    { text: 'a', correct: true },
+    { text: 'late,', correct: false },
+    { text: 'please', correct: true },
+  ]);
 });

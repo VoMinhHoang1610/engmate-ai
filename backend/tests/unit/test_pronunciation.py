@@ -7,6 +7,7 @@ import tempfile
 import warnings
 import wave
 from collections.abc import AsyncIterator
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -29,6 +30,7 @@ from app.services.pronunciation_catalog import (
     validate,
 )
 from app.services.pronunciation_provider import PracticeError, assess, decode
+from app.services.pronunciation_usage import InMemoryUsageStore
 
 pytestmark = pytest.mark.anyio
 
@@ -42,7 +44,7 @@ def pcm(frames: int = 1000, rate: int = 16000, channels: int = 1) -> bytes:
     return stream.getvalue()
 
 
-def config() -> PronunciationSettings:
+def config(usage_db_path: str = "synthetic-usage.sqlite3") -> PronunciationSettings:
     """Select a synthetic transport contract solely for MockTransport."""
     return PronunciationSettings(
         enabled=True,
@@ -51,6 +53,7 @@ def config() -> PronunciationSettings:
         encoding="multipart",
         url="https://fake.invalid",
         path="/mock-score",
+        usage_db_path=usage_db_path,
     )
 
 
@@ -224,7 +227,7 @@ def test_wave_validation(case: str) -> None:
 
 async def test_concurrent_replay_and_cancel() -> None:
     """Reserve before await; canceled dispatch keeps its budget without replay."""
-    reg = AttemptRegistry(config())
+    reg = AttemptRegistry(config(), usage_store=InMemoryUsageStore())
     ref = ("ref", "chunk")
     identity = reg.create(1, ref)
     started = asyncio.Event()
@@ -261,7 +264,9 @@ async def test_daily_limits_retake_and_rollover() -> None:
     cfg.daily_seconds = 2
     cfg.process_seconds = 2
     now = [0.0]
-    reg = AttemptRegistry(cfg, lambda: now[0], lambda: now[0])
+    reg = AttemptRegistry(
+        cfg, lambda: now[0], lambda: now[0], usage_store=InMemoryUsageStore()
+    )
     ref = ("sentence", "chunk")
 
     async def retake() -> PracticeResult:
@@ -295,7 +300,9 @@ async def test_daily_limits_retake_and_rollover() -> None:
 async def test_attempt_ownership_expiry_restart_and_rejection() -> None:
     """Unknown IDs, local rejects and confirmed upstream rejects never replay."""
     now = [0.0]
-    reg = AttemptRegistry(config(), monotonic=lambda: now[0])
+    reg = AttemptRegistry(
+        config(), monotonic=lambda: now[0], usage_store=InMemoryUsageStore()
+    )
     identity = reg.create(1, ("ref", "chunk"))
     with pytest.raises(PracticeError, match="attempt_expired"):
         reg.lookup(identity, 2)
@@ -343,8 +350,11 @@ def test_catalog(case: str) -> None:
 def test_full_catalog_and_closed_list() -> None:
     """Exercise all content and warn when an exception loses its example."""
     catalog, _, refs = content()
-    assert len(catalog.sets) == 2 and catalog.words
+    assert len(catalog.sets) == 5 and catalog.words
+    assert [s.level for s in catalog.sets] == ["A1", "A2", "B1", "B2", "C1"]
+    assert all(len(s.lessons) == 10 for s in catalog.sets)
     assert refs["work-6", "work-6-1"] == "Check in"
+    assert refs["work-6", "work-6"] == "Check in at reception."
     unused = PHRASAL_VERBS - {" ".join(tokens(text)) for text in refs.values()}
     if unused:
         warnings.warn(f"Unused phrasal verbs: {sorted(unused)}", stacklevel=1)
@@ -405,6 +415,8 @@ async def test_capability_gate(client: httpx.AsyncClient) -> None:
     for field, value in [
         ("enabled", False),
         ("contract_confirmed", False),
+        ("usage_db_path", ""),
+        ("usage_db_path", ":memory:"),
         ("url", ""),
         ("path", ""),
         ("method", ""),
@@ -416,11 +428,15 @@ async def test_capability_gate(client: httpx.AsyncClient) -> None:
 async def test_routes_binary_authentication_and_privacy(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
+    tmp_path: Path,
 ) -> None:
     """Exercise authenticated catalog/init/upload with no temp file or real I/O."""
     secret = "synthetic-credential-for-transport"
     app: FastAPI = create_app(
-        Settings(pronunciation=config(), blaze_api_key=SecretStr(secret))
+        Settings(
+            pronunciation=config(str(tmp_path / "usage.sqlite3")),
+            blaze_api_key=SecretStr(secret),
+        )
     )
     calls = 0
     audio = pcm()
@@ -493,6 +509,7 @@ async def test_routes_binary_authentication_and_privacy(
         assert exhausted.status_code == 429
         assert exhausted.headers["Cache-Control"] == "no-store"
         assert int(exhausted.headers["Retry-After"]) > 0
+    app.state.pronunciation_registry.close()
     assert calls == 1
     assert secret not in caplog.text and repr(audio) not in caplog.text
     assert "chunk_score" not in caplog.text and "<script>" not in caplog.text

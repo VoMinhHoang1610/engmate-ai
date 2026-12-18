@@ -38,26 +38,48 @@ class Sentence(Content):
     """A translated sentence split into authored groups."""
 
     id: str
+    index: int = Field(default=0, ge=0)
     sentence: str
     translation_vi: str
+    start_ms: int = Field(default=0, ge=0)
+    end_ms: int = Field(default=3000, gt=0)
     chunks: list[Chunk] = Field(min_length=1)
     tips: list[str]
     collocations: list[str]
+
+
+class ReadingLesson(Content):
+    """A cohesive multi-sentence reading passage paired with a video source."""
+
+    id: str
+    order: int = Field(ge=1, le=10)
+    title: str
+    title_vi: str
+    topic_vi: str
+    focus_vi: str
+    youtube_id: str = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
+    youtube_title: str
+    youtube_channel: str
+    youtube_start: int = Field(default=0, ge=0)
+    sentence_ids: list[str] = Field(min_length=2, max_length=6)
 
 
 class LessonSet(Content):
     """One CEFR practice set."""
 
     id: str
-    level: Literal["A1", "A2"]
-    sentences: list[Sentence] = Field(min_length=1, max_length=10)
+    level: Literal["A1", "A2", "B1", "B2", "C1"]
+    title_vi: str = "Luyện đọc Shadowing"
+    description_vi: str = "Nghe mẫu, nhại theo từng cụm hoặc cả câu."
+    lessons: list[ReadingLesson] = Field(default_factory=list, max_length=10)
+    sentences: list[Sentence] = Field(min_length=1, max_length=60)
 
 
 class Catalog(Content):
-    """Versioned small catalog."""
+    """Versioned multi-level catalog."""
 
     label: Literal["AI tạo, chưa thẩm định"]
-    sets: list[LessonSet] = Field(min_length=1, max_length=2)
+    sets: list[LessonSet] = Field(min_length=1, max_length=5)
     words: list[SingleWord]
 
 
@@ -90,8 +112,14 @@ def validate(catalog: Catalog, tips: Tips) -> dict[tuple[str, str], str]:
         errors.append("Duplicate IPA key")
     for group in catalog.sets:
         ids.append(group.id)
+        group_sentence_ids = {row.id for row in group.sentences}
+        for lesson in group.lessons:
+            ids.append(lesson.id)
+            if not set(lesson.sentence_ids).issubset(group_sentence_ids):
+                errors.append(f"{lesson.id}: unknown sentence_ids")
         for row in group.sentences:
             ids.append(row.id)
+            refs[row.id, row.id] = row.sentence
             parts = [c.text for c in row.chunks]
             if " ".join(parts) != row.sentence or not sounds.issuperset(row.tips):
                 errors.append(f"{row.id}: invalid sentence or tip reference")

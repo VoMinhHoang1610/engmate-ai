@@ -4,6 +4,180 @@
     {
       "id": "daily",
       "level": "A1",
+      "title_vi": "A1 · Giao tiếp nền tảng hằng ngày",
+      "description_vi": "10 bài đọc ngắn về chào hỏi, quán xá, gia đình và thói quen hằng ngày.",
+      "lessons": [
+        {
+          "id": "a1-lesson-1",
+          "order": 1,
+          "title": "Morning Greetings & Warm Start",
+          "title_vi": "Chào hỏi buổi sáng & bắt chuyện",
+          "topic_vi": "Giao tiếp hằng ngày",
+          "focus_vi": "Ngữ điệu lên nhẹ cuối câu hỏi thăm và nối âm 'how are'.",
+          "youtube_id": "YfvD3KpHY2A",
+          "youtube_title": "How to Pronounce: Fun Practice - Exaggeration Activities",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "daily-1",
+            "a1-1-b",
+            "a1-1-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-2",
+          "order": 2,
+          "title": "A Warm Cup of Tea",
+          "title_vi": "Gọi đồ uống tại quán trà",
+          "topic_vi": "Ẩm thực & quán xá",
+          "focus_vi": "Âm giảm nhẹ /ə/ trong 'a cup of tea' và âm cuối /k/ trong 'like'.",
+          "youtube_id": "q4PkX8_xUYk",
+          "youtube_title": "Everyday Grammar Video: Ramen, A Popular Food in Japan",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 8,
+          "sentence_ids": [
+            "daily-2",
+            "a1-2-b",
+            "a1-2-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-3",
+          "order": 3,
+          "title": "Waiting for a Friend",
+          "title_vi": "Đón bạn ở lối vào",
+          "topic_vi": "Hẹn gặp",
+          "focus_vi": "Bật rõ phụ âm cuối /t/ trong 'wait' và âm /ð/ trong 'the door'.",
+          "youtube_id": "uuYpEPqCYYs",
+          "youtube_title": "How to Pronounce: Studying pauses and connections",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 12,
+          "sentence_ids": [
+            "daily-3",
+            "a1-3-b",
+            "a1-3-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-4",
+          "order": 4,
+          "title": "Family Breakfast Routine",
+          "title_vi": "Bữa sáng ấm cúng tại nhà",
+          "topic_vi": "Gia đình & thói quen",
+          "focus_vi": "Nhịp nghỉ tự nhiên giữa chủ ngữ-động từ và cụm chỉ nơi chốn.",
+          "youtube_id": "eieV6WIz-YM",
+          "youtube_title": "How to Pronounce: Self-monitoring and improvement",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "daily-4",
+            "a1-4-b",
+            "a1-4-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-5",
+          "order": 5,
+          "title": "Helping Each Other",
+          "title_vi": "Nhờ giúp đỡ lịch sự",
+          "topic_vi": "Giao tiếp lịch sự",
+          "focus_vi": "Giọng mềm khi nhờ vả với 'Can you help me' và âm /æ/ trong 'bag'.",
+          "youtube_id": "41jE1ijuf_4",
+          "youtube_title": "Everyday Grammar Video: A Popular Person in Turkey",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "daily-5",
+            "a1-5-b",
+            "a1-5-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-6",
+          "order": 6,
+          "title": "Living Near the Park",
+          "title_vi": "Giới thiệu khu phố nơi ở",
+          "topic_vi": "Nhà cửa & khu phố",
+          "focus_vi": "Phát âm rõ âm /z/ cuối từ 'lives' và âm /ɑː/ trong 'park'.",
+          "youtube_id": "vyPofYmxIJA",
+          "youtube_title": "Everyday Grammar Video: 'Population' in Sentences",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 8,
+          "sentence_ids": [
+            "daily-6",
+            "a1-6-b",
+            "a1-6-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-7",
+          "order": 7,
+          "title": "Asking for Street Directions",
+          "title_vi": "Chỉ đường đơn giản trong phố",
+          "topic_vi": "Đi lại & phương hướng",
+          "focus_vi": "Trọng âm rõ vào từ chỉ hướng 'Turn left' và 'corner'.",
+          "youtube_id": "VFhlD8kt6sQ",
+          "youtube_title": "How to Pronounce: Stress and listening - Artificial intelligence",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 12,
+          "sentence_ids": [
+            "daily-7",
+            "a1-7-b",
+            "a1-7-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-8",
+          "order": 8,
+          "title": "Lunchtime Plans",
+          "title_vi": "Hẹn gặp buổi trưa",
+          "topic_vi": "Trường học & bạn bè",
+          "focus_vi": "Âm /tʃ/ cuối từ 'lunch' cần bật hơi gọn, rõ ràng.",
+          "youtube_id": "0q6nFVaJ2MY",
+          "youtube_title": "Everyday Grammar Video: Feedback on Writing Submissions",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "daily-8",
+            "a1-8-b",
+            "a1-8-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-9",
+          "order": 9,
+          "title": "Curious About Science",
+          "title_vi": "Khám phá từ vựng khoa học cơ bản",
+          "topic_vi": "Khoa học đời sống",
+          "focus_vi": "Nhấn đúng trọng âm đầu của danh từ ghép và đọc rõ cụm nguyên âm.",
+          "youtube_id": "MJUKtPaGlSQ",
+          "youtube_title": "How to Pronounce: Science and Technology: 'Asteroid'",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "a1-9-a",
+            "a1-9-b",
+            "a1-9-c"
+          ]
+        },
+        {
+          "id": "a1-lesson-10",
+          "order": 10,
+          "title": "Daily Speaking Habit",
+          "title_vi": "Duy trì thói quen luyện nói mỗi ngày",
+          "topic_vi": "Phương pháp học",
+          "focus_vi": "Giữ tốc độ vừa phải, rõ từng âm cuối /k/, /s/, /d/.",
+          "youtube_id": "3xdy_2SUo4Q",
+          "youtube_title": "How to Pronounce: Difficult terms - Artificial General Intelligence",
+          "youtube_channel": "VOA Learning English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "daily-10",
+            "a1-10-b",
+            "a1-10-c"
+          ]
+        }
+      ],
       "sentences": [
         {
           "id": "daily-1",
@@ -20,11 +194,65 @@
             }
           ],
           "tips": [
-            "ə"
+            "ə",
+            "ɑː"
           ],
           "collocations": [
             "Good morning"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2500
+        },
+        {
+          "id": "a1-1-b",
+          "sentence": "I feel great this morning.",
+          "translation_vi": "Sáng nay tôi cảm thấy rất khỏe.",
+          "chunks": [
+            {
+              "id": "a1-1-b-1",
+              "text": "I feel great"
+            },
+            {
+              "id": "a1-1-b-2",
+              "text": "this morning."
+            }
+          ],
+          "tips": [
+            "iː",
+            "θ"
+          ],
+          "collocations": [
+            "feel great"
+          ],
+          "index": 1,
+          "start_ms": 2800,
+          "end_ms": 5300
+        },
+        {
+          "id": "a1-1-c",
+          "sentence": "Let us start our English practice.",
+          "translation_vi": "Chúng ta hãy bắt đầu buổi luyện tiếng Anh nhé.",
+          "chunks": [
+            {
+              "id": "a1-1-c-1",
+              "text": "Let us start"
+            },
+            {
+              "id": "a1-1-c-2",
+              "text": "our English practice."
+            }
+          ],
+          "tips": [
+            "ɑː",
+            "ɪ"
+          ],
+          "collocations": [
+            "English practice"
+          ],
+          "index": 2,
+          "start_ms": 5600,
+          "end_ms": 8520
         },
         {
           "id": "daily-2",
@@ -41,11 +269,65 @@
             }
           ],
           "tips": [
-            "ə"
+            "ʊ",
+            "iː"
           ],
           "collocations": [
             "cup of tea"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "a1-2-b",
+          "sentence": "Hot ramen noodles taste wonderful today.",
+          "translation_vi": "Món mì ramen nóng hôm nay có vị thật tuyệt.",
+          "chunks": [
+            {
+              "id": "a1-2-b-1",
+              "text": "Hot ramen noodles"
+            },
+            {
+              "id": "a1-2-b-2",
+              "text": "taste wonderful today."
+            }
+          ],
+          "tips": [
+            "uː",
+            "eɪ"
+          ],
+          "collocations": [
+            "ramen noodles"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6560
+        },
+        {
+          "id": "a1-2-c",
+          "sentence": "Please bring some fresh water.",
+          "translation_vi": "Vui lòng mang giúp một ít nước mát.",
+          "chunks": [
+            {
+              "id": "a1-2-c-1",
+              "text": "Please bring"
+            },
+            {
+              "id": "a1-2-c-2",
+              "text": "some fresh water."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "ɔː"
+          ],
+          "collocations": [
+            "fresh water"
+          ],
+          "index": 2,
+          "start_ms": 6860,
+          "end_ms": 9360
         },
         {
           "id": "daily-3",
@@ -62,11 +344,65 @@
             }
           ],
           "tips": [
-            "ə"
+            "eɪ",
+            "ð"
           ],
           "collocations": [
             "at the door"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2500
+        },
+        {
+          "id": "a1-3-b",
+          "sentence": "Take a seat by the window.",
+          "translation_vi": "Mời bạn ngồi bên cửa sổ.",
+          "chunks": [
+            {
+              "id": "a1-3-b-1",
+              "text": "Take a seat"
+            },
+            {
+              "id": "a1-3-b-2",
+              "text": "by the window."
+            }
+          ],
+          "tips": [
+            "iː",
+            "w"
+          ],
+          "collocations": [
+            "Take a seat"
+          ],
+          "index": 1,
+          "start_ms": 2800,
+          "end_ms": 5720
+        },
+        {
+          "id": "a1-3-c",
+          "sentence": "I will come right back soon.",
+          "translation_vi": "Tôi sẽ quay lại ngay thôi.",
+          "chunks": [
+            {
+              "id": "a1-3-c-1",
+              "text": "I will come"
+            },
+            {
+              "id": "a1-3-c-2",
+              "text": "right back soon."
+            }
+          ],
+          "tips": [
+            "ʌ",
+            "uː"
+          ],
+          "collocations": [
+            "right back"
+          ],
+          "index": 2,
+          "start_ms": 6020,
+          "end_ms": 8940
         },
         {
           "id": "daily-4",
@@ -83,11 +419,73 @@
             }
           ],
           "tips": [
-            "ə"
+            "e",
+            "əʊ"
           ],
           "collocations": [
             "have breakfast"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2500
+        },
+        {
+          "id": "a1-4-b",
+          "sentence": "My mother makes warm bread every day.",
+          "translation_vi": "Mẹ tôi làm bánh mì nóng mỗi ngày.",
+          "chunks": [
+            {
+              "id": "a1-4-b-1",
+              "text": "My mother makes"
+            },
+            {
+              "id": "a1-4-b-2",
+              "text": "warm bread"
+            },
+            {
+              "id": "a1-4-b-3",
+              "text": "every day."
+            }
+          ],
+          "tips": [
+            "ð",
+            "e"
+          ],
+          "collocations": [
+            "every day"
+          ],
+          "index": 1,
+          "start_ms": 2800,
+          "end_ms": 6140
+        },
+        {
+          "id": "a1-4-c",
+          "sentence": "Then I walk to school happily.",
+          "translation_vi": "Sau đó tôi vui vẻ đi bộ đến trường.",
+          "chunks": [
+            {
+              "id": "a1-4-c-1",
+              "text": "Then I walk"
+            },
+            {
+              "id": "a1-4-c-2",
+              "text": "to school"
+            },
+            {
+              "id": "a1-4-c-3",
+              "text": "happily."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "uː"
+          ],
+          "collocations": [
+            "to school"
+          ],
+          "index": 2,
+          "start_ms": 6440,
+          "end_ms": 9360
         },
         {
           "id": "daily-5",
@@ -104,11 +502,65 @@
             }
           ],
           "tips": [
-            "ə"
+            "æ",
+            "ð"
           ],
           "collocations": [
             "help me"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "a1-5-b",
+          "sentence": "It feels heavy for one person.",
+          "translation_vi": "Nó khá nặng đối với một người.",
+          "chunks": [
+            {
+              "id": "a1-5-b-1",
+              "text": "It feels heavy"
+            },
+            {
+              "id": "a1-5-b-2",
+              "text": "for one person."
+            }
+          ],
+          "tips": [
+            "e",
+            "ɜː"
+          ],
+          "collocations": [
+            "one person"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6560
+        },
+        {
+          "id": "a1-5-c",
+          "sentence": "Thank you for your kindness.",
+          "translation_vi": "Cảm ơn sự tốt bụng của bạn.",
+          "chunks": [
+            {
+              "id": "a1-5-c-1",
+              "text": "Thank you"
+            },
+            {
+              "id": "a1-5-c-2",
+              "text": "for your kindness."
+            }
+          ],
+          "tips": [
+            "θ",
+            "aɪ"
+          ],
+          "collocations": [
+            "Thank you"
+          ],
+          "index": 2,
+          "start_ms": 6860,
+          "end_ms": 9360
         },
         {
           "id": "daily-6",
@@ -125,11 +577,65 @@
             }
           ],
           "tips": [
-            "ə"
+            "ɪ",
+            "ɑː"
           ],
           "collocations": [
             "near the park"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
+        },
+        {
+          "id": "a1-6-b",
+          "sentence": "Many families walk along green trees.",
+          "translation_vi": "Nhiều gia đình đi dạo dọc theo những hàng cây xanh.",
+          "chunks": [
+            {
+              "id": "a1-6-b-1",
+              "text": "Many families walk"
+            },
+            {
+              "id": "a1-6-b-2",
+              "text": "along green trees."
+            }
+          ],
+          "tips": [
+            "iː",
+            "ŋ"
+          ],
+          "collocations": [
+            "green trees"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6140
+        },
+        {
+          "id": "a1-6-c",
+          "sentence": "The neighborhood stays quiet at night.",
+          "translation_vi": "Khu phố luôn yên tĩnh vào ban đêm.",
+          "chunks": [
+            {
+              "id": "a1-6-c-1",
+              "text": "The neighborhood stays"
+            },
+            {
+              "id": "a1-6-c-2",
+              "text": "quiet at night."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "aɪ"
+          ],
+          "collocations": [
+            "at night"
+          ],
+          "index": 2,
+          "start_ms": 6440,
+          "end_ms": 9360
         },
         {
           "id": "daily-7",
@@ -146,11 +652,69 @@
             }
           ],
           "tips": [
-            "ə"
+            "ɜː",
+            "ɔː"
           ],
           "collocations": [
             "Turn left"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2500
+        },
+        {
+          "id": "a1-7-b",
+          "sentence": "Walk straight ahead for two blocks.",
+          "translation_vi": "Đi thẳng phía trước khoảng hai dãy nhà.",
+          "chunks": [
+            {
+              "id": "a1-7-b-1",
+              "text": "Walk straight ahead"
+            },
+            {
+              "id": "a1-7-b-2",
+              "text": "for two blocks."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "ɒ"
+          ],
+          "collocations": [
+            "two blocks"
+          ],
+          "index": 1,
+          "start_ms": 2800,
+          "end_ms": 5720
+        },
+        {
+          "id": "a1-7-c",
+          "sentence": "You will see the bookshop right there.",
+          "translation_vi": "Bạn sẽ thấy hiệu sách ngay ở đó.",
+          "chunks": [
+            {
+              "id": "a1-7-c-1",
+              "text": "You will see"
+            },
+            {
+              "id": "a1-7-c-2",
+              "text": "the bookshop"
+            },
+            {
+              "id": "a1-7-c-3",
+              "text": "right there."
+            }
+          ],
+          "tips": [
+            "ʊ",
+            "ʃ"
+          ],
+          "collocations": [
+            "right there"
+          ],
+          "index": 2,
+          "start_ms": 6020,
+          "end_ms": 9360
         },
         {
           "id": "daily-8",
@@ -167,32 +731,140 @@
             }
           ],
           "tips": [
-            "ə"
+            "iː",
+            "tʃ"
           ],
           "collocations": [
             "after lunch"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2080
         },
         {
-          "id": "daily-9",
-          "sentence": "Take a seat by the window.",
-          "translation_vi": "Mời bạn ngồi bên cửa sổ.",
+          "id": "a1-8-b",
+          "sentence": "We can study inside the library.",
+          "translation_vi": "Chúng ta có thể học bài trong thư viện.",
           "chunks": [
             {
-              "id": "daily-9-1",
-              "text": "Take a seat"
+              "id": "a1-8-b-1",
+              "text": "We can study"
             },
             {
-              "id": "daily-9-2",
-              "text": "by the window."
+              "id": "a1-8-b-2",
+              "text": "inside the library."
             }
           ],
           "tips": [
-            "ə"
+            "ʌ",
+            "aɪ"
           ],
           "collocations": [
-            "Take a seat"
-          ]
+            "the library"
+          ],
+          "index": 1,
+          "start_ms": 2380,
+          "end_ms": 5300
+        },
+        {
+          "id": "a1-8-c",
+          "sentence": "Bring your notebook and blue pen.",
+          "translation_vi": "Hãy mang theo vở ghi và bút xanh của bạn.",
+          "chunks": [
+            {
+              "id": "a1-8-c-1",
+              "text": "Bring your notebook"
+            },
+            {
+              "id": "a1-8-c-2",
+              "text": "and blue pen."
+            }
+          ],
+          "tips": [
+            "əʊ",
+            "uː"
+          ],
+          "collocations": [
+            "blue pen"
+          ],
+          "index": 2,
+          "start_ms": 5600,
+          "end_ms": 8520
+        },
+        {
+          "id": "a1-9-a",
+          "sentence": "Bright stars shine across clear skies.",
+          "translation_vi": "Những ngôi sao sáng lấp lánh trên bầu trời quang đãng.",
+          "chunks": [
+            {
+              "id": "a1-9-a-1",
+              "text": "Bright stars shine"
+            },
+            {
+              "id": "a1-9-a-2",
+              "text": "across clear skies."
+            }
+          ],
+          "tips": [
+            "aɪ",
+            "ʃ"
+          ],
+          "collocations": [
+            "Bright stars"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
+        },
+        {
+          "id": "a1-9-b",
+          "sentence": "Scientists watch space with big telescopes.",
+          "translation_vi": "Các nhà khoa học quan sát vũ trụ bằng kính thiên văn lớn.",
+          "chunks": [
+            {
+              "id": "a1-9-b-1",
+              "text": "Scientists watch space"
+            },
+            {
+              "id": "a1-9-b-2",
+              "text": "with big telescopes."
+            }
+          ],
+          "tips": [
+            "s",
+            "t"
+          ],
+          "collocations": [
+            "watch space"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6140
+        },
+        {
+          "id": "a1-9-c",
+          "sentence": "Learning new words feels exciting today.",
+          "translation_vi": "Việc học những từ mới hôm nay thật thú vị.",
+          "chunks": [
+            {
+              "id": "a1-9-c-1",
+              "text": "Learning new words"
+            },
+            {
+              "id": "a1-9-c-2",
+              "text": "feels exciting today."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "ŋ"
+          ],
+          "collocations": [
+            "new words"
+          ],
+          "index": 2,
+          "start_ms": 6440,
+          "end_ms": 9360
         },
         {
           "id": "daily-10",
@@ -209,17 +881,249 @@
             }
           ],
           "tips": [
-            "ə"
+            "uː",
+            "ɔː"
           ],
           "collocations": [
             "to school"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2500
+        },
+        {
+          "id": "a1-10-b",
+          "sentence": "During my walk, I repeat short phrases.",
+          "translation_vi": "Trong lúc đi bộ, tôi nhại lại các cụm từ ngắn.",
+          "chunks": [
+            {
+              "id": "a1-10-b-1",
+              "text": "During my walk,"
+            },
+            {
+              "id": "a1-10-b-2",
+              "text": "I repeat"
+            },
+            {
+              "id": "a1-10-b-3",
+              "text": "short phrases."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "z"
+          ],
+          "collocations": [
+            "short phrases"
+          ],
+          "index": 1,
+          "start_ms": 2800,
+          "end_ms": 6140
+        },
+        {
+          "id": "a1-10-c",
+          "sentence": "Small daily steps build real confidence.",
+          "translation_vi": "Những bước nhỏ mỗi ngày tạo nên sự tự tin thực sự.",
+          "chunks": [
+            {
+              "id": "a1-10-c-1",
+              "text": "Small daily steps"
+            },
+            {
+              "id": "a1-10-c-2",
+              "text": "build real confidence."
+            }
+          ],
+          "tips": [
+            "e",
+            "s"
+          ],
+          "collocations": [
+            "daily steps"
+          ],
+          "index": 2,
+          "start_ms": 6440,
+          "end_ms": 9360
         }
       ]
     },
     {
       "id": "work",
       "level": "A2",
+      "title_vi": "A2 · Tình huống công sở & du lịch",
+      "description_vi": "10 bài đọc thực tế về họp nhóm, phỏng vấn, tàu xe và thuyết trình cơ bản.",
+      "lessons": [
+        {
+          "id": "a2-lesson-1",
+          "order": 1,
+          "title": "Taking Notes in a Team Meeting",
+          "title_vi": "Ghi chép trong cuộc họp nhóm",
+          "topic_vi": "Công sở",
+          "focus_vi": "Bật rõ âm /s/ trong 'notes' và âm /ŋ/ cuối 'meeting'.",
+          "youtube_id": "RHrUs8jMzCM",
+          "youtube_title": "How to get people to do things - a British Council English podcast",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "work-1",
+            "a2-1-b",
+            "a2-1-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-2",
+          "order": 2,
+          "title": "Scheduling a Monday Catch-up",
+          "title_vi": "Đặt lịch trao đổi sáng thứ Hai",
+          "topic_vi": "Lịch làm việc",
+          "focus_vi": "Ngữ điệu lịch sự với 'Could we meet' và trọng âm 'Monday morning'.",
+          "youtube_id": "gz5_TWiz9To",
+          "youtube_title": "How to make excuses in English – a Mini English Lesson",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "work-2",
+            "a2-2-b",
+            "a2-2-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-3",
+          "order": 3,
+          "title": "Catching the Express Train",
+          "title_vi": "Bắt chuyến tàu tốc hành",
+          "topic_vi": "Di chuyển & du lịch",
+          "focus_vi": "Phân biệt rõ /iː/ dài trong 'leaves' và /ɪ/ ngắn trong 'minutes'.",
+          "youtube_id": "I_IKZblTKEA",
+          "youtube_title": "Stop confusing these English words – a Mini English Lesson",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "work-3",
+            "work-5",
+            "work-8"
+          ]
+        },
+        {
+          "id": "a2-lesson-4",
+          "order": 4,
+          "title": "Arriving at Hotel Reception",
+          "title_vi": "Làm thủ tục tại quầy lễ tân",
+          "topic_vi": "Khách sạn & công tác",
+          "focus_vi": "Nối âm cụm động từ 'Check in' và nhấn âm hai của 'reception'.",
+          "youtube_id": "NemqkWSivMo",
+          "youtube_title": "Stop making these apostrophe mistakes – a Mini English Lesson",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "work-6",
+            "work-4",
+            "a2-4-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-5",
+          "order": 5,
+          "title": "Job Interview Confidence",
+          "title_vi": "Tự tin trong buổi phỏng vấn",
+          "topic_vi": "Sự nghiệp",
+          "focus_vi": "Giọng rõ ràng, đĩnh đạc, nhấn mạnh các động từ chỉ kinh nghiệm.",
+          "youtube_id": "i8B7LefZLJc",
+          "youtube_title": "Job Interview Tips 10 - You're Hired | Learn English | British Council",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "a2-5-a",
+            "a2-5-b",
+            "a2-5-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-6",
+          "order": 6,
+          "title": "Reading Books for Better English",
+          "title_vi": "Đọc sách để giỏi tiếng Anh hơn",
+          "topic_vi": "Kỹ năng tự học",
+          "focus_vi": "Giữ nhịp đều khi đọc câu có nhiều tính từ và danh từ ghép.",
+          "youtube_id": "6wtpTmGScZ8",
+          "youtube_title": "Read your way to better English - a British Council English podcast",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 20,
+          "sentence_ids": [
+            "a2-6-a",
+            "a2-6-b",
+            "a2-6-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-7",
+          "order": 7,
+          "title": "Mastering Silent Letters",
+          "title_vi": "Lưu ý các chữ cái câm trong tiếng Anh",
+          "topic_vi": "Phát âm chuẩn",
+          "focus_vi": "Không đọc âm /k/ câm đầu từ 'know' hay âm /w/ câm trong 'write'.",
+          "youtube_id": "q1BSh6Q1664",
+          "youtube_title": "How to know when a letter is silent in English – a Mini English Lesson",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 8,
+          "sentence_ids": [
+            "a2-7-a",
+            "a2-7-b",
+            "a2-7-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-8",
+          "order": 8,
+          "title": "Expanding Word Families",
+          "title_vi": "Mở rộng họ từ vựng thông minh",
+          "topic_vi": "Từ vựng & trọng âm",
+          "focus_vi": "Chú ý sự dịch chuyển trọng âm khi đổi từ động từ sang danh từ.",
+          "youtube_id": "rT01xBA_XhI",
+          "youtube_title": "How to turn one English word into five – a Mini English Lesson",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "a2-8-a",
+            "a2-8-b",
+            "a2-8-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-9",
+          "order": 9,
+          "title": "Caring for Mental Wellbeing",
+          "title_vi": "Trò chuyện về sức khỏe tinh thần",
+          "topic_vi": "Sức khỏe & cân bằng",
+          "focus_vi": "Giọng điệu nhẹ nhàng, truyền cảm, phát âm rõ cụm 'short breaks'.",
+          "youtube_id": "Q-SQePXWfAU",
+          "youtube_title": "How to talk about mental health in English – a Mini English Lesson",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "a2-9-a",
+            "a2-9-b",
+            "a2-9-c"
+          ]
+        },
+        {
+          "id": "a2-lesson-10",
+          "order": 10,
+          "title": "Wrapping Up a Presentation",
+          "title_vi": "Kết thúc báo cáo & gửi tài liệu",
+          "topic_vi": "Thuyết trình công sở",
+          "focus_vi": "Nhấn rõ trọng âm thứ ba trong 'presentation' và âm cuối /t/ của 'report'.",
+          "youtube_id": "bxy5MPIwPdc",
+          "youtube_title": "Whose Halloween is it anyway? A British Council English podcast",
+          "youtube_channel": "British Council | English",
+          "youtube_start": 18,
+          "sentence_ids": [
+            "work-9",
+            "work-10",
+            "a2-10-c"
+          ]
+        }
+      ],
       "sentences": [
         {
           "id": "work-1",
@@ -236,11 +1140,69 @@
             }
           ],
           "tips": [
-            "ə"
+            "eɪ",
+            "ŋ"
           ],
           "collocations": [
             "take notes"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
+        },
+        {
+          "id": "a2-1-b",
+          "sentence": "Write down every key action clearly.",
+          "translation_vi": "Hãy viết lại rõ ràng từng đầu việc quan trọng.",
+          "chunks": [
+            {
+              "id": "a2-1-b-1",
+              "text": "Write down"
+            },
+            {
+              "id": "a2-1-b-2",
+              "text": "every key action"
+            },
+            {
+              "id": "a2-1-b-3",
+              "text": "clearly."
+            }
+          ],
+          "tips": [
+            "aʊ",
+            "iː"
+          ],
+          "collocations": [
+            "key action"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6140
+        },
+        {
+          "id": "a2-1-c",
+          "sentence": "Share your summary with our team.",
+          "translation_vi": "Hãy chia sẻ bản tóm tắt của bạn với cả nhóm.",
+          "chunks": [
+            {
+              "id": "a2-1-c-1",
+              "text": "Share your summary"
+            },
+            {
+              "id": "a2-1-c-2",
+              "text": "with our team."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "iː"
+          ],
+          "collocations": [
+            "our team"
+          ],
+          "index": 2,
+          "start_ms": 6440,
+          "end_ms": 9360
         },
         {
           "id": "work-2",
@@ -257,11 +1219,69 @@
             }
           ],
           "tips": [
-            "ə"
+            "ʊ",
+            "ɔː"
           ],
           "collocations": [
             "Monday morning"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
+        },
+        {
+          "id": "a2-2-b",
+          "sentence": "Ten o'clock works very well for everyone.",
+          "translation_vi": "Mười giờ sáng rất phù hợp với mọi người.",
+          "chunks": [
+            {
+              "id": "a2-2-b-1",
+              "text": "Ten o'clock works"
+            },
+            {
+              "id": "a2-2-b-2",
+              "text": "very well"
+            },
+            {
+              "id": "a2-2-b-3",
+              "text": "for everyone."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "v"
+          ],
+          "collocations": [
+            "very well"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6560
+        },
+        {
+          "id": "a2-2-c",
+          "sentence": "Please book a meeting room.",
+          "translation_vi": "Vui lòng đặt một phòng họp.",
+          "chunks": [
+            {
+              "id": "a2-2-c-1",
+              "text": "Please book"
+            },
+            {
+              "id": "a2-2-c-2",
+              "text": "a meeting room."
+            }
+          ],
+          "tips": [
+            "ʊ",
+            "uː"
+          ],
+          "collocations": [
+            "meeting room"
+          ],
+          "index": 2,
+          "start_ms": 6860,
+          "end_ms": 9360
         },
         {
           "id": "work-3",
@@ -278,32 +1298,15 @@
             }
           ],
           "tips": [
-            "ə"
+            "iː",
+            "ɪ"
           ],
           "collocations": [
             "ten minutes"
-          ]
-        },
-        {
-          "id": "work-4",
-          "sentence": "Let me know when you arrive.",
-          "translation_vi": "Hãy báo tôi khi bạn đến.",
-          "chunks": [
-            {
-              "id": "work-4-1",
-              "text": "Let me know"
-            },
-            {
-              "id": "work-4-2",
-              "text": "when you arrive."
-            }
           ],
-          "tips": [
-            "ə"
-          ],
-          "collocations": [
-            "Let me know"
-          ]
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
         },
         {
           "id": "work-5",
@@ -320,53 +1323,15 @@
             }
           ],
           "tips": [
-            "ə"
+            "iː",
+            "t"
           ],
           "collocations": [
             "return ticket"
-          ]
-        },
-        {
-          "id": "work-6",
-          "sentence": "Check in at reception.",
-          "translation_vi": "Hãy đăng ký tại quầy lễ tân.",
-          "chunks": [
-            {
-              "id": "work-6-1",
-              "text": "Check in"
-            },
-            {
-              "id": "work-6-2",
-              "text": "at reception."
-            }
           ],
-          "tips": [
-            "ə"
-          ],
-          "collocations": [
-            "Check in"
-          ]
-        },
-        {
-          "id": "work-7",
-          "sentence": "Please book a meeting room.",
-          "translation_vi": "Vui lòng đặt một phòng họp.",
-          "chunks": [
-            {
-              "id": "work-7-1",
-              "text": "Please book"
-            },
-            {
-              "id": "work-7-2",
-              "text": "a meeting room."
-            }
-          ],
-          "tips": [
-            "ə"
-          ],
-          "collocations": [
-            "meeting room"
-          ]
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 5720
         },
         {
           "id": "work-8",
@@ -383,11 +1348,493 @@
             }
           ],
           "tips": [
-            "ə"
+            "e",
+            "ɔː"
           ],
           "collocations": [
             "next stop"
-          ]
+          ],
+          "index": 2,
+          "start_ms": 6020,
+          "end_ms": 8940
+        },
+        {
+          "id": "work-6",
+          "sentence": "Check in at reception.",
+          "translation_vi": "Hãy đăng ký tại quầy lễ tân.",
+          "chunks": [
+            {
+              "id": "work-6-1",
+              "text": "Check in"
+            },
+            {
+              "id": "work-6-2",
+              "text": "at reception."
+            }
+          ],
+          "tips": [
+            "tʃ",
+            "ʃ"
+          ],
+          "collocations": [
+            "Check in"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2080
+        },
+        {
+          "id": "work-4",
+          "sentence": "Let me know when you arrive.",
+          "translation_vi": "Hãy báo tôi khi bạn đến.",
+          "chunks": [
+            {
+              "id": "work-4-1",
+              "text": "Let me know"
+            },
+            {
+              "id": "work-4-2",
+              "text": "when you arrive."
+            }
+          ],
+          "tips": [
+            "əʊ",
+            "aɪ"
+          ],
+          "collocations": [
+            "Let me know"
+          ],
+          "index": 1,
+          "start_ms": 2380,
+          "end_ms": 5300
+        },
+        {
+          "id": "a2-4-c",
+          "sentence": "The front desk keeps your room key.",
+          "translation_vi": "Quầy lễ tân đang giữ chìa khóa phòng của bạn.",
+          "chunks": [
+            {
+              "id": "a2-4-c-1",
+              "text": "The front desk"
+            },
+            {
+              "id": "a2-4-c-2",
+              "text": "keeps your room key."
+            }
+          ],
+          "tips": [
+            "ʌ",
+            "iː"
+          ],
+          "collocations": [
+            "front desk"
+          ],
+          "index": 2,
+          "start_ms": 5600,
+          "end_ms": 8940
+        },
+        {
+          "id": "a2-5-a",
+          "sentence": "Thank you for inviting me today.",
+          "translation_vi": "Cảm ơn anh chị đã mời tôi đến buổi hôm nay.",
+          "chunks": [
+            {
+              "id": "a2-5-a-1",
+              "text": "Thank you"
+            },
+            {
+              "id": "a2-5-a-2",
+              "text": "for inviting me"
+            },
+            {
+              "id": "a2-5-a-3",
+              "text": "today."
+            }
+          ],
+          "tips": [
+            "θ",
+            "aɪ"
+          ],
+          "collocations": [
+            "Thank you"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
+        },
+        {
+          "id": "a2-5-b",
+          "sentence": "I enjoy solving practical problems with teammates.",
+          "translation_vi": "Tôi thích giải quyết các vấn đề thực tế cùng đồng đội.",
+          "chunks": [
+            {
+              "id": "a2-5-b-1",
+              "text": "I enjoy solving"
+            },
+            {
+              "id": "a2-5-b-2",
+              "text": "practical problems"
+            },
+            {
+              "id": "a2-5-b-3",
+              "text": "with teammates."
+            }
+          ],
+          "tips": [
+            "ɔɪ",
+            "ɒ"
+          ],
+          "collocations": [
+            "practical problems"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6560
+        },
+        {
+          "id": "a2-5-c",
+          "sentence": "I am ready for new challenges.",
+          "translation_vi": "Tôi đã sẵn sàng cho những thử thách mới.",
+          "chunks": [
+            {
+              "id": "a2-5-c-1",
+              "text": "I am ready"
+            },
+            {
+              "id": "a2-5-c-2",
+              "text": "for new challenges."
+            }
+          ],
+          "tips": [
+            "e",
+            "dʒ"
+          ],
+          "collocations": [
+            "new challenges"
+          ],
+          "index": 2,
+          "start_ms": 6860,
+          "end_ms": 9780
+        },
+        {
+          "id": "a2-6-a",
+          "sentence": "Reading short stories improves your vocabulary naturally.",
+          "translation_vi": "Đọc truyện ngắn giúp cải thiện vốn từ vựng một cách tự nhiên.",
+          "chunks": [
+            {
+              "id": "a2-6-a-1",
+              "text": "Reading short stories"
+            },
+            {
+              "id": "a2-6-a-2",
+              "text": "improves your vocabulary"
+            },
+            {
+              "id": "a2-6-a-3",
+              "text": "naturally."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "æ"
+          ],
+          "collocations": [
+            "short stories"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "a2-6-b",
+          "sentence": "Read each sentence out loud every evening.",
+          "translation_vi": "Hãy đọc to từng câu vào mỗi buổi tối.",
+          "chunks": [
+            {
+              "id": "a2-6-b-1",
+              "text": "Read each sentence"
+            },
+            {
+              "id": "a2-6-b-2",
+              "text": "out loud"
+            },
+            {
+              "id": "a2-6-b-3",
+              "text": "every evening."
+            }
+          ],
+          "tips": [
+            "aʊ",
+            "iː"
+          ],
+          "collocations": [
+            "out loud"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6980
+        },
+        {
+          "id": "a2-6-c",
+          "sentence": "Soon your pronunciation becomes much smoother.",
+          "translation_vi": "Chẳng bao lâu phát âm của bạn sẽ mượt mà hơn nhiều.",
+          "chunks": [
+            {
+              "id": "a2-6-c-1",
+              "text": "Soon your pronunciation"
+            },
+            {
+              "id": "a2-6-c-2",
+              "text": "becomes much smoother."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "ð"
+          ],
+          "collocations": [
+            "much smoother"
+          ],
+          "index": 2,
+          "start_ms": 7280,
+          "end_ms": 10200
+        },
+        {
+          "id": "a2-7-a",
+          "sentence": "Some English words contain silent letters.",
+          "translation_vi": "Một số từ tiếng Anh có chứa các chữ cái câm.",
+          "chunks": [
+            {
+              "id": "a2-7-a-1",
+              "text": "Some English words"
+            },
+            {
+              "id": "a2-7-a-2",
+              "text": "contain silent letters."
+            }
+          ],
+          "tips": [
+            "s",
+            "ə"
+          ],
+          "collocations": [
+            "silent letters"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
+        },
+        {
+          "id": "a2-7-b",
+          "sentence": "Listen carefully before repeating each phrase.",
+          "translation_vi": "Hãy lắng nghe thật kỹ trước khi nhại lại từng cụm.",
+          "chunks": [
+            {
+              "id": "a2-7-b-1",
+              "text": "Listen carefully"
+            },
+            {
+              "id": "a2-7-b-2",
+              "text": "before repeating"
+            },
+            {
+              "id": "a2-7-b-3",
+              "text": "each phrase."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "iː"
+          ],
+          "collocations": [
+            "each phrase"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6140
+        },
+        {
+          "id": "a2-7-c",
+          "sentence": "Practice helps you remember tricky spellings.",
+          "translation_vi": "Việc luyện tập giúp bạn nhớ được những cách viết khó.",
+          "chunks": [
+            {
+              "id": "a2-7-c-1",
+              "text": "Practice helps you"
+            },
+            {
+              "id": "a2-7-c-2",
+              "text": "remember tricky spellings."
+            }
+          ],
+          "tips": [
+            "æ",
+            "ɪ"
+          ],
+          "collocations": [
+            "tricky spellings"
+          ],
+          "index": 2,
+          "start_ms": 6440,
+          "end_ms": 9360
+        },
+        {
+          "id": "a2-8-a",
+          "sentence": "One root word creates several useful forms.",
+          "translation_vi": "Một từ gốc có thể tạo ra nhiều dạng từ hữu ích.",
+          "chunks": [
+            {
+              "id": "a2-8-a-1",
+              "text": "One root word"
+            },
+            {
+              "id": "a2-8-a-2",
+              "text": "creates several"
+            },
+            {
+              "id": "a2-8-a-3",
+              "text": "useful forms."
+            }
+          ],
+          "tips": [
+            "uː",
+            "ɔː"
+          ],
+          "collocations": [
+            "root word"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "a2-8-b",
+          "sentence": "Notice how stress shifts across syllables.",
+          "translation_vi": "Hãy chú ý cách trọng âm dịch chuyển qua các âm tiết.",
+          "chunks": [
+            {
+              "id": "a2-8-b-1",
+              "text": "Notice how stress"
+            },
+            {
+              "id": "a2-8-b-2",
+              "text": "shifts across syllables."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "ɪ"
+          ],
+          "collocations": [
+            "across syllables"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6560
+        },
+        {
+          "id": "a2-8-c",
+          "sentence": "Use new words inside real sentences.",
+          "translation_vi": "Hãy đặt các từ mới vào trong những câu thực tế.",
+          "chunks": [
+            {
+              "id": "a2-8-c-1",
+              "text": "Use new words"
+            },
+            {
+              "id": "a2-8-c-2",
+              "text": "inside real sentences."
+            }
+          ],
+          "tips": [
+            "uː",
+            "e"
+          ],
+          "collocations": [
+            "real sentences"
+          ],
+          "index": 2,
+          "start_ms": 6860,
+          "end_ms": 9780
+        },
+        {
+          "id": "a2-9-a",
+          "sentence": "Busy workdays can make us feel tired.",
+          "translation_vi": "Những ngày làm việc bận rộn có thể khiến chúng ta mệt mỏi.",
+          "chunks": [
+            {
+              "id": "a2-9-a-1",
+              "text": "Busy workdays"
+            },
+            {
+              "id": "a2-9-a-2",
+              "text": "can make us"
+            },
+            {
+              "id": "a2-9-a-3",
+              "text": "feel tired."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "aɪ"
+          ],
+          "collocations": [
+            "feel tired"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "a2-9-b",
+          "sentence": "Taking short breaks restores your energy.",
+          "translation_vi": "Nghỉ giải lao ngắn giúp phục hồi năng lượng của bạn.",
+          "chunks": [
+            {
+              "id": "a2-9-b-1",
+              "text": "Taking short breaks"
+            },
+            {
+              "id": "a2-9-b-2",
+              "text": "restores your energy."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "e"
+          ],
+          "collocations": [
+            "short breaks"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6560
+        },
+        {
+          "id": "a2-9-c",
+          "sentence": "Talk openly with trusted friends.",
+          "translation_vi": "Hãy trò chuyện cởi mở với những người bạn đáng tin cậy.",
+          "chunks": [
+            {
+              "id": "a2-9-c-1",
+              "text": "Talk openly"
+            },
+            {
+              "id": "a2-9-c-2",
+              "text": "with trusted friends."
+            }
+          ],
+          "tips": [
+            "əʊ",
+            "ʌ"
+          ],
+          "collocations": [
+            "trusted friends"
+          ],
+          "index": 2,
+          "start_ms": 6860,
+          "end_ms": 9360
         },
         {
           "id": "work-9",
@@ -404,11 +1851,15 @@
             }
           ],
           "tips": [
-            "ə"
+            "aɪ",
+            "ɔː"
           ],
           "collocations": [
             "final report"
-          ]
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
         },
         {
           "id": "work-10",
@@ -425,11 +1876,3110 @@
             }
           ],
           "tips": [
-            "ə"
+            "ɔː",
+            "eɪ"
           ],
           "collocations": [
             "after the presentation"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6140
+        },
+        {
+          "id": "a2-10-c",
+          "sentence": "Thanks everyone for your attention.",
+          "translation_vi": "Cảm ơn mọi người đã chú ý lắng nghe.",
+          "chunks": [
+            {
+              "id": "a2-10-c-1",
+              "text": "Thanks everyone"
+            },
+            {
+              "id": "a2-10-c-2",
+              "text": "for your attention."
+            }
+          ],
+          "tips": [
+            "θ",
+            "ʃ"
+          ],
+          "collocations": [
+            "your attention"
+          ],
+          "index": 2,
+          "start_ms": 6440,
+          "end_ms": 8940
+        }
+      ]
+    },
+    {
+      "id": "life",
+      "level": "B1",
+      "title_vi": "B1 · Chủ đề đời sống & tin tức hiện đại",
+      "description_vi": "10 bài đọc nâng cao độ trôi chảy qua chủ đề lối sống, thời tiết và truyền thông.",
+      "lessons": [
+        {
+          "id": "b1-lesson-1",
+          "order": 1,
+          "title": "Staying Organised Every Week",
+          "title_vi": "Tổ chức công việc ngăn nắp mỗi tuần",
+          "topic_vi": "Năng suất cá nhân",
+          "focus_vi": "Nhấn nhịp đều vào các từ mang nghĩa chính: 'clear list', 'top priorities'.",
+          "youtube_id": "v8EZmbQTy8k",
+          "youtube_title": "How organised are you? | Improve your listening with Real Easy English",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b1-1-a",
+            "b1-1-b",
+            "b1-1-c"
           ]
+        },
+        {
+          "id": "b1-lesson-2",
+          "order": 2,
+          "title": "Coffee and Changing Climate",
+          "title_vi": "Cà phê sáng và biến đổi khí hậu",
+          "topic_vi": "Môi trường & đời sống",
+          "focus_vi": "Phát âm rõ cụm phụ âm /kl/ trong 'climate' và /tʃ/ trong 'change'.",
+          "youtube_id": "AeaSvauKFAQ",
+          "youtube_title": "Climate change might affect your coffee! 6 Minute English",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 20,
+          "sentence_ids": [
+            "b1-2-a",
+            "b1-2-b",
+            "b1-2-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-3",
+          "order": 3,
+          "title": "Smart Online Shopping Habits",
+          "title_vi": "Thói quen mua sắm trực tuyến thông minh",
+          "topic_vi": "Tiêu dùng hiện đại",
+          "focus_vi": "Nối âm tự nhiên ở 'shop online' và bật rõ âm /v/ trong 'reviews'.",
+          "youtube_id": "fUGRyWAyAPA",
+          "youtube_title": "Do you shop online often? | Improve your listening with Real Easy English",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b1-3-a",
+            "b1-3-b",
+            "b1-3-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-4",
+          "order": 4,
+          "title": "How Do You Take Your Tea?",
+          "title_vi": "Văn hóa thưởng trà và giao tiếp",
+          "topic_vi": "Văn hóa Anh",
+          "focus_vi": "Ngữ điệu thân thiện, nhấn mạnh tính từ mô tả hương vị.",
+          "youtube_id": "KLf25wR7bNQ",
+          "youtube_title": "How do you take your tea? | Improve your listening with Real Easy English",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b1-4-a",
+            "b1-4-b",
+            "b1-4-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-5",
+          "order": 5,
+          "title": "Young People and Social Media",
+          "title_vi": "Giới trẻ và thói quen dùng mạng xã hội",
+          "topic_vi": "Công nghệ & xã hội",
+          "focus_vi": "Giữ nhịp rõ ràng ở các từ 3-4 âm tiết như 'digital', 'healthy balance'.",
+          "youtube_id": "GFKmhLY66Kc",
+          "youtube_title": "Social media ban for under 16s in the UK | Learning English from the News",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 12,
+          "sentence_ids": [
+            "b1-5-a",
+            "b1-5-b",
+            "b1-5-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-6",
+          "order": 6,
+          "title": "Talking About Summer Weather",
+          "title_vi": "Trò chuyện tự nhiên về thời tiết mùa hè",
+          "topic_vi": "Đời sống & du lịch",
+          "focus_vi": "Âm /s/ đầu từ 'sunshine', 'summer' và âm /ð/ trong 'weather'.",
+          "youtube_id": "nymoLQzsrsA",
+          "youtube_title": "How to talk about summer | Weather words",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "b1-6-a",
+            "b1-6-b",
+            "b1-6-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-7",
+          "order": 7,
+          "title": "Respectful Digital Communication",
+          "title_vi": "Giao tiếp văn minh trong thời đại số",
+          "topic_vi": "Kỹ năng giao tiếp",
+          "focus_vi": "Nhấn rõ từ đối lập và giữ âm cuối /t/ trong 'honest', 'respect'.",
+          "youtube_id": "f2FlKi3GNvQ",
+          "youtube_title": "Ghosting hurts so much! 6 Minute English",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 20,
+          "sentence_ids": [
+            "b1-7-a",
+            "b1-7-b",
+            "b1-7-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-8",
+          "order": 8,
+          "title": "Understanding Extreme Weather",
+          "title_vi": "Hiểu về thời tiết cực đoan và an toàn",
+          "topic_vi": "Khoa học & tin tức",
+          "focus_vi": "Đọc dứt khoát cụm phụ âm /str/ trong 'strong' và /pr/ trong 'prepare'.",
+          "youtube_id": "gQQ2QBkCuJ8",
+          "youtube_title": "Why are tropical storms dangerous? | Weather words",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 10,
+          "sentence_ids": [
+            "b1-8-a",
+            "b1-8-b",
+            "b1-8-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-9",
+          "order": 9,
+          "title": "Following Global News in English",
+          "title_vi": "Luyện nghe tin tức quốc tế bằng tiếng Anh",
+          "topic_vi": "Tin tức thế giới",
+          "focus_vi": "Nhịp đọc bản tin mạch lạc, hạ giọng dứt khoát cuối mỗi câu trần thuật.",
+          "youtube_id": "Y8AsgoNhAv8",
+          "youtube_title": "Election victory for Spain's Conservatives | Learning English from the News",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 12,
+          "sentence_ids": [
+            "b1-9-a",
+            "b1-9-b",
+            "b1-9-c"
+          ]
+        },
+        {
+          "id": "b1-lesson-10",
+          "order": 10,
+          "title": "Curiosity and Lifelong Thinking",
+          "title_vi": "Sự tò mò và tư duy học hỏi không ngừng",
+          "topic_vi": "Giáo dục & tư duy",
+          "focus_vi": "Trọng âm từ 'intelligence', 'curiosity' và nối âm mượt giữa các cụm.",
+          "youtube_id": "Q0Cgk4kKDfQ",
+          "youtube_title": "Is Gen Z getting less intelligent? 6 Minute English",
+          "youtube_channel": "BBC Learning English",
+          "youtube_start": 20,
+          "sentence_ids": [
+            "b1-10-a",
+            "b1-10-b",
+            "b1-10-c"
+          ]
+        }
+      ],
+      "sentences": [
+        {
+          "id": "b1-1-a",
+          "sentence": "Keeping a clear list helps me manage busy weeks.",
+          "translation_vi": "Việc giữ một danh sách rõ ràng giúp tôi quản lý những tuần bận rộn.",
+          "chunks": [
+            {
+              "id": "b1-1-a-1",
+              "text": "Keeping a clear list"
+            },
+            {
+              "id": "b1-1-a-2",
+              "text": "helps me manage"
+            },
+            {
+              "id": "b1-1-a-3",
+              "text": "busy weeks."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "dʒ"
+          ],
+          "collocations": [
+            "clear list"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 4180
+        },
+        {
+          "id": "b1-1-b",
+          "sentence": "Every morning, I choose three top priorities.",
+          "translation_vi": "Mỗi buổi sáng, tôi chọn ra ba ưu tiên quan trọng nhất.",
+          "chunks": [
+            {
+              "id": "b1-1-b-1",
+              "text": "Every morning,"
+            },
+            {
+              "id": "b1-1-b-2",
+              "text": "I choose"
+            },
+            {
+              "id": "b1-1-b-3",
+              "text": "three top priorities."
+            }
+          ],
+          "tips": [
+            "θ",
+            "aɪ"
+          ],
+          "collocations": [
+            "top priorities"
+          ],
+          "index": 1,
+          "start_ms": 4480,
+          "end_ms": 7820
+        },
+        {
+          "id": "b1-1-c",
+          "sentence": "Finishing small tasks reduces daily stress.",
+          "translation_vi": "Hoàn thành các việc nhỏ giúp giảm căng thẳng hằng ngày.",
+          "chunks": [
+            {
+              "id": "b1-1-c-1",
+              "text": "Finishing small tasks"
+            },
+            {
+              "id": "b1-1-c-2",
+              "text": "reduces daily stress."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "s"
+          ],
+          "collocations": [
+            "daily stress"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11040
+        },
+        {
+          "id": "b1-2-a",
+          "sentence": "Millions of people start their day with fresh coffee.",
+          "translation_vi": "Hàng triệu người bắt đầu ngày mới bằng một tách cà phê tươi.",
+          "chunks": [
+            {
+              "id": "b1-2-a-1",
+              "text": "Millions of people"
+            },
+            {
+              "id": "b1-2-a-2",
+              "text": "start their day"
+            },
+            {
+              "id": "b1-2-a-3",
+              "text": "with fresh coffee."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "ɒ"
+          ],
+          "collocations": [
+            "fresh coffee"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 4180
+        },
+        {
+          "id": "b1-2-b",
+          "sentence": "However, rising temperatures threaten coffee farms worldwide.",
+          "translation_vi": "Tuy nhiên, nhiệt độ tăng đang đe dọa các nông trại cà phê toàn cầu.",
+          "chunks": [
+            {
+              "id": "b1-2-b-1",
+              "text": "However, rising temperatures"
+            },
+            {
+              "id": "b1-2-b-2",
+              "text": "threaten coffee farms"
+            },
+            {
+              "id": "b1-2-b-3",
+              "text": "worldwide."
+            }
+          ],
+          "tips": [
+            "θ",
+            "ɜː"
+          ],
+          "collocations": [
+            "coffee farms"
+          ],
+          "index": 1,
+          "start_ms": 4480,
+          "end_ms": 7820
+        },
+        {
+          "id": "b1-2-c",
+          "sentence": "Farmers are testing sustainable growing methods.",
+          "translation_vi": "Người nông dân đang thử nghiệm các phương pháp canh tác bền vững.",
+          "chunks": [
+            {
+              "id": "b1-2-c-1",
+              "text": "Farmers are testing"
+            },
+            {
+              "id": "b1-2-c-2",
+              "text": "sustainable growing methods."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "ð"
+          ],
+          "collocations": [
+            "growing methods"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11040
+        },
+        {
+          "id": "b1-3-a",
+          "sentence": "Online shopping offers great convenience for busy families.",
+          "translation_vi": "Mua sắm trực tuyến mang lại sự tiện lợi lớn cho các gia đình bận rộn.",
+          "chunks": [
+            {
+              "id": "b1-3-a-1",
+              "text": "Online shopping offers"
+            },
+            {
+              "id": "b1-3-a-2",
+              "text": "great convenience"
+            },
+            {
+              "id": "b1-3-a-3",
+              "text": "for busy families."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "iː"
+          ],
+          "collocations": [
+            "Online shopping"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b1-3-b",
+          "sentence": "Before buying anything, I compare customer reviews.",
+          "translation_vi": "Trước khi mua bất cứ thứ gì, tôi đều so sánh đánh giá của khách hàng.",
+          "chunks": [
+            {
+              "id": "b1-3-b-1",
+              "text": "Before buying anything,"
+            },
+            {
+              "id": "b1-3-b-2",
+              "text": "I compare"
+            },
+            {
+              "id": "b1-3-b-3",
+              "text": "customer reviews."
+            }
+          ],
+          "tips": [
+            "aɪ",
+            "z"
+          ],
+          "collocations": [
+            "customer reviews"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b1-3-c",
+          "sentence": "Waiting one day prevents impulse purchases.",
+          "translation_vi": "Chờ thêm một ngày giúp tránh những quyết định mua hàng bốc đồng.",
+          "chunks": [
+            {
+              "id": "b1-3-c-1",
+              "text": "Waiting one day"
+            },
+            {
+              "id": "b1-3-c-2",
+              "text": "prevents impulse purchases."
+            }
+          ],
+          "tips": [
+            "v",
+            "ɜː"
+          ],
+          "collocations": [
+            "impulse purchases"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b1-4-a",
+          "sentence": "Sharing warm tea brings people together effortlessly.",
+          "translation_vi": "Cùng thưởng thức tách trà ấm giúp gắn kết mọi người thật tự nhiên.",
+          "chunks": [
+            {
+              "id": "b1-4-a-1",
+              "text": "Sharing warm tea"
+            },
+            {
+              "id": "b1-4-a-2",
+              "text": "brings people together"
+            },
+            {
+              "id": "b1-4-a-3",
+              "text": "effortlessly."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "ð"
+          ],
+          "collocations": [
+            "warm tea"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "b1-4-b",
+          "sentence": "Some people prefer strong black tea with milk.",
+          "translation_vi": "Một số người thích trà đen đậm pha thêm sữa.",
+          "chunks": [
+            {
+              "id": "b1-4-b-1",
+              "text": "Some people prefer"
+            },
+            {
+              "id": "b1-4-b-2",
+              "text": "strong black tea"
+            },
+            {
+              "id": "b1-4-b-3",
+              "text": "with milk."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "ɪ"
+          ],
+          "collocations": [
+            "black tea"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 7400
+        },
+        {
+          "id": "b1-4-c",
+          "sentence": "Others enjoy light herbal flavors without sugar.",
+          "translation_vi": "Những người khác lại thích hương thảo mộc nhẹ không đường.",
+          "chunks": [
+            {
+              "id": "b1-4-c-1",
+              "text": "Others enjoy"
+            },
+            {
+              "id": "b1-4-c-2",
+              "text": "light herbal flavors"
+            },
+            {
+              "id": "b1-4-c-3",
+              "text": "without sugar."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "ʃ"
+          ],
+          "collocations": [
+            "without sugar"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 11040
+        },
+        {
+          "id": "b1-5-a",
+          "sentence": "Social media connects young people across continents.",
+          "translation_vi": "Mạng xã hội kết nối những người trẻ xuyên qua các châu lục.",
+          "chunks": [
+            {
+              "id": "b1-5-a-1",
+              "text": "Social media connects"
+            },
+            {
+              "id": "b1-5-a-2",
+              "text": "young people"
+            },
+            {
+              "id": "b1-5-a-3",
+              "text": "across continents."
+            }
+          ],
+          "tips": [
+            "əʊ",
+            "ʌ"
+          ],
+          "collocations": [
+            "Social media"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "b1-5-b",
+          "sentence": "Too much screen time can disturb healthy sleep.",
+          "translation_vi": "Dùng màn hình quá nhiều có thể làm gián đoạn giấc ngủ lành mạnh.",
+          "chunks": [
+            {
+              "id": "b1-5-b-1",
+              "text": "Too much screen time"
+            },
+            {
+              "id": "b1-5-b-2",
+              "text": "can disturb"
+            },
+            {
+              "id": "b1-5-b-3",
+              "text": "healthy sleep."
+            }
+          ],
+          "tips": [
+            "iː",
+            "ɜː"
+          ],
+          "collocations": [
+            "screen time"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 7400
+        },
+        {
+          "id": "b1-5-c",
+          "sentence": "Setting evening limits creates better focus.",
+          "translation_vi": "Đặt giới hạn buổi tối giúp tạo sự tập trung tốt hơn.",
+          "chunks": [
+            {
+              "id": "b1-5-c-1",
+              "text": "Setting evening limits"
+            },
+            {
+              "id": "b1-5-c-2",
+              "text": "creates better focus."
+            }
+          ],
+          "tips": [
+            "e",
+            "əʊ"
+          ],
+          "collocations": [
+            "better focus"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b1-6-a",
+          "sentence": "Bright summer sunshine encourages outdoor activities.",
+          "translation_vi": "Nắng hè rực rỡ khuyến khích các hoạt động ngoài trời.",
+          "chunks": [
+            {
+              "id": "b1-6-a-1",
+              "text": "Bright summer sunshine"
+            },
+            {
+              "id": "b1-6-a-2",
+              "text": "encourages outdoor activities."
+            }
+          ],
+          "tips": [
+            "ʌ",
+            "aʊ"
+          ],
+          "collocations": [
+            "outdoor activities"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 2920
+        },
+        {
+          "id": "b1-6-b",
+          "sentence": "Remember to drink plenty of water during heatwaves.",
+          "translation_vi": "Hãy nhớ uống thật nhiều nước trong những đợt nắng nóng.",
+          "chunks": [
+            {
+              "id": "b1-6-b-1",
+              "text": "Remember to drink"
+            },
+            {
+              "id": "b1-6-b-2",
+              "text": "plenty of water"
+            },
+            {
+              "id": "b1-6-b-3",
+              "text": "during heatwaves."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "iː"
+          ],
+          "collocations": [
+            "plenty of water"
+          ],
+          "index": 1,
+          "start_ms": 3220,
+          "end_ms": 6980
+        },
+        {
+          "id": "b1-6-c",
+          "sentence": "Early morning walks feel pleasantly cool.",
+          "translation_vi": "Những buổi đi dạo sáng sớm mang lại cảm giác mát mẻ dễ chịu.",
+          "chunks": [
+            {
+              "id": "b1-6-c-1",
+              "text": "Early morning walks"
+            },
+            {
+              "id": "b1-6-c-2",
+              "text": "feel pleasantly cool."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "uː"
+          ],
+          "collocations": [
+            "morning walks"
+          ],
+          "index": 2,
+          "start_ms": 7280,
+          "end_ms": 10200
+        },
+        {
+          "id": "b1-7-a",
+          "sentence": "Sudden silence online often leaves friends feeling confused.",
+          "translation_vi": "Sự im lặng đột ngột trên mạng thường khiến bạn bè cảm thấy bối rối.",
+          "chunks": [
+            {
+              "id": "b1-7-a-1",
+              "text": "Sudden silence online"
+            },
+            {
+              "id": "b1-7-a-2",
+              "text": "often leaves friends"
+            },
+            {
+              "id": "b1-7-a-3",
+              "text": "feeling confused."
+            }
+          ],
+          "tips": [
+            "aɪ",
+            "z"
+          ],
+          "collocations": [
+            "feeling confused"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b1-7-b",
+          "sentence": "Sending one brief, honest message shows respect.",
+          "translation_vi": "Gửi một tin nhắn ngắn gọn, chân thành thể hiện sự tôn trọng.",
+          "chunks": [
+            {
+              "id": "b1-7-b-1",
+              "text": "Sending one brief,"
+            },
+            {
+              "id": "b1-7-b-2",
+              "text": "honest message"
+            },
+            {
+              "id": "b1-7-b-3",
+              "text": "shows respect."
+            }
+          ],
+          "tips": [
+            "ɒ",
+            "e"
+          ],
+          "collocations": [
+            "honest message"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b1-7-c",
+          "sentence": "Clear communication builds lasting human trust.",
+          "translation_vi": "Giao tiếp rõ ràng xây dựng niềm tin bền vững giữa con người.",
+          "chunks": [
+            {
+              "id": "b1-7-c-1",
+              "text": "Clear communication builds"
+            },
+            {
+              "id": "b1-7-c-2",
+              "text": "lasting human trust."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "ʌ"
+          ],
+          "collocations": [
+            "human trust"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b1-8-a",
+          "sentence": "Tropical storms carry heavy rain and strong winds.",
+          "translation_vi": "Các cơn bão nhiệt đới mang theo mưa lớn và gió mạnh.",
+          "chunks": [
+            {
+              "id": "b1-8-a-1",
+              "text": "Tropical storms carry"
+            },
+            {
+              "id": "b1-8-a-2",
+              "text": "heavy rain"
+            },
+            {
+              "id": "b1-8-a-3",
+              "text": "and strong winds."
+            }
+          ],
+          "tips": [
+            "ɒ",
+            "ɔː"
+          ],
+          "collocations": [
+            "heavy rain"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b1-8-b",
+          "sentence": "Early weather warnings help coastal communities prepare safely.",
+          "translation_vi": "Cảnh báo thời tiết sớm giúp cộng đồng ven biển chuẩn bị an toàn.",
+          "chunks": [
+            {
+              "id": "b1-8-b-1",
+              "text": "Early weather warnings"
+            },
+            {
+              "id": "b1-8-b-2",
+              "text": "help coastal communities"
+            },
+            {
+              "id": "b1-8-b-3",
+              "text": "prepare safely."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "eɪ"
+          ],
+          "collocations": [
+            "weather warnings"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7820
+        },
+        {
+          "id": "b1-8-c",
+          "sentence": "Following local advice protects every household.",
+          "translation_vi": "Làm theo hướng dẫn địa phương giúp bảo vệ mọi gia đình.",
+          "chunks": [
+            {
+              "id": "b1-8-c-1",
+              "text": "Following local advice"
+            },
+            {
+              "id": "b1-8-c-2",
+              "text": "protects every household."
+            }
+          ],
+          "tips": [
+            "aɪ",
+            "t"
+          ],
+          "collocations": [
+            "local advice"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11040
+        },
+        {
+          "id": "b1-9-a",
+          "sentence": "Reading international news expands our perspective every week.",
+          "translation_vi": "Đọc tin tức quốc tế giúp mở rộng góc nhìn của chúng ta mỗi tuần.",
+          "chunks": [
+            {
+              "id": "b1-9-a-1",
+              "text": "Reading international news"
+            },
+            {
+              "id": "b1-9-a-2",
+              "text": "expands our perspective"
+            },
+            {
+              "id": "b1-9-a-3",
+              "text": "every week."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "e"
+          ],
+          "collocations": [
+            "international news"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b1-9-b",
+          "sentence": "Reporters explain complex events using concise language.",
+          "translation_vi": "Các phóng viên giải thích sự kiện phức tạp bằng ngôn ngữ súc tích.",
+          "chunks": [
+            {
+              "id": "b1-9-b-1",
+              "text": "Reporters explain"
+            },
+            {
+              "id": "b1-9-b-2",
+              "text": "complex events"
+            },
+            {
+              "id": "b1-9-b-3",
+              "text": "using concise language."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "aɪ"
+          ],
+          "collocations": [
+            "concise language"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b1-9-c",
+          "sentence": "Shadowing news headlines sharpens your rhythm.",
+          "translation_vi": "Nhại theo các tiêu đề bản tin giúp mài sắc nhịp điệu nói của bạn.",
+          "chunks": [
+            {
+              "id": "b1-9-c-1",
+              "text": "Shadowing news headlines"
+            },
+            {
+              "id": "b1-9-c-2",
+              "text": "sharpens your rhythm."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "ð"
+          ],
+          "collocations": [
+            "news headlines"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b1-10-a",
+          "sentence": "True intelligence grows through active curiosity and practice.",
+          "translation_vi": "Trí thông minh thực sự phát triển qua sự tò mò chủ động và rèn luyện.",
+          "chunks": [
+            {
+              "id": "b1-10-a-1",
+              "text": "True intelligence grows"
+            },
+            {
+              "id": "b1-10-a-2",
+              "text": "through active curiosity"
+            },
+            {
+              "id": "b1-10-a-3",
+              "text": "and practice."
+            }
+          ],
+          "tips": [
+            "dʒ",
+            "æ"
+          ],
+          "collocations": [
+            "True intelligence"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b1-10-b",
+          "sentence": "Digital tools work best when paired with deep reading.",
+          "translation_vi": "Công cụ số hiệu quả nhất khi đi kèm với thói quen đọc sâu.",
+          "chunks": [
+            {
+              "id": "b1-10-b-1",
+              "text": "Digital tools work best"
+            },
+            {
+              "id": "b1-10-b-2",
+              "text": "when paired"
+            },
+            {
+              "id": "b1-10-b-3",
+              "text": "with deep reading."
+            }
+          ],
+          "tips": [
+            "uː",
+            "iː"
+          ],
+          "collocations": [
+            "deep reading"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 8240
+        },
+        {
+          "id": "b1-10-c",
+          "sentence": "Asking thoughtful questions keeps minds sharp.",
+          "translation_vi": "Đặt những câu hỏi sâu sắc giúp trí óc luôn nhạy bén.",
+          "chunks": [
+            {
+              "id": "b1-10-c-1",
+              "text": "Asking thoughtful questions"
+            },
+            {
+              "id": "b1-10-c-2",
+              "text": "keeps minds sharp."
+            }
+          ],
+          "tips": [
+            "θ",
+            "ʃ"
+          ],
+          "collocations": [
+            "thoughtful questions"
+          ],
+          "index": 2,
+          "start_ms": 8540,
+          "end_ms": 11460
+        }
+      ]
+    },
+    {
+      "id": "talks",
+      "level": "B2",
+      "title_vi": "B2 · Thuyết trình, khoa học & tư duy TED",
+      "description_vi": "10 bài đọc học thuật luyện ngữ điệu diễn giả, khoa học và tư duy phản biện.",
+      "lessons": [
+        {
+          "id": "b2-lesson-1",
+          "order": 1,
+          "title": "Designing Impactful Presentations",
+          "title_vi": "Sử dụng hình ảnh hiệu quả khi thuyết trình",
+          "topic_vi": "Thuyết trình chuyên nghiệp",
+          "focus_vi": "Ngắt nghỉ có chủ đích kiểu diễn giả TED để làm nổi bật thông điệp chính.",
+          "youtube_id": "bw5tzcoEG88",
+          "youtube_title": "How to effectively use visuals in your presentation",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-1-a",
+            "b2-1-b",
+            "b2-1-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-2",
+          "order": 2,
+          "title": "The Physics Inside Modern Devices",
+          "title_vi": "Công nghệ ẩn sau mọi thiết bị hiện đại",
+          "topic_vi": "Khoa học & công nghệ",
+          "focus_vi": "Phát âm chuẩn các phụ âm cuối liên tiếp trong 'modern devices', 'transistors'.",
+          "youtube_id": "dkocGur84i8",
+          "youtube_title": "The three words that power every device you own - Lane Gunderman",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-2-a",
+            "b2-2-b",
+            "b2-2-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-3",
+          "order": 3,
+          "title": "Posture, Movement and Energy",
+          "title_vi": "Tư thế bước đi và năng lượng cơ thể",
+          "topic_vi": "Sức khỏe & khoa học",
+          "focus_vi": "Giữ luồng hơi ổn định, nhấn rõ tính từ 'balanced posture', 'natural stride'.",
+          "youtube_id": "hrISPUpa3sc",
+          "youtube_title": "How to walk correctly - Allegra Pearl",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 12,
+          "sentence_ids": [
+            "b2-3-a",
+            "b2-3-b",
+            "b2-3-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-4",
+          "order": 4,
+          "title": "How Salt Shaped Human History",
+          "title_vi": "Gia vị định hình lịch sử nhân loại",
+          "topic_vi": "Lịch sử & văn minh",
+          "focus_vi": "Trọng âm chuẩn trên từ học thuật 'civilizations', 'preservation'.",
+          "youtube_id": "nBVuemyrMgE",
+          "youtube_title": "Is salt the most important ingredient in history? - Carolyn Beans",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-4-a",
+            "b2-4-b",
+            "b2-4-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-5",
+          "order": 5,
+          "title": "Global Journey of Black Pepper",
+          "title_vi": "Hành trình toàn cầu của hạt tiêu",
+          "topic_vi": "Thương mại & văn hóa",
+          "focus_vi": "Bật hơi rõ âm /p/ đầu từ trong 'pepper', 'popular' và ngữ điệu kể chuyện.",
+          "youtube_id": "aDblEBU41nA",
+          "youtube_title": "Why is pepper such a popular spice? - Carolyn Beans",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-5-a",
+            "b2-5-b",
+            "b2-5-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-6",
+          "order": 6,
+          "title": "Scientific Curiosity and Responsibility",
+          "title_vi": "Khám phá khoa học và trách nhiệm đạo đức",
+          "topic_vi": "Đạo đức khoa học",
+          "focus_vi": "Đọc rõ các âm tiết trong 'discoveries', 'responsibility', 'careful judgment'.",
+          "youtube_id": "fqL9dt6QHWg",
+          "youtube_title": "5 of the most dangerous scientific discoveries - Shannon Odell",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-6-a",
+            "b2-6-b",
+            "b2-6-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-7",
+          "order": 7,
+          "title": "Microbiology in Everyday Food",
+          "title_vi": "Vi sinh vật học trong đời sống thường nhật",
+          "topic_vi": "Sinh học & sức khỏe",
+          "focus_vi": "Nhấn âm chính xác trong 'microscopic', 'environment', 'safety habits'.",
+          "youtube_id": "1IVlILdETAw",
+          "youtube_title": "What happens if you accidentally eat moldy food? - Josephine Wee",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-7-a",
+            "b2-7-b",
+            "b2-7-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-8",
+          "order": 8,
+          "title": "Empathy and Psychological Insight",
+          "title_vi": "Sự thấu cảm và thấu hiểu tâm lý",
+          "topic_vi": "Tâm lý học",
+          "focus_vi": "Giọng trầm ấm, nhấn nhẹ từ khóa cảm xúc và phát âm chuẩn âm /θ/ trong 'empathy'.",
+          "youtube_id": "o5S5YWSfoK4",
+          "youtube_title": "What is borderline personality disorder? - Anees Bahji",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-8-a",
+            "b2-8-b",
+            "b2-8-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-9",
+          "order": 9,
+          "title": "Medical Detective Work",
+          "title_vi": "Tư duy điều tra trong y học hiện đại",
+          "topic_vi": "Y học & nghiên cứu",
+          "focus_vi": "Phát âm rõ chuỗi phụ âm trong 'researchers', 'breakthrough', 'prevention'.",
+          "youtube_id": "y5uNG-0_HpA",
+          "youtube_title": "The mystery behind one of the world’s deadliest diseases - Cella Wright",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-9-a",
+            "b2-9-b",
+            "b2-9-c"
+          ]
+        },
+        {
+          "id": "b2-lesson-10",
+          "order": 10,
+          "title": "Logical Thinking Under Pressure",
+          "title_vi": "Tư duy logic và giải quyết vấn đề",
+          "topic_vi": "Tư duy phản biện",
+          "focus_vi": "Nhịp nói tự tin, đĩnh đạc, nhấn rõ mệnh đề điều kiện và kết luận.",
+          "youtube_id": "8EtdC9Bjubk",
+          "youtube_title": "Can you solve the Billy Bonka riddle? - Edwin F. Meyer",
+          "youtube_channel": "TED-Ed",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "b2-10-a",
+            "b2-10-b",
+            "b2-10-c"
+          ]
+        }
+      ],
+      "sentences": [
+        {
+          "id": "b2-1-a",
+          "sentence": "Effective presentation slides highlight one idea at a time.",
+          "translation_vi": "Các trang trình chiếu hiệu quả chỉ làm nổi bật một ý tưởng mỗi lúc.",
+          "chunks": [
+            {
+              "id": "b2-1-a-1",
+              "text": "Effective presentation slides"
+            },
+            {
+              "id": "b2-1-a-2",
+              "text": "highlight one idea"
+            },
+            {
+              "id": "b2-1-a-3",
+              "text": "at a time."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "aɪ"
+          ],
+          "collocations": [
+            "one idea"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 4180
+        },
+        {
+          "id": "b2-1-b",
+          "sentence": "Crowded text distracts your audience from listening closely.",
+          "translation_vi": "Chữ viết dày đặc làm khán giả xao nhãng khỏi việc lắng nghe kỹ.",
+          "chunks": [
+            {
+              "id": "b2-1-b-1",
+              "text": "Crowded text distracts"
+            },
+            {
+              "id": "b2-1-b-2",
+              "text": "your audience"
+            },
+            {
+              "id": "b2-1-b-3",
+              "text": "from listening closely."
+            }
+          ],
+          "tips": [
+            "aʊ",
+            "ɔː"
+          ],
+          "collocations": [
+            "Crowded text"
+          ],
+          "index": 1,
+          "start_ms": 4480,
+          "end_ms": 8240
+        },
+        {
+          "id": "b2-1-c",
+          "sentence": "Simple visuals make complex insights memorable.",
+          "translation_vi": "Hình ảnh trực quan đơn giản giúp những góc nhìn phức tạp dễ nhớ hơn.",
+          "chunks": [
+            {
+              "id": "b2-1-c-1",
+              "text": "Simple visuals make"
+            },
+            {
+              "id": "b2-1-c-2",
+              "text": "complex insights"
+            },
+            {
+              "id": "b2-1-c-3",
+              "text": "memorable."
+            }
+          ],
+          "tips": [
+            "ʒ",
+            "e"
+          ],
+          "collocations": [
+            "Simple visuals"
+          ],
+          "index": 2,
+          "start_ms": 8540,
+          "end_ms": 11460
+        },
+        {
+          "id": "b2-2-a",
+          "sentence": "Tiny semiconductors power almost every device we touch.",
+          "translation_vi": "Những chất bán dẫn tí hon cung cấp sức mạnh cho hầu hết thiết bị ta chạm vào.",
+          "chunks": [
+            {
+              "id": "b2-2-a-1",
+              "text": "Tiny semiconductors power"
+            },
+            {
+              "id": "b2-2-a-2",
+              "text": "almost every device"
+            },
+            {
+              "id": "b2-2-a-3",
+              "text": "we touch."
+            }
+          ],
+          "tips": [
+            "aɪ",
+            "tʃ"
+          ],
+          "collocations": [
+            "every device"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-2-b",
+          "sentence": "Billions of switches process information within microseconds.",
+          "translation_vi": "Hàng tỷ công tắc xử lý thông tin chỉ trong vài phần triệu giây.",
+          "chunks": [
+            {
+              "id": "b2-2-b-1",
+              "text": "Billions of switches"
+            },
+            {
+              "id": "b2-2-b-2",
+              "text": "process information"
+            },
+            {
+              "id": "b2-2-b-3",
+              "text": "within microseconds."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "s"
+          ],
+          "collocations": [
+            "process information"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b2-2-c",
+          "sentence": "Fundamental physics quietly shapes modern civilization.",
+          "translation_vi": "Vật lý nền tảng âm thầm định hình nền văn minh hiện đại.",
+          "chunks": [
+            {
+              "id": "b2-2-c-1",
+              "text": "Fundamental physics quietly"
+            },
+            {
+              "id": "b2-2-c-2",
+              "text": "shapes modern civilization."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "eɪ"
+          ],
+          "collocations": [
+            "modern civilization"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b2-3-a",
+          "sentence": "Balanced posture supports confident breathing and clear speech.",
+          "translation_vi": "Tư thế cân bằng hỗ trợ nhịp thở tự tin và giọng nói rõ ràng.",
+          "chunks": [
+            {
+              "id": "b2-3-a-1",
+              "text": "Balanced posture supports"
+            },
+            {
+              "id": "b2-3-a-2",
+              "text": "confident breathing"
+            },
+            {
+              "id": "b2-3-a-3",
+              "text": "and clear speech."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "ð"
+          ],
+          "collocations": [
+            "clear speech"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-3-b",
+          "sentence": "Relax your shoulders while keeping your spine tall.",
+          "translation_vi": "Hãy thả lỏng hai vai trong khi giữ cột sống vươn thẳng.",
+          "chunks": [
+            {
+              "id": "b2-3-b-1",
+              "text": "Relax your shoulders"
+            },
+            {
+              "id": "b2-3-b-2",
+              "text": "while keeping"
+            },
+            {
+              "id": "b2-3-b-3",
+              "text": "your spine tall."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "aɪ"
+          ],
+          "collocations": [
+            "spine tall"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7820
+        },
+        {
+          "id": "b2-3-c",
+          "sentence": "Mindful movement protects joints throughout life.",
+          "translation_vi": "Vận động có ý thức giúp bảo vệ xương khớp suốt cuộc đời.",
+          "chunks": [
+            {
+              "id": "b2-3-c-1",
+              "text": "Mindful movement protects"
+            },
+            {
+              "id": "b2-3-c-2",
+              "text": "joints throughout life."
+            }
+          ],
+          "tips": [
+            "dʒ",
+            "θ"
+          ],
+          "collocations": [
+            "Mindful movement"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11040
+        },
+        {
+          "id": "b2-4-a",
+          "sentence": "Before refrigeration existed, salt preserved food across seasons.",
+          "translation_vi": "Trước khi có tủ lạnh, muối giúp bảo quản thực phẩm qua nhiều mùa.",
+          "chunks": [
+            {
+              "id": "b2-4-a-1",
+              "text": "Before refrigeration existed,"
+            },
+            {
+              "id": "b2-4-a-2",
+              "text": "salt preserved food"
+            },
+            {
+              "id": "b2-4-a-3",
+              "text": "across seasons."
+            }
+          ],
+          "tips": [
+            "dʒ",
+            "z"
+          ],
+          "collocations": [
+            "preserved food"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-4-b",
+          "sentence": "Ancient trade routes grew around valuable mineral mines.",
+          "translation_vi": "Các tuyến thương mại cổ đại phát triển quanh những mỏ khoáng sản quý.",
+          "chunks": [
+            {
+              "id": "b2-4-b-1",
+              "text": "Ancient trade routes"
+            },
+            {
+              "id": "b2-4-b-2",
+              "text": "grew around"
+            },
+            {
+              "id": "b2-4-b-3",
+              "text": "valuable mineral mines."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "uː"
+          ],
+          "collocations": [
+            "trade routes"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7820
+        },
+        {
+          "id": "b2-4-c",
+          "sentence": "Everyday ingredients often carry remarkable history.",
+          "translation_vi": "Những nguyên liệu đời thường đôi khi mang trong mình lịch sử phi thường.",
+          "chunks": [
+            {
+              "id": "b2-4-c-1",
+              "text": "Everyday ingredients often"
+            },
+            {
+              "id": "b2-4-c-2",
+              "text": "carry remarkable history."
+            }
+          ],
+          "tips": [
+            "ɑː",
+            "ɪ"
+          ],
+          "collocations": [
+            "remarkable history"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11040
+        },
+        {
+          "id": "b2-5-a",
+          "sentence": "Black pepper traveled thousands of miles across oceans.",
+          "translation_vi": "Hạt tiêu đen đã du hành hàng ngàn dặm vượt qua các đại dương.",
+          "chunks": [
+            {
+              "id": "b2-5-a-1",
+              "text": "Black pepper traveled"
+            },
+            {
+              "id": "b2-5-a-2",
+              "text": "thousands of miles"
+            },
+            {
+              "id": "b2-5-a-3",
+              "text": "across oceans."
+            }
+          ],
+          "tips": [
+            "p",
+            "θ"
+          ],
+          "collocations": [
+            "Black pepper"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-5-b",
+          "sentence": "Its sharp aroma transformed culinary traditions everywhere.",
+          "translation_vi": "Hương thơm nồng của nó đã biến đổi truyền thống ẩm thực khắp mọi nơi.",
+          "chunks": [
+            {
+              "id": "b2-5-b-1",
+              "text": "Its sharp aroma"
+            },
+            {
+              "id": "b2-5-b-2",
+              "text": "transformed culinary traditions"
+            },
+            {
+              "id": "b2-5-b-3",
+              "text": "everywhere."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "ʌ"
+          ],
+          "collocations": [
+            "culinary traditions"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b2-5-c",
+          "sentence": "Today this spice unites kitchens worldwide.",
+          "translation_vi": "Ngày nay loại gia vị này kết nối các căn bếp trên toàn thế giới.",
+          "chunks": [
+            {
+              "id": "b2-5-c-1",
+              "text": "Today this spice"
+            },
+            {
+              "id": "b2-5-c-2",
+              "text": "unites kitchens"
+            },
+            {
+              "id": "b2-5-c-3",
+              "text": "worldwide."
+            }
+          ],
+          "tips": [
+            "aɪ",
+            "tʃ"
+          ],
+          "collocations": [
+            "this spice"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b2-6-a",
+          "sentence": "Breakthrough discoveries bring immense power and serious risk.",
+          "translation_vi": "Những khám phá đột phá mang lại sức mạnh to lớn đi kèm rủi ro nghiêm trọng.",
+          "chunks": [
+            {
+              "id": "b2-6-a-1",
+              "text": "Breakthrough discoveries bring"
+            },
+            {
+              "id": "b2-6-a-2",
+              "text": "immense power"
+            },
+            {
+              "id": "b2-6-a-3",
+              "text": "and serious risk."
+            }
+          ],
+          "tips": [
+            "θ",
+            "aʊ"
+          ],
+          "collocations": [
+            "immense power"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-6-b",
+          "sentence": "Every technological advance demands careful ethical judgment.",
+          "translation_vi": "Mọi bước tiến công nghệ đều đòi hỏi sự phán đoán đạo đức cẩn trọng.",
+          "chunks": [
+            {
+              "id": "b2-6-b-1",
+              "text": "Every technological advance"
+            },
+            {
+              "id": "b2-6-b-2",
+              "text": "demands careful"
+            },
+            {
+              "id": "b2-6-b-3",
+              "text": "ethical judgment."
+            }
+          ],
+          "tips": [
+            "θ",
+            "dʒ"
+          ],
+          "collocations": [
+            "ethical judgment"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b2-6-c",
+          "sentence": "Wisdom guides science toward human benefit.",
+          "translation_vi": "Sự minh triết dẫn dắt khoa học hướng tới lợi ích của nhân loại.",
+          "chunks": [
+            {
+              "id": "b2-6-c-1",
+              "text": "Wisdom guides science"
+            },
+            {
+              "id": "b2-6-c-2",
+              "text": "toward human benefit."
+            }
+          ],
+          "tips": [
+            "z",
+            "aɪ"
+          ],
+          "collocations": [
+            "human benefit"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b2-7-a",
+          "sentence": "Microscopic fungi thrive wherever moisture meets warm air.",
+          "translation_vi": "Nấm vi sinh phát triển mạnh bất cứ nơi nào độ ẩm gặp không khí ấm.",
+          "chunks": [
+            {
+              "id": "b2-7-a-1",
+              "text": "Microscopic fungi thrive"
+            },
+            {
+              "id": "b2-7-a-2",
+              "text": "wherever moisture"
+            },
+            {
+              "id": "b2-7-a-3",
+              "text": "meets warm air."
+            }
+          ],
+          "tips": [
+            "aɪ",
+            "tʃ"
+          ],
+          "collocations": [
+            "warm air"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-7-b",
+          "sentence": "Visible surface spots often hide deeper root networks.",
+          "translation_vi": "Những đốm nhìn thấy trên bề mặt thường ẩn giấu mạng lưới rễ sâu hơn.",
+          "chunks": [
+            {
+              "id": "b2-7-b-1",
+              "text": "Visible surface spots"
+            },
+            {
+              "id": "b2-7-b-2",
+              "text": "often hide"
+            },
+            {
+              "id": "b2-7-b-3",
+              "text": "deeper root networks."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "iː"
+          ],
+          "collocations": [
+            "surface spots"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7820
+        },
+        {
+          "id": "b2-7-c",
+          "sentence": "Smart storage habits keep kitchens safe and healthy.",
+          "translation_vi": "Thói quen bảo quản thông minh giữ cho căn bếp luôn an toàn và lành mạnh.",
+          "chunks": [
+            {
+              "id": "b2-7-c-1",
+              "text": "Smart storage habits"
+            },
+            {
+              "id": "b2-7-c-2",
+              "text": "keep kitchens"
+            },
+            {
+              "id": "b2-7-c-3",
+              "text": "safe and healthy."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "θ"
+          ],
+          "collocations": [
+            "storage habits"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11880
+        },
+        {
+          "id": "b2-8-a",
+          "sentence": "Understanding human emotions requires patience and genuine empathy.",
+          "translation_vi": "Thấu hiểu cảm xúc con người đòi hỏi sự kiên nhẫn và lòng thấu cảm chân thành.",
+          "chunks": [
+            {
+              "id": "b2-8-a-1",
+              "text": "Understanding human emotions"
+            },
+            {
+              "id": "b2-8-a-2",
+              "text": "requires patience"
+            },
+            {
+              "id": "b2-8-a-3",
+              "text": "and genuine empathy."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "θ"
+          ],
+          "collocations": [
+            "genuine empathy"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-8-b",
+          "sentence": "Evidence-based therapy helps individuals build emotional stability.",
+          "translation_vi": "Liệu pháp dựa trên bằng chứng giúp mỗi cá nhân xây dựng sự ổn định cảm xúc.",
+          "chunks": [
+            {
+              "id": "b2-8-b-1",
+              "text": "Evidence-based therapy helps"
+            },
+            {
+              "id": "b2-8-b-2",
+              "text": "individuals build"
+            },
+            {
+              "id": "b2-8-b-3",
+              "text": "emotional stability."
+            }
+          ],
+          "tips": [
+            "θ",
+            "əʊ"
+          ],
+          "collocations": [
+            "emotional stability"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b2-8-c",
+          "sentence": "Compassionate listening reduces stigma across society.",
+          "translation_vi": "Sự lắng nghe giàu lòng trắc ẩn giúp giảm định kiến trong toàn xã hội.",
+          "chunks": [
+            {
+              "id": "b2-8-c-1",
+              "text": "Compassionate listening reduces"
+            },
+            {
+              "id": "b2-8-c-2",
+              "text": "stigma across society."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "aɪ"
+          ],
+          "collocations": [
+            "Compassionate listening"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "b2-9-a",
+          "sentence": "Dedicated researchers trace hidden patterns behind complex illnesses.",
+          "translation_vi": "Các nhà nghiên cứu tận tâm lần theo những quy luật ẩn sau các căn bệnh phức tạp.",
+          "chunks": [
+            {
+              "id": "b2-9-a-1",
+              "text": "Dedicated researchers trace"
+            },
+            {
+              "id": "b2-9-a-2",
+              "text": "hidden patterns"
+            },
+            {
+              "id": "b2-9-a-3",
+              "text": "behind complex illnesses."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "ɪ"
+          ],
+          "collocations": [
+            "hidden patterns"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-9-b",
+          "sentence": "Careful observation turns puzzling symptoms into clear answers.",
+          "translation_vi": "Sự quan sát tỉ mỉ biến các triệu chứng khó hiểu thành lời giải rõ ràng.",
+          "chunks": [
+            {
+              "id": "b2-9-b-1",
+              "text": "Careful observation turns"
+            },
+            {
+              "id": "b2-9-b-2",
+              "text": "puzzling symptoms"
+            },
+            {
+              "id": "b2-9-b-3",
+              "text": "into clear answers."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "z"
+          ],
+          "collocations": [
+            "clear answers"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7820
+        },
+        {
+          "id": "b2-9-c",
+          "sentence": "Global collaboration accelerates lifesaving medical breakthroughs.",
+          "translation_vi": "Hợp tác toàn cầu thúc đẩy nhanh những đột phá y học cứu người.",
+          "chunks": [
+            {
+              "id": "b2-9-c-1",
+              "text": "Global collaboration accelerates"
+            },
+            {
+              "id": "b2-9-c-2",
+              "text": "lifesaving medical breakthroughs."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "θ"
+          ],
+          "collocations": [
+            "Global collaboration"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11040
+        },
+        {
+          "id": "b2-10-a",
+          "sentence": "Challenging puzzles train your brain to test assumptions.",
+          "translation_vi": "Những câu đố thử thách rèn luyện trí não bạn kiểm chứng lại các giả định.",
+          "chunks": [
+            {
+              "id": "b2-10-a-1",
+              "text": "Challenging puzzles train"
+            },
+            {
+              "id": "b2-10-a-2",
+              "text": "your brain"
+            },
+            {
+              "id": "b2-10-a-3",
+              "text": "to test assumptions."
+            }
+          ],
+          "tips": [
+            "dʒ",
+            "ʌ"
+          ],
+          "collocations": [
+            "test assumptions"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "b2-10-b",
+          "sentence": "Break large problems into smaller, verifiable steps.",
+          "translation_vi": "Hãy chia các vấn đề lớn thành từng bước nhỏ có thể kiểm chứng được.",
+          "chunks": [
+            {
+              "id": "b2-10-b-1",
+              "text": "Break large problems"
+            },
+            {
+              "id": "b2-10-b-2",
+              "text": "into smaller,"
+            },
+            {
+              "id": "b2-10-b-3",
+              "text": "verifiable steps."
+            }
+          ],
+          "tips": [
+            "ɑː",
+            "e"
+          ],
+          "collocations": [
+            "large problems"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "b2-10-c",
+          "sentence": "Calm analytical thinking reveals elegant solutions.",
+          "translation_vi": "Tư duy phân tích bình tĩnh sẽ mở ra những lời giải tinh tế.",
+          "chunks": [
+            {
+              "id": "b2-10-c-1",
+              "text": "Calm analytical thinking"
+            },
+            {
+              "id": "b2-10-c-2",
+              "text": "reveals elegant solutions."
+            }
+          ],
+          "tips": [
+            "iː",
+            "ʃ"
+          ],
+          "collocations": [
+            "elegant solutions"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        }
+      ]
+    },
+    {
+      "id": "mastery",
+      "level": "C1",
+      "title_vi": "C1 · Diễn thuyết chuyên sâu & tư duy toàn cầu",
+      "description_vi": "10 bài đọc nâng cao từ diễn đàn TED về triết học, công nghệ và lãnh đạo.",
+      "lessons": [
+        {
+          "id": "c1-lesson-1",
+          "order": 1,
+          "title": "The Art of Deep Listening",
+          "title_vi": "Nghệ thuật lắng nghe sâu khi ngưng nói",
+          "topic_vi": "Giao tiếp & triết học",
+          "focus_vi": "Ngắt nhịp tinh tế giữa các mệnh đề phản tư và hạ giọng trầm cuối câu.",
+          "youtube_id": "oTupgrHS4GU",
+          "youtube_title": "What You Hear When You Stop Talking | John Lloyd | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-1-a",
+            "c1-1-b",
+            "c1-1-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-2",
+          "order": 2,
+          "title": "Civic Responsibility in Modern Society",
+          "title_vi": "Trách nhiệm công dân trong xã hội hiện đại",
+          "topic_vi": "Xã hội & triết học",
+          "focus_vi": "Trọng âm rõ trên các từ đa âm tiết học thuật 'responsibility', 'institutions'.",
+          "youtube_id": "-X4BIE1yTn8",
+          "youtube_title": "Could This Ancient Greek Idea Make Us Better Citizens? | Scott Reich | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-2-a",
+            "c1-2-b",
+            "c1-2-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-3",
+          "order": 3,
+          "title": "Decentralization and Artificial Intelligence",
+          "title_vi": "Phân quyền số và tương lai của trí tuệ nhân tạo",
+          "topic_vi": "Công nghệ tiên phong",
+          "focus_vi": "Đọc mạch lạc cụm danh từ kỹ thuật dài mà không nuốt âm tiết giữa.",
+          "youtube_id": "2zplQdnphJE",
+          "youtube_title": "Ethereum’s Cofounder on the Future of Crypto and AI | Vitalik Buterin | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 18,
+          "sentence_ids": [
+            "c1-3-a",
+            "c1-3-b",
+            "c1-3-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-4",
+          "order": 4,
+          "title": "Cybersecurity in an Automated Era",
+          "title_vi": "An ninh mạng trong kỷ nguyên tự động hóa",
+          "topic_vi": "An toàn thông tin",
+          "focus_vi": "Phát âm sắc nét cụm phụ âm /s/, /k/, /t/ trong 'cybersecurity', 'infrastructure'.",
+          "youtube_id": "AwqbYqltMbI",
+          "youtube_title": "AI Broke Cybersecurity — Can It Fix It? | Mikko Hypponen | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-4-a",
+            "c1-4-b",
+            "c1-4-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-5",
+          "order": 5,
+          "title": "Verifying Truth Through Digital Evidence",
+          "title_vi": "Kiểm chứng sự thật qua bằng chứng số",
+          "topic_vi": "Truyền thông & dữ liệu",
+          "focus_vi": "Nhịp nói điềm tĩnh, nhấn trọng tâm vào tính chính xác và khách quan.",
+          "youtube_id": "fAo8NndhFTU",
+          "youtube_title": "The Digital Detectives Preserving the Truth of War | Hadi Al Khatib | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-5-a",
+            "c1-5-b",
+            "c1-5-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-6",
+          "order": 6,
+          "title": "Solar Innovation and Clean Transitions",
+          "title_vi": "Đột phá năng lượng mặt trời và chuyển dịch xanh",
+          "topic_vi": "Năng lượng bền vững",
+          "focus_vi": "Nối âm tự nhiên giữa tính từ và danh từ học thuật 'renewable capacity'.",
+          "youtube_id": "K3XG7ndEq74",
+          "youtube_title": "Can the Sun Power Your Entire Life? | Actually Possible | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-6-a",
+            "c1-6-b",
+            "c1-6-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-7",
+          "order": 7,
+          "title": "Valuing Skilled Craftsmanship",
+          "title_vi": "Trân trọng đội ngũ lao động lành nghề",
+          "topic_vi": "Kinh tế & nghề nghiệp",
+          "focus_vi": "Ngữ điệu truyền cảm hứng, nhấn mạnh động từ 'modernize', 'empower'.",
+          "youtube_id": "qzcpdqdxeKo",
+          "youtube_title": "The Skilled Workers That the Economy Is Overlooking | Tonya Hicks | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-7-a",
+            "c1-7-b",
+            "c1-7-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-8",
+          "order": 8,
+          "title": "Restorative Dialogue and Reconciliation",
+          "title_vi": "Đối thoại hàn gắn trong quan hệ và cộng đồng",
+          "topic_vi": "Lãnh đạo & hòa giải",
+          "focus_vi": "Giọng điềm đạm, phát âm chuẩn 'reconciliation', 'accountability'.",
+          "youtube_id": "gsHOvTvSJ_0",
+          "youtube_title": "How to Repair Harm — in Relationships and Nations | Aria Florant | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-8-a",
+            "c1-8-b",
+            "c1-8-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-9",
+          "order": 9,
+          "title": "Hygiene Science in Everyday Habits",
+          "title_vi": "Khoa học vệ sinh trong thói quen công nghệ",
+          "topic_vi": "Y tế công cộng",
+          "focus_vi": "Nhấn trọng âm chính xác trên 'microorganisms', 'contamination'.",
+          "youtube_id": "oVWem9yjsLY",
+          "youtube_title": "Your Phone Is Disgusting. Here’s How to Clean It | Lotti Tajouri | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 12,
+          "sentence_ids": [
+            "c1-9-a",
+            "c1-9-b",
+            "c1-9-c"
+          ]
+        },
+        {
+          "id": "c1-lesson-10",
+          "order": 10,
+          "title": "Rediscovering Play and Creativity",
+          "title_vi": "Khơi dậy niềm vui và óc sáng tạo tự nhiên",
+          "topic_vi": "Tâm lý & giáo dục",
+          "focus_vi": "Biến thiên ngữ điệu linh hoạt, giàu năng lượng khi diễn đạt ý sáng tạo.",
+          "youtube_id": "EzWNQ8Q9QKQ",
+          "youtube_title": "What Kids Wish Their Parents Knew About Fun | Mila Rojas | TED",
+          "youtube_channel": "TED",
+          "youtube_start": 15,
+          "sentence_ids": [
+            "c1-10-a",
+            "c1-10-b",
+            "c1-10-c"
+          ]
+        }
+      ],
+      "sentences": [
+        {
+          "id": "c1-1-a",
+          "sentence": "Genuine conversation begins only when we suspend judgment.",
+          "translation_vi": "Cuộc trò chuyện đích thực chỉ bắt đầu khi ta tạm ngưng phán xét.",
+          "chunks": [
+            {
+              "id": "c1-1-a-1",
+              "text": "Genuine conversation begins"
+            },
+            {
+              "id": "c1-1-a-2",
+              "text": "only when"
+            },
+            {
+              "id": "c1-1-a-3",
+              "text": "we suspend judgment."
+            }
+          ],
+          "tips": [
+            "dʒ",
+            "s"
+          ],
+          "collocations": [
+            "Genuine conversation"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "c1-1-b",
+          "sentence": "Attentive silence invites nuanced perspectives into the room.",
+          "translation_vi": "Sự tĩnh lặng chú tâm mời gọi những góc nhìn tinh tế bước vào phòng.",
+          "chunks": [
+            {
+              "id": "c1-1-b-1",
+              "text": "Attentive silence invites"
+            },
+            {
+              "id": "c1-1-b-2",
+              "text": "nuanced perspectives"
+            },
+            {
+              "id": "c1-1-b-3",
+              "text": "into the room."
+            }
+          ],
+          "tips": [
+            "s",
+            "uː"
+          ],
+          "collocations": [
+            "nuanced perspectives"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7820
+        },
+        {
+          "id": "c1-1-c",
+          "sentence": "Listening deeply transforms ordinary dialogue into mutual understanding.",
+          "translation_vi": "Lắng nghe sâu biến đối thoại thường nhật thành sự thấu hiểu lẫn nhau.",
+          "chunks": [
+            {
+              "id": "c1-1-c-1",
+              "text": "Listening deeply transforms"
+            },
+            {
+              "id": "c1-1-c-2",
+              "text": "ordinary dialogue"
+            },
+            {
+              "id": "c1-1-c-3",
+              "text": "into mutual understanding."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "ʌ"
+          ],
+          "collocations": [
+            "mutual understanding"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11880
+        },
+        {
+          "id": "c1-2-a",
+          "sentence": "Thriving democracies depend upon engaged citizens and shared duty.",
+          "translation_vi": "Các nền dân chủ thịnh vượng phụ thuộc vào công dân tích cực và nghĩa vụ chung.",
+          "chunks": [
+            {
+              "id": "c1-2-a-1",
+              "text": "Thriving democracies depend"
+            },
+            {
+              "id": "c1-2-a-2",
+              "text": "upon engaged citizens"
+            },
+            {
+              "id": "c1-2-a-3",
+              "text": "and shared duty."
+            }
+          ],
+          "tips": [
+            "θ",
+            "ʃ"
+          ],
+          "collocations": [
+            "shared duty"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 4180
+        },
+        {
+          "id": "c1-2-b",
+          "sentence": "Public trust strengthens whenever communities act transparently.",
+          "translation_vi": "Niềm tin công chúng được củng cố mỗi khi cộng đồng hành động minh bạch.",
+          "chunks": [
+            {
+              "id": "c1-2-b-1",
+              "text": "Public trust strengthens"
+            },
+            {
+              "id": "c1-2-b-2",
+              "text": "whenever communities"
+            },
+            {
+              "id": "c1-2-b-3",
+              "text": "act transparently."
+            }
+          ],
+          "tips": [
+            "ʌ",
+            "æ"
+          ],
+          "collocations": [
+            "Public trust"
+          ],
+          "index": 1,
+          "start_ms": 4480,
+          "end_ms": 7820
+        },
+        {
+          "id": "c1-2-c",
+          "sentence": "Individual integrity sustains resilient institutions over generations.",
+          "translation_vi": "Sự chính trực của mỗi cá nhân nuôi dưỡng các thể chế bền vững qua nhiều thế hệ.",
+          "chunks": [
+            {
+              "id": "c1-2-c-1",
+              "text": "Individual integrity sustains"
+            },
+            {
+              "id": "c1-2-c-2",
+              "text": "resilient institutions"
+            },
+            {
+              "id": "c1-2-c-3",
+              "text": "over generations."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "ʃ"
+          ],
+          "collocations": [
+            "resilient institutions"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11460
+        },
+        {
+          "id": "c1-3-a",
+          "sentence": "Autonomous algorithms increasingly influence global financial decisions.",
+          "translation_vi": "Các thuật toán tự chủ ngày càng ảnh hưởng tới quyết định tài chính toàn cầu.",
+          "chunks": [
+            {
+              "id": "c1-3-a-1",
+              "text": "Autonomous algorithms increasingly"
+            },
+            {
+              "id": "c1-3-a-2",
+              "text": "influence global"
+            },
+            {
+              "id": "c1-3-a-3",
+              "text": "financial decisions."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "ʃ"
+          ],
+          "collocations": [
+            "financial decisions"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "c1-3-b",
+          "sentence": "Open verification protocols help safeguard collective autonomy.",
+          "translation_vi": "Các giao thức xác minh mở giúp bảo vệ quyền tự chủ chung.",
+          "chunks": [
+            {
+              "id": "c1-3-b-1",
+              "text": "Open verification protocols"
+            },
+            {
+              "id": "c1-3-b-2",
+              "text": "help safeguard"
+            },
+            {
+              "id": "c1-3-b-3",
+              "text": "collective autonomy."
+            }
+          ],
+          "tips": [
+            "əʊ",
+            "ɔː"
+          ],
+          "collocations": [
+            "collective autonomy"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6980
+        },
+        {
+          "id": "c1-3-c",
+          "sentence": "Thoughtful governance aligns rapid innovation with human values.",
+          "translation_vi": "Quản trị thấu đáo giúp định hướng đổi mới gắn liền với giá trị con người.",
+          "chunks": [
+            {
+              "id": "c1-3-c-1",
+              "text": "Thoughtful governance aligns"
+            },
+            {
+              "id": "c1-3-c-2",
+              "text": "rapid innovation"
+            },
+            {
+              "id": "c1-3-c-3",
+              "text": "with human values."
+            }
+          ],
+          "tips": [
+            "θ",
+            "v"
+          ],
+          "collocations": [
+            "human values"
+          ],
+          "index": 2,
+          "start_ms": 7280,
+          "end_ms": 11040
+        },
+        {
+          "id": "c1-4-a",
+          "sentence": "Automated defense systems detect subtle anomalies within milliseconds.",
+          "translation_vi": "Hệ thống phòng thủ tự động phát hiện bất thường tinh vi trong vài mili giây.",
+          "chunks": [
+            {
+              "id": "c1-4-a-1",
+              "text": "Automated defense systems"
+            },
+            {
+              "id": "c1-4-a-2",
+              "text": "detect subtle anomalies"
+            },
+            {
+              "id": "c1-4-a-3",
+              "text": "within milliseconds."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "ə"
+          ],
+          "collocations": [
+            "defense systems"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "c1-4-b",
+          "sentence": "Critical infrastructure demands proactive auditing and layered resilience.",
+          "translation_vi": "Hạ tầng trọng yếu đòi hỏi kiểm toán chủ động và khả năng chống chịu đa tầng.",
+          "chunks": [
+            {
+              "id": "c1-4-b-1",
+              "text": "Critical infrastructure demands"
+            },
+            {
+              "id": "c1-4-b-2",
+              "text": "proactive auditing"
+            },
+            {
+              "id": "c1-4-b-3",
+              "text": "and layered resilience."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "ɔː"
+          ],
+          "collocations": [
+            "Critical infrastructure"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7820
+        },
+        {
+          "id": "c1-4-c",
+          "sentence": "Vigilant engineering remains essential against evolving threats.",
+          "translation_vi": "Kỹ thuật cảnh giác cao độ vẫn là yếu tố sống còn trước các mối đe dọa mới.",
+          "chunks": [
+            {
+              "id": "c1-4-c-1",
+              "text": "Vigilant engineering remains"
+            },
+            {
+              "id": "c1-4-c-2",
+              "text": "essential against"
+            },
+            {
+              "id": "c1-4-c-3",
+              "text": "evolving threats."
+            }
+          ],
+          "tips": [
+            "dʒ",
+            "θ"
+          ],
+          "collocations": [
+            "evolving threats"
+          ],
+          "index": 2,
+          "start_ms": 8120,
+          "end_ms": 11460
+        },
+        {
+          "id": "c1-5-a",
+          "sentence": "Independent investigators archive fragile digital records systematically.",
+          "translation_vi": "Các nhà điều tra độc lập lưu trữ có hệ thống những dữ liệu số dễ bị xóa bỏ.",
+          "chunks": [
+            {
+              "id": "c1-5-a-1",
+              "text": "Independent investigators archive"
+            },
+            {
+              "id": "c1-5-a-2",
+              "text": "fragile digital records"
+            },
+            {
+              "id": "c1-5-a-3",
+              "text": "systematically."
+            }
+          ],
+          "tips": [
+            "ɑː",
+            "æ"
+          ],
+          "collocations": [
+            "digital records"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "c1-5-b",
+          "sentence": "Cross-checking metadata distinguishes authentic footage from fabrication.",
+          "translation_vi": "Đối chiếu siêu dữ liệu giúp phân biệt tư liệu xác thực với sản phẩm dàn dựng.",
+          "chunks": [
+            {
+              "id": "c1-5-b-1",
+              "text": "Cross-checking metadata distinguishes"
+            },
+            {
+              "id": "c1-5-b-2",
+              "text": "authentic footage"
+            },
+            {
+              "id": "c1-5-b-3",
+              "text": "from fabrication."
+            }
+          ],
+          "tips": [
+            "θ",
+            "ʃ"
+          ],
+          "collocations": [
+            "authentic footage"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6980
+        },
+        {
+          "id": "c1-5-c",
+          "sentence": "Rigorous documentation preserves historical accountability.",
+          "translation_vi": "Việc ghi chép nghiêm ngặt giúp bảo toàn trách nhiệm giải trình trước lịch sử.",
+          "chunks": [
+            {
+              "id": "c1-5-c-1",
+              "text": "Rigorous documentation preserves"
+            },
+            {
+              "id": "c1-5-c-2",
+              "text": "historical accountability."
+            }
+          ],
+          "tips": [
+            "ɪ",
+            "ɜː"
+          ],
+          "collocations": [
+            "historical accountability"
+          ],
+          "index": 2,
+          "start_ms": 7280,
+          "end_ms": 9780
+        },
+        {
+          "id": "c1-6-a",
+          "sentence": "Modern photovoltaic panels convert sunlight with remarkable efficiency.",
+          "translation_vi": "Các tấm pin quang điện hiện đại chuyển hóa ánh nắng với hiệu suất ấn tượng.",
+          "chunks": [
+            {
+              "id": "c1-6-a-1",
+              "text": "Modern photovoltaic panels"
+            },
+            {
+              "id": "c1-6-a-2",
+              "text": "convert sunlight"
+            },
+            {
+              "id": "c1-6-a-3",
+              "text": "with remarkable efficiency."
+            }
+          ],
+          "tips": [
+            "əʊ",
+            "ʃ"
+          ],
+          "collocations": [
+            "remarkable efficiency"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "c1-6-b",
+          "sentence": "Grid-scale battery storage stabilizes supply after sunset.",
+          "translation_vi": "Hệ thống lưu trữ pin quy mô lưới điện ổn định nguồn cung sau khi mặt trời lặn.",
+          "chunks": [
+            {
+              "id": "c1-6-b-1",
+              "text": "Grid-scale battery storage"
+            },
+            {
+              "id": "c1-6-b-2",
+              "text": "stabilizes supply"
+            },
+            {
+              "id": "c1-6-b-3",
+              "text": "after sunset."
+            }
+          ],
+          "tips": [
+            "eɪ",
+            "aɪ"
+          ],
+          "collocations": [
+            "battery storage"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "c1-6-c",
+          "sentence": "Affordable clean energy accelerates sustainable industrial growth.",
+          "translation_vi": "Năng lượng sạch chi phí hợp lý thúc đẩy tăng trưởng công nghiệp bền vững.",
+          "chunks": [
+            {
+              "id": "c1-6-c-1",
+              "text": "Affordable clean energy"
+            },
+            {
+              "id": "c1-6-c-2",
+              "text": "accelerates sustainable"
+            },
+            {
+              "id": "c1-6-c-3",
+              "text": "industrial growth."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "əʊ"
+          ],
+          "collocations": [
+            "clean energy"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 11040
+        },
+        {
+          "id": "c1-7-a",
+          "sentence": "Every thriving economy relies heavily upon skilled tradespeople.",
+          "translation_vi": "Mọi nền kinh tế thịnh vượng đều dựa rất nhiều vào đội ngũ thợ lành nghề.",
+          "chunks": [
+            {
+              "id": "c1-7-a-1",
+              "text": "Every thriving economy"
+            },
+            {
+              "id": "c1-7-a-2",
+              "text": "relies heavily"
+            },
+            {
+              "id": "c1-7-a-3",
+              "text": "upon skilled tradespeople."
+            }
+          ],
+          "tips": [
+            "θ",
+            "eɪ"
+          ],
+          "collocations": [
+            "thriving economy"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "c1-7-b",
+          "sentence": "Vocational apprenticeships equip specialists with indispensable expertise.",
+          "translation_vi": "Các chương trình học nghề trang bị cho chuyên gia năng lực không thể thiếu.",
+          "chunks": [
+            {
+              "id": "c1-7-b-1",
+              "text": "Vocational apprenticeships equip"
+            },
+            {
+              "id": "c1-7-b-2",
+              "text": "specialists"
+            },
+            {
+              "id": "c1-7-b-3",
+              "text": "with indispensable expertise."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "iː"
+          ],
+          "collocations": [
+            "indispensable expertise"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "c1-7-c",
+          "sentence": "Broadening career pathways strengthens economic mobility.",
+          "translation_vi": "Mở rộng các lộ trình nghề nghiệp giúp tăng cường khả năng thăng tiến kinh tế.",
+          "chunks": [
+            {
+              "id": "c1-7-c-1",
+              "text": "Broadening career pathways"
+            },
+            {
+              "id": "c1-7-c-2",
+              "text": "strengthens economic mobility."
+            }
+          ],
+          "tips": [
+            "ɔː",
+            "θ"
+          ],
+          "collocations": [
+            "career pathways"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "c1-8-a",
+          "sentence": "Meaningful reconciliation requires acknowledging harm without defensiveness.",
+          "translation_vi": "Sự hàn gắn thực chất đòi hỏi thừa nhận tổn thương mà không biện hộ phòng thủ.",
+          "chunks": [
+            {
+              "id": "c1-8-a-1",
+              "text": "Meaningful reconciliation requires"
+            },
+            {
+              "id": "c1-8-a-2",
+              "text": "acknowledging harm"
+            },
+            {
+              "id": "c1-8-a-3",
+              "text": "without defensiveness."
+            }
+          ],
+          "tips": [
+            "ʃ",
+            "ɑː"
+          ],
+          "collocations": [
+            "acknowledging harm"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3340
+        },
+        {
+          "id": "c1-8-b",
+          "sentence": "Constructive dialogue bridges long-standing divides gradually.",
+          "translation_vi": "Đối thoại mang tính xây dựng từng bước thu hẹp những chia rẽ kéo dài.",
+          "chunks": [
+            {
+              "id": "c1-8-b-1",
+              "text": "Constructive dialogue bridges"
+            },
+            {
+              "id": "c1-8-b-2",
+              "text": "long-standing divides"
+            },
+            {
+              "id": "c1-8-b-3",
+              "text": "gradually."
+            }
+          ],
+          "tips": [
+            "ʌ",
+            "aɪ"
+          ],
+          "collocations": [
+            "Constructive dialogue"
+          ],
+          "index": 1,
+          "start_ms": 3640,
+          "end_ms": 6560
+        },
+        {
+          "id": "c1-8-c",
+          "sentence": "Consistent follow-through rebuilds broken confidence over time.",
+          "translation_vi": "Sự thực hiện nhất quán sẽ khôi phục lại niềm tin đã rạn nứt theo thời gian.",
+          "chunks": [
+            {
+              "id": "c1-8-c-1",
+              "text": "Consistent follow-through rebuilds"
+            },
+            {
+              "id": "c1-8-c-2",
+              "text": "broken confidence"
+            },
+            {
+              "id": "c1-8-c-3",
+              "text": "over time."
+            }
+          ],
+          "tips": [
+            "θ",
+            "ɒ"
+          ],
+          "collocations": [
+            "broken confidence"
+          ],
+          "index": 2,
+          "start_ms": 6860,
+          "end_ms": 10200
+        },
+        {
+          "id": "c1-9-a",
+          "sentence": "Touchscreen surfaces accumulate microscopic organisms throughout daily travel.",
+          "translation_vi": "Bề mặt màn hình cảm ứng tích tụ vi sinh vật suốt hành trình hằng ngày.",
+          "chunks": [
+            {
+              "id": "c1-9-a-1",
+              "text": "Touchscreen surfaces accumulate"
+            },
+            {
+              "id": "c1-9-a-2",
+              "text": "microscopic organisms"
+            },
+            {
+              "id": "c1-9-a-3",
+              "text": "throughout daily travel."
+            }
+          ],
+          "tips": [
+            "ʌ",
+            "ɔː"
+          ],
+          "collocations": [
+            "daily travel"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "c1-9-b",
+          "sentence": "Sanitizing personal devices complements thorough handwashing routines.",
+          "translation_vi": "Khử khuẩn thiết bị cá nhân bổ trợ hiệu quả cho thói quen rửa tay kỹ lưỡng.",
+          "chunks": [
+            {
+              "id": "c1-9-b-1",
+              "text": "Sanitizing personal devices"
+            },
+            {
+              "id": "c1-9-b-2",
+              "text": "complements thorough"
+            },
+            {
+              "id": "c1-9-b-3",
+              "text": "handwashing routines."
+            }
+          ],
+          "tips": [
+            "θ",
+            "uː"
+          ],
+          "collocations": [
+            "personal devices"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "c1-9-c",
+          "sentence": "Evidence-based prevention significantly curbs avoidable transmission.",
+          "translation_vi": "Phòng ngừa dựa trên bằng chứng giúp giảm đáng kể sự lây truyền.",
+          "chunks": [
+            {
+              "id": "c1-9-c-1",
+              "text": "Evidence-based prevention significantly"
+            },
+            {
+              "id": "c1-9-c-2",
+              "text": "curbs avoidable transmission."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "ʃ"
+          ],
+          "collocations": [
+            "avoidable transmission"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 10620
+        },
+        {
+          "id": "c1-10-a",
+          "sentence": "Unstructured curiosity nurtures creative problem-solving across every age.",
+          "translation_vi": "Sự tò mò tự do nuôi dưỡng năng lực giải quyết vấn đề sáng tạo ở mọi lứa tuổi.",
+          "chunks": [
+            {
+              "id": "c1-10-a-1",
+              "text": "Unstructured curiosity nurtures"
+            },
+            {
+              "id": "c1-10-a-2",
+              "text": "creative problem-solving"
+            },
+            {
+              "id": "c1-10-a-3",
+              "text": "across every age."
+            }
+          ],
+          "tips": [
+            "ɜː",
+            "eɪ"
+          ],
+          "collocations": [
+            "every age"
+          ],
+          "index": 0,
+          "start_ms": 0,
+          "end_ms": 3760
+        },
+        {
+          "id": "c1-10-b",
+          "sentence": "Shared laughter fosters psychological safety within families.",
+          "translation_vi": "Tiếng cười sẻ chia vun đắp cảm giác an toàn tâm lý trong mỗi gia đình.",
+          "chunks": [
+            {
+              "id": "c1-10-b-1",
+              "text": "Shared laughter fosters"
+            },
+            {
+              "id": "c1-10-b-2",
+              "text": "psychological safety"
+            },
+            {
+              "id": "c1-10-b-3",
+              "text": "within families."
+            }
+          ],
+          "tips": [
+            "ɑː",
+            "eɪ"
+          ],
+          "collocations": [
+            "psychological safety"
+          ],
+          "index": 1,
+          "start_ms": 4060,
+          "end_ms": 7400
+        },
+        {
+          "id": "c1-10-c",
+          "sentence": "Protecting playful moments enriches lifelong intellectual vitality.",
+          "translation_vi": "Gìn giữ những khoảnh khắc vui tươi làm giàu thêm sức sống trí tuệ suốt đời.",
+          "chunks": [
+            {
+              "id": "c1-10-c-1",
+              "text": "Protecting playful moments"
+            },
+            {
+              "id": "c1-10-c-2",
+              "text": "enriches lifelong"
+            },
+            {
+              "id": "c1-10-c-3",
+              "text": "intellectual vitality."
+            }
+          ],
+          "tips": [
+            "ɔɪ",
+            "aɪ"
+          ],
+          "collocations": [
+            "playful moments"
+          ],
+          "index": 2,
+          "start_ms": 7700,
+          "end_ms": 11040
         }
       ]
     }
@@ -443,7 +4993,97 @@
     {
       "id": "word-ticket",
       "text": "ticket",
-      "translation_vi": "vé"
+      "translation_vi": "tấm vé"
+    },
+    {
+      "id": "word-schedule",
+      "text": "schedule",
+      "translation_vi": "lịch trình"
+    },
+    {
+      "id": "word-comfortable",
+      "text": "comfortable",
+      "translation_vi": "thoải mái"
+    },
+    {
+      "id": "word-pronunciation",
+      "text": "pronunciation",
+      "translation_vi": "cách phát âm"
+    },
+    {
+      "id": "word-colleague",
+      "text": "colleague",
+      "translation_vi": "đồng nghiệp"
+    },
+    {
+      "id": "word-environment",
+      "text": "environment",
+      "translation_vi": "môi trường"
+    },
+    {
+      "id": "word-opportunity",
+      "text": "opportunity",
+      "translation_vi": "cơ hội"
+    },
+    {
+      "id": "word-entrepreneur",
+      "text": "entrepreneur",
+      "translation_vi": "doanh nhân khởi nghiệp"
+    },
+    {
+      "id": "word-restaurant",
+      "text": "restaurant",
+      "translation_vi": "nhà hàng"
+    },
+    {
+      "id": "word-temperature",
+      "text": "temperature",
+      "translation_vi": "nhiệt độ"
+    },
+    {
+      "id": "word-architecture",
+      "text": "architecture",
+      "translation_vi": "kiến trúc"
+    },
+    {
+      "id": "word-responsibility",
+      "text": "responsibility",
+      "translation_vi": "trách nhiệm"
+    },
+    {
+      "id": "word-communication",
+      "text": "communication",
+      "translation_vi": "sự giao tiếp"
+    },
+    {
+      "id": "word-enthusiastic",
+      "text": "enthusiastic",
+      "translation_vi": "nhiệt huyết"
+    },
+    {
+      "id": "word-vegetable",
+      "text": "vegetable",
+      "translation_vi": "rau củ"
+    },
+    {
+      "id": "word-wednesday",
+      "text": "Wednesday",
+      "translation_vi": "thứ Tư"
+    },
+    {
+      "id": "word-hierarchy",
+      "text": "hierarchy",
+      "translation_vi": "hệ thống cấp bậc"
+    },
+    {
+      "id": "word-negotiate",
+      "text": "negotiate",
+      "translation_vi": "đàm phán"
+    },
+    {
+      "id": "word-sustainable",
+      "text": "sustainable",
+      "translation_vi": "bền vững"
     }
   ]
 }

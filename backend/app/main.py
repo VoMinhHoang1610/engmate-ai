@@ -17,6 +17,7 @@ from app.api.learning_routes import router as learning_router
 from app.api.oauth_routes import router as oauth_router
 from app.api.pronunciation_routes import router as pronunciation_router
 from app.api.routes import router
+from app.api.shadowing_routes import router as shadowing_router
 from app.api.speech_routes import router as speech_router
 from app.api.vocabulary_routes import router as vocabulary_router
 from app.api.voice_routes import router as voice_router
@@ -30,6 +31,7 @@ from app.services.gemini_voice import GeminiVoiceManager
 from app.services.oauth import OAuthService
 from app.services.pronunciation import AttemptRegistry
 from app.services.realtime import RealtimeManager
+from app.services.shadowing_repository import ShadowingRepository
 from app.services.speech import VoiceCatalogCache
 from app.services.vocabulary_generation import (
     VocabularyGenerationService,
@@ -55,6 +57,12 @@ def create_app(
             handler.setFormatter(logging.Formatter("%(message)s"))
             latency_logger.addHandler(handler)
             latency_logger.setLevel(logging.INFO)
+        shadowing_logger = logging.getLogger("engmate.shadowing")
+        previous_shadowing_level = shadowing_logger.level
+        shadowing_handler = logging.StreamHandler()
+        shadowing_handler.setFormatter(logging.Formatter("INFO:     %(message)s"))
+        shadowing_logger.addHandler(shadowing_handler)
+        shadowing_logger.setLevel(logging.INFO)
         async with (
             httpx.AsyncClient(
                 base_url="https://api.blaze.vn",
@@ -100,15 +108,23 @@ def create_app(
                     finally:
                         application.state.speech_http = None
                         application.state.gemini_http = None
+                        application.state.pronunciation_registry.close()
                         db.close()
                         if handler is not None:
                             latency_logger.removeHandler(handler)
                             latency_logger.setLevel(previous_level)
                             handler.close()
+                        shadowing_logger.removeHandler(shadowing_handler)
+                        shadowing_logger.setLevel(previous_shadowing_level)
+                        shadowing_handler.close()
 
     application = FastAPI(title=config.app_name, version="0.2.0", lifespan=lifespan)
     application.state.settings = config
     application.state.pronunciation_registry = AttemptRegistry(config.pronunciation)
+    application.state.shadowing_limiter = AuthLimiter(
+        config.pronunciation.minute_limit * 2
+    )
+    application.state.shadowing_repository = ShadowingRepository(db)
     application.state.database = db
     application.state.chat_jobs = {}
     application.state.chat_admission = Admission(
@@ -153,6 +169,7 @@ def create_app(
     application.include_router(learning_router)
     application.include_router(speech_router)
     application.include_router(pronunciation_router)
+    application.include_router(shadowing_router)
     application.include_router(voice_router)
     application.include_router(vocabulary_router)
 

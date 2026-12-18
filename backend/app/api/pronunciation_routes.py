@@ -18,7 +18,7 @@ from app.services.pronunciation_provider import PracticeError, assess
 def available(request: Request) -> None:
     """Enforce feature readiness even for a direct request."""
     cfg: Settings = request.app.state.settings
-    if not cfg.pronunciation.ready(cfg.blaze_api_key):
+    if not cfg.pronunciation.ready(cfg.effective_shadowing_key):
         raise PracticeError("scoring_unavailable")
 
 
@@ -78,7 +78,7 @@ async def submit(identity: UUID, user: User, request: Request) -> PracticeResult
     )
     if length is not None and (not length.isdecimal() or int(length) > limit):
         raise PracticeError("recording_too_large")
-    key = cfg.blaze_api_key
+    key = cfg.effective_shadowing_key
     client = request.app.state.speech_http
     if key is None or client is None:
         raise PracticeError("scoring_unavailable")

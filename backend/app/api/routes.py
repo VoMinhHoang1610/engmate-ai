@@ -24,8 +24,11 @@ def capabilities(request: Request) -> Record:
         "is_mock": mock,
         "chat": settings.chat_configured,
         "streaming": settings.chat_configured,
-        "speech": bool(settings.blaze_api_key),
-        "pronunciation_scoring": settings.pronunciation.ready(settings.blaze_api_key),
+        "speech": bool(settings.blaze_api_key or settings.shadowing_api_key),
+        "shadowing": bool(settings.effective_shadowing_key),
+        "pronunciation_scoring": settings.pronunciation.ready(
+            settings.effective_shadowing_key
+        ),
         "realtime": settings.voice_configured,
         "reason": (
             None

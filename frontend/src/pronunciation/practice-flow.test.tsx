@@ -124,7 +124,7 @@ it('cancels active work when the tab becomes hidden', async () => {
 });
 
 it.each(
-  'catalog_unavailable scoring_unavailable invalid_recording invalid_reference recording_too_large scoring_input_rejected scoring_credentials scoring_permission provider_busy provider_failure scoring_timeout scoring_network invalid_provider_result unknown_provider_state daily_attempts daily_seconds service_budget minute_limit attempt_busy attempt_conflict attempt_expired registry_full'.split(
+  'catalog_unavailable scoring_unavailable invalid_recording invalid_reference recording_too_large scoring_input_rejected scoring_credentials scoring_permission provider_busy provider_failure scoring_timeout scoring_network invalid_provider_result unknown_provider_state daily_attempts daily_seconds service_budget credit_limit_exhausted minute_limit attempt_busy attempt_conflict attempt_expired registry_full'.split(
     ' ',
   ),
 )('renders the application message and action for %s', async (code) => {

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import math
 
 import httpx
 from fastapi import HTTPException
@@ -28,6 +29,10 @@ ERRORS = {
     "daily_attempts": (429, "Đã hết lượt luyện hôm nay."),
     "daily_seconds": (429, "Đã hết thời lượng luyện hôm nay."),
     "service_budget": (429, "Dịch vụ đã hết thời lượng hôm nay."),
+    "credit_limit_exhausted": (
+        429,
+        "Ngân sách credits cho tính năng luyện phát âm đã hết.",
+    ),
     "minute_limit": (429, "Bạn gửi quá nhanh. Hãy thử lại sau."),
     "attempt_busy": (429, "Vui lòng chờ lượt đang xử lý hoàn tất."),
     "attempt_conflict": (409, "Mã lượt đã được dùng cho một bản ghi khác."),
@@ -73,9 +78,10 @@ def decode(body: bytes) -> PracticeResult:
             status="scored",
             chunk_score=scored.score,
             recognized_ipa=scored.recognized_phones,
-            feedback=[item[:240] for item in scored.feedback],
+            feedback=[item[:240] for item in scored.feedback[:3]],
             words=scored.words,
-            audio_seconds=scored.usage.audio_seconds,
+            audio_seconds=math.ceil(scored.usage.audio_seconds),
+            credits_used=scored.usage.credits,
         )
     except (ValueError, UnicodeError, ValidationError, RecursionError):
         raise PracticeError("invalid_provider_result", uncertain=True) from None
@@ -96,6 +102,7 @@ async def assess(
         401: "scoring_credentials",
         403: "scoring_permission",
         413: "recording_too_large",
+        422: "scoring_input_rejected",
         429: "provider_busy",
     }
     try:

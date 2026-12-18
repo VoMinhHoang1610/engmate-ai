@@ -1,5 +1,16 @@
 # REST API EngMate-AI — hội thoại
 
+## Shadowing P0 + P1 (`/api/shadowing`) · 15/12/2026
+
+Tất cả các route dưới `/api/shadowing` yêu cầu bearer token hợp lệ (chủ sở hữu lấy từ phiên đăng nhập `UserId`, không nhận từ body/query) và trả header `Cache-Control: no-store`. Capability `"shadowing": true` trong `GET /api/capabilities` bật khi backend có `SHADOWING_API_KEY` (ưu tiên) hoặc `BLAZE_API_KEY`.
+
+| Method | Route dưới `/api/shadowing` | Mô tả & Kết quả |
+| --- | --- | --- |
+| `GET` | `/lessons?level=&topic=` | Danh sách 50 bài đọc theo CEFR (`A1`–`C1`, 10 bài/cấp) và chủ đề (`topics`, `levels`, `pass_threshold`, `easy_threshold`, `strict_threshold`, `lessons`), kèm thông tin video YouTube tham khảo chính thức nếu có. |
+| `GET` | `/lessons/{lesson_id}` | Chi tiết bài đọc cùng danh sách câu có mốc thời gian: `id, index, text, start_ms, end_ms, translation_vi`. Trả `404` nếu không tồn tại. |
+| `POST` | `/attempts` | `multipart/form-data` gồm `audio` (WAV/WebM/OGG/MP3/MP4, 100 B – 2 MiB, thời lượng 0,15 s – 15 s), `lesson_id` (tùy chọn), `sentence_id`, `mode` (`repeat` \| `simultaneous`), `duration_ms` (tùy chọn), `scoring_mode` (`standard` \| `easy` \| `strict`), `pass_threshold` (`40..100`, tùy chọn). Qua cổng VAD phổ giọng nói (`shadowing_audio.py`) cắt khoảng lặng/tạp âm đầu-cuối (đệm 200 ms / 300 ms) và chặn bản ghi im lặng hoặc chỉ có tiếng ồn (`422`, `0` gọi STT, không tính điểm). Gọi Blaze STT (`language="en"`), chuẩn hóa biến thể tương đương thật sự & căn chỉnh Levenshtein, trả `metric_label: "Độ khớp nội dung"`, `transcript`, `words`, `accuracy`, `extra_count`, `speed_ratio`, `passed`, `scoring_mode`, `audio_warning_vi`, `snr_db`, `feedback_vi`, `persisted`. Audio xóa ngay khỏi RAM sau khi chấm; lỗi mic/file/mạng/STT/chưa nghe rõ không bao giờ bị lưu thành lượt 0 điểm. |
+| `GET` | `/progress` | Tiến độ P1 của riêng người dùng hiện tại: `available`, `pass_threshold`, `streak_days`, `total_speaking_seconds`, `total_attempts`, `frequent_missed_words`, tiến độ từng bài (`best_scores`, `completed_sentences`, `completion_percent`, `average_accuracy`, `last_sentence_index`, `missed_words`) và `recent_attempts` (tối đa 20 lượt gần nhất). |
+
 ## Phát âm theo cụm · 08/12/2026
 
 Các route dưới `/api/pronunciation` yêu cầu phiên đăng nhập và capability `pronunciation_scoring`. `GET /catalog` trả câu, cụm, từ đơn và mẹo IPA. `POST /attempts` nhận JSON gồm `reference_id` và `chunk_id`, trả 201 cùng `attempt_id`. `POST /attempts/{attempt_id}` nhận body `audio/wav` PCM16 mono 16 kHz. UUID gắn với owner và nội dung. Kết quả có trạng thái `scored`, `retake` hoặc `processing`. Lỗi nghiệp vụ trả `detail.code`, `detail.message` và `Retry-After` khi có thời điểm mở lại.

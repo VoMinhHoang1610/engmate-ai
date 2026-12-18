@@ -20,14 +20,18 @@ class Phone(Strict):
 
     phone: ShortText
     score: Score
-    deleted: bool
-    start_ms: Millis
-    end_ms: Millis
+    deleted: bool = False
+    start_ms: Millis | None = None
+    end_ms: Millis | None = None
 
     @model_validator(mode="after")
     def check_interval(self) -> Self:
-        """Reject reversed sound intervals."""
-        if self.end_ms < self.start_ms:
+        """Reject reversed sound intervals when both bounds are reported."""
+        if (
+            self.start_ms is not None
+            and self.end_ms is not None
+            and self.end_ms < self.start_ms
+        ):
             raise ValueError("Invalid interval")
         return self
 
@@ -41,21 +45,22 @@ class Word(Strict):
 
 
 class Usage(Strict):
-    """Reported billed duration."""
+    """Reported billed duration and optional provider credit count."""
 
-    audio_seconds: Annotated[int, Field(ge=0)]
+    audio_seconds: Annotated[int | float, Field(ge=0, allow_inf_nan=False)]
+    credits: Annotated[int, Field(ge=0)] | None = None
 
 
 class Scored(Strict):
     """A successful provider assessment."""
 
-    ok: Literal[True]
+    ok: Literal[True] = True
     retake: Literal[False]
     score: Score
-    model: ShortText
-    language: ShortText
-    recognized_phones: str
-    feedback: Annotated[list[str], Field(max_length=3)]
+    model: ShortText = "blaze-pronunciation-1"
+    language: ShortText = "en-GB"
+    recognized_phones: str = ""
+    feedback: list[str] = Field(default_factory=list)
     words: Annotated[list[Word], Field(min_length=1)]
     usage: Usage
 
@@ -78,3 +83,4 @@ class PracticeResult(Strict):
     feedback: list[str] = Field(default_factory=list)
     words: list[Word] = Field(default_factory=list)
     audio_seconds: int = 0
+    credits_used: int | None = None
