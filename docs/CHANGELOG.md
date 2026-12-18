@@ -1,5 +1,12 @@
 # Changelog
 
+## Hoàn tất kiểm thử Shadowing trước khi tích hợp vào develop · 18/12/2026
+
+- Chuẩn hóa hai script benchmark và smoke theo cấu hình Ruff của backend. Chuyển tiếp các biến VAD cho frontend trong Compose. Cập nhật kiến trúc và yêu cầu Shadowing.
+- Cấu hình MySQL cho GitHub Actions dùng tài khoản riêng khi chạy test. Bổ sung kiểm thử lỗi API, micro, tải Silero, phát lại, chấm điểm và thao tác bàn phím trong `shadowingEdges.test.ts` và `ShadowingWorkspace.test.tsx`.
+- Backend đạt 440/440 với MySQL 8.0 tạm, coverage 92,23%. Frontend đạt 606/606 với một worker, coverage nhánh 80,95%. Lint, kiểm tra kiểu, build production và kiểm tra cấu hình Compose đều đạt.
+- Chạy nhiều tác vụ đồng thời trên Windows từng làm một số test giao diện quá 5 giây. Giữ nguyên timeout và ngưỡng coverage. Cần kiểm tra micro thật trước khi triển khai.
+
 ## Tích hợp Silero VAD (ONNX/WASM), State Machine chống nhảy trạng thái & Push-to-Talk cho Shadowing · 18/12/2026
 
 - **Phụ thuộc & tự host asset (`frontend/package.json`, `frontend/scripts/copy-vad-assets.mjs`, `frontend/vite.config.ts`, `deploy/share.nginx.conf`, `backend/pyproject.toml`, `backend/requirements-dev.txt`):**

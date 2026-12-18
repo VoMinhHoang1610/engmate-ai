@@ -348,3 +348,127 @@ it('shows stable VAD phase, gentle fallback notice, 3-way VAD selector, and push
   fireEvent.pointerUp(screen.getByRole('button', { name: 'Đang thu — thả ra để dừng' }));
   expect(mic.finish).toHaveBeenCalledOnce();
 });
+
+async function openReading() {
+  render(<ShadowingWorkspace />);
+  await screen.findByRole('heading', { name: "I'm going to the store." });
+}
+it.each([
+  ['denied', 'từ chối'],
+  ['no_device', 'Không tìm thấy thiết bị'],
+  ['unsupported', 'AudioWorklet'],
+  ['failed', 'Không khởi động'],
+])('explains mic error %s and allows another take', async (reason, message) => {
+  await openReading();
+  fireEvent.keyDown(window, { key: 'M' });
+  act(() => mic.start.mock.lastCall![3](reason));
+  expect(screen.getByRole('alert')).toHaveTextContent(message);
+  fireEvent.keyDown(window, { key: 'm' });
+  expect(mic.start).toHaveBeenCalledTimes(2);
+});
+
+it.each([
+  ['clipping', 'vỡ tiếng', 'Chưa phát hiện'],
+  ['too_quiet', 'hơi nhỏ', 'quá nhỏ'],
+])('warns on %s and never uploads empty audio', async (reason, warning, empty) => {
+  await openReading();
+  fireEvent.keyDown(window, { key: 'm' });
+  const [, start, done, , , options] = mic.start.mock.lastCall!;
+  act(() => {
+    start();
+    options.onWarning(reason);
+  });
+  expect(screen.getByRole('status')).toHaveTextContent(warning);
+  fireEvent.keyDown(window, { key: 'M' });
+  expect(mic.finish).toHaveBeenCalledOnce();
+  act(() => done(null, reason));
+  expect(screen.getByRole('alert')).toHaveTextContent(empty);
+  expect(vi.mocked(apiFetch).mock.calls.some(([url]) => url.endsWith('/attempts'))).toBe(false);
+});
+
+it('respects focus and modifiers, clamps navigation, and reuses audio when replaying', async () => {
+  await openReading();
+  for (const mod of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }])
+    fireEvent.keyDown(window, { key: 'm', ...mod });
+  for (const field of ['Ngưỡng đạt phần trăm', 'Mức chấm điểm'])
+    fireEvent.keyDown(screen.getByLabelText(field), { key: 'm' });
+  expect(mic.start).not.toHaveBeenCalled();
+  fireEvent.keyDown(window, { key: 'ArrowLeft' });
+  fireEvent.keyDown(window, { key: 'ArrowLeft' });
+  expect(screen.getByRole('heading', { name: 'Good morning, how are you?' })).toBeInTheDocument();
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  fireEvent.keyDown(window, { key: 'ArrowRight' });
+  expect(screen.getByRole('heading', { name: "I'm going to the store." })).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Số lần lặp câu'), { target: { value: '3' } });
+  fireEvent.keyDown(window, { code: 'Space' });
+  await waitFor(() => expect(lastAudio).not.toBeNull());
+  const clip = lastAudio!;
+  fireEvent.keyDown(window, { code: 'Space' });
+  expect(clip.paused).toBe(true);
+  fireEvent.keyDown(window, { code: 'Space' });
+  expect(clip.paused).toBe(false);
+  for (let i = 0; i < 3; i++) act(() => clip.onended?.());
+  expect(clip.play).toHaveBeenCalledTimes(4);
+  fireEvent.keyDown(window, { key: 'R' });
+  await waitFor(() => expect(lastAudio).not.toBe(clip));
+  expect(
+    vi.mocked(apiFetch).mock.calls.filter(([url]) => url.includes('/speech/tts')),
+  ).toHaveLength(1);
+});
+
+it('uses custom settings and displays substitutions and extras for a failed attempt', async () => {
+  await openReading();
+  const threshold = screen.getByLabelText('Ngưỡng đạt phần trăm');
+  for (const [value, n] of [
+    ['easy', 75],
+    ['standard', 80],
+  ]) {
+    fireEvent.change(screen.getByLabelText('Mức chấm điểm'), { target: { value } });
+    expect(threshold).toHaveValue(n);
+  }
+  fireEvent.change(threshold, { target: { value: '120' } });
+  expect(threshold).toHaveValue(100);
+  fireEvent.click(screen.getByText('Cài đặt lọc ồn micro'));
+  for (const label of [/noiseSuppression/, /echoCancellation/, /autoGainControl/])
+    fireEvent.click(screen.getByLabelText(label));
+  fireEvent.change(screen.getByLabelText('Bộ nhận diện giọng nói (VAD)'), {
+    target: { value: 'energy' },
+  });
+  fireEvent.keyDown(window, { key: 'm' });
+  const [, start, done, , , options] = mic.start.mock.lastCall!;
+  expect(options).toMatchObject({
+    vadMode: 'energy',
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+  });
+  act(() => {
+    start();
+    options.onTrackSettings({});
+  });
+  expect(screen.getByText(/NS=n\/a/)).toBeInTheDocument();
+  vi.mocked(apiFetch).mockResolvedValueOnce(
+    Response.json({
+      passed: false,
+      pass_threshold: 100,
+      accuracy: 20,
+      metric_label: 'Độ khớp nội dung',
+      transcript: 'work now',
+      persisted: false,
+      words: [
+        { status: 'substituted', expected: 'walk', spoken: 'work' },
+        { status: 'extra', expected: null, spoken: 'now' },
+      ],
+      audio_warning_vi: 'Kiểm tra micro',
+    }),
+  );
+  act(() => done(new Blob(['take']), undefined, { voicedMs: 600 }));
+  expect(await screen.findByText(/Chưa đạt \(ngưỡng 100%/)).toBeInTheDocument();
+  expect(document.querySelector('[data-word-status="extra"]')).toHaveTextContent('Từ thừa');
+  expect(document.querySelector('[data-word-status="substituted"]')).toHaveTextContent('Sai từ');
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+  fireEvent.click(screen.getByText('So sánh Mẫu → Giọng bạn'));
+  await waitFor(() => expect(lastAudio).not.toBeNull());
+  act(() => lastAudio?.onended?.());
+  expect(play).toHaveBeenCalledOnce();
+});

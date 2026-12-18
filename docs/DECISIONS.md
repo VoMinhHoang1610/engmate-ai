@@ -9,6 +9,8 @@
   3. **Chuỗi lùi & cổng kép:** Mặc định `VITE_SHADOWING_VAD=silero` với timeout khởi tạo `6000 ms` và chuỗi lùi `silero → adaptive_spectral → energy` kèm thông báo nhẹ. Cổng kép client + backend (`SHADOWING_MIN_VOICED_MS=300`) chặn bản ghi không có giọng hoặc quá ngắn trước STT/DB.
   4. **Giới hạn trung thực:** Benchmark 3 chiều trên 170 WAV giả lập xác nhận Silero đạt tiêu chí ở `quiet`, `fan`, `street` (`100%` tự dừng, `0%` lọt ồn, `0%` cắt đầu/cuối, `1,88` đổi trạng thái/lượt), nhưng không tách được giọng người nền ở `talking`/`tv` — người học được hướng dẫn đeo tai nghe có mic, dùng push-to-talk hoặc chuyển sang `adaptive_spectral`.
 
+- **Kiểm thử khi tích hợp:** Mô phỏng quyền micro và việc tải mô hình để kiểm tra lỗi mà không cần thiết bị hoặc dịch vụ tính phí. Đo coverage frontend với một worker trên Windows để tránh tranh chấp tài nguyên. Giữ timeout và ngưỡng coverage của dự án.
+
 ## Chống ồn Shadowing có kiểm chứng thực nghiệm (VAD phổ giọng nói, Lọc ồn, Tương đương & Dễ/Nghiêm ngặt) · 15/12/2026
 
 - **Bối cảnh:** Trong môi trường có tạp âm (`fan`, `street`, `talking`, `tv`), `EnergyVad` cố định (`RMS >= 0.018`) không tự dừng ở môi trường có người nói chuyện/TV (`0%` tự dừng, gửi cả 6–12 giây tạp âm đuôi lên Blaze STT khiến WER tăng vọt lên `122,92%` ở `talking` và `154,17%` ở `tv`), đồng thời cho lọt `100%` bản ghi chỉ có tiếng ồn (`street`, `talking`, `tv`) vào chấm điểm. Ngoài ra, khác biệt chính tả Anh–Mỹ giữa câu mẫu và output STT gây tỉ lệ từ đúng bị chấm sai (`FRR = 6,67%` trên tập live / `5,19%` trên tập 170 WAV).

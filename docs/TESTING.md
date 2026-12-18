@@ -1,5 +1,11 @@
 # Kiểm thử bản hội thoại
 
+## Kiểm tra tích hợp Shadowing · 18/12/2026
+
+- Dùng MySQL 8.0 tạm, nạp schema vào `EngMateAI_ci_test` và đặt `MYSQL_TEST_URL` cho tài khoản thử nghiệm có quyền riêng trên schema này. Backend qua 440/440 trong cả lượt test thường và lượt đo coverage (92,23%). Hai test đồng thời của Từ vựng từ chối tài khoản root.
+- Lượt chạy song song gặp timeout trên Windows. Chạy độc lập tại thư mục gốc bằng `npm.cmd --prefix frontend run test:coverage -- --maxWorkers=1` đạt 606/606 trong 51 file. Coverage câu lệnh 88,42%, nhánh 80,95%, hàm 82,67%, dòng 91,35%. Giữ nguyên toàn bộ ngưỡng 80% và timeout 5 giây.
+- Đã kiểm tra `python scripts/manage.py lint`, `python scripts/manage.py build` và `docker compose config --quiet`. Đây là kết quả cục bộ. Chưa chạy GitHub Actions hoặc triển khai cloud trong lượt này.
+
 ## Kiểm thử & Số đo Trước/Sau chống ồn Shadowing (5 môi trường) · 15/12/2026
 
 - **Cách chạy lại toàn bộ bảng so sánh:**
