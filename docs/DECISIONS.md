@@ -1,5 +1,23 @@
 # Quyết định kỹ thuật
 
+## Chuyên gia luyện thi TOEIC chủ động (`toeic-coach.v1.txt`) & Chuẩn hóa giao diện tinh gọn · 19/12/2026
+
+- **Bối cảnh:** Trong màn Lớp học TOEIC, khung chat bị giới hạn chiều cao `calc(100dvh - 360px)` gây cắt đôi `MateOrb` và phụ đề, nút radio bị rớt dòng do quy tắc `label` toàn cục, nhiều dòng thông báo/disclaimer nhỏ gây rối mắt và AI cần chủ động hướng dẫn sát từng kỹ năng TOEIC Part 1–7.
+- **Lựa chọn:** Thêm `toeic-coach.v1.txt` + `PHASE_COACH_DIRECTIVES` ghép nối vào `learning_context()` (bảo toàn nguyên vẹn byte hash của `persona.v8.txt` và `lesson.v1.txt`), bổ sung hộp chỉ dẫn hành động đầu mỗi bước trong `LessonGuide.tsx`, cân lại bố cục 2 cột `course-studio` + `learning-answer` ngang hàng, và gỡ bỏ toàn bộ các dòng disclaimer thừa theo yêu cầu người dùng.
+
+## Tối ưu Gemini JSON mode cho sinh từ vựng & Chuẩn hóa phản hồi đáp án toàn app · 18/12/2026
+
+- **Bối cảnh:** Khi gọi Gemini thật theo từng lô liên tiếp, việc dùng SSE thường không ép `responseMimeType: "application/json"`, không có giãn nhịp giữa các lô (dễ dính `429`), timeout 30s và cắt cụt `MAX_TOKENS` khiến job sinh từ vựng dễ dừng giữa chừng.
+- **Lựa chọn:** Thêm `GeminiLLMClient.generate_json()` (`:generateContent`, `responseMimeType: "application/json"`, timeout `60s`), `salvage_truncated_words()` cứu từ hoàn chỉnh nếu chạm `MAX_TOKENS`, chấp nhận dạng chia từ tiếng Anh chuẩn trong `example_en`, và chỉ kích hoạt giãn nhịp + retry `429/502/504` + thu nhỏ lô trên provider thật (`is_live_provider = True`) để giữ nguyên 100% hợp đồng test giả lập ngoại tuyến.
+
+## Ổn định hóa sinh từ vựng AI (`vocab.v2`) & Thư viện 50 truyện học từ vựng (`vocabulary-stories.v1`) · 18/12/2026
+
+- **Bối cảnh:** Tạo chủ đề từ vựng bằng AI thường thất bại giữa chừng do validator IPA loại bỏ âm `/θ/`, một từ lỗi định dạng làm vứt bỏ cả lô 6 từ, phản hồi có lời dẫn quanh JSON, lượt sửa lỗi làm sập cả job dù vòng đã tiến triển, và polling frontend conflate tổng số lần poll với số lần lỗi. Đồng thời cần mở rộng cách học từ vựng theo ngữ cảnh qua 50 truyện đa mảng giúp người học dễ nhớ, dễ tiếp thu hơn.
+- **Lựa chọn đã áp dụng:**
+  1. **Nâng cấp `vocab.v2.txt` + phân tích chịu lỗi có ranh giới:** Giữ nguyên `parse_batch` chặt cho hợp đồng unit test, bổ sung `extract_json_object` và `parse_batch_resilient` trong `_generate()` để chuẩn hóa lỗi định dạng vô hại và cứu từng từ hợp lệ mà vẫn giữ nguyên giới hạn `<= 6` từ/lô, cấm khóa thừa, kiểm tra cuối bằng `Word.model_validate` và không bao giờ lưu chuỗi người dùng nhập vào DB.
+  2. **Catalog truyện tĩnh có phiên bản (`vocabulary-stories.v1.json`):** Lưu 50 truyện song ngữ (10 mảng × 5 truyện, 300 từ trọng tâm kèm mẹo ghi nhớ, 150 câu điền từ ngữ cảnh) dưới dạng JSON tĩnh được Pydantic kiểm định ngay lúc nạp (bảo đảm mọi từ mục tiêu xuất hiện nguyên vẹn trong truyện để highlight chính xác và mọi đáp án quiz hợp lệ), không cần migration DB mới và không tốn chi phí gọi LLM khi đọc truyện.
+  3. **Giao diện đọc tương tác theo chuẩn `.workspace-shell`:** Dùng `docVanBan` (Blaze TTS, không fallback `speechSynthesis`), ẩn bản dịch mặc định để người học luyện đọc hiểu chủ động rồi bật đối chiếu, kết nối trực tiếp nút luyện nói `onPractice` với Chat/Voice.
+
 ## Tích hợp Silero VAD v5 (ONNX/WASM) với chuỗi lùi và State Machine cho Shadowing · 18/12/2026
 
 - **Bối cảnh:** Cần thay thế bộ phát hiện năng lượng cố định và khắc phục hiện tượng trạng thái "đang nói / đã dừng" nhảy liên tục trên màn Shadowing, đồng thời giữ nguyên luồng thu WAV 16 kHz từ `AudioWorklet` sẵn có và không làm tăng kích thước bundle cho các màn khác.

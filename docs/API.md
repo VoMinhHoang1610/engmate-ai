@@ -314,3 +314,9 @@ New endpoints (all owner-scoped, FastAPI router `/api/vocabulary`):
 - `DELETE /me/topics/{topic_id}` — confirmed delete (204).
 
 Error codes mapped in UI: `vocabulary_not_installed`, `vocabulary_mysql_required`, `vocabulary_quota_exhausted`, `vocabulary_too_many_jobs`, `vocabulary_start_rate_limited`, `vocabulary_provider_not_configured`, `vocabulary_token_cap_unsupported`, `vocabulary_refused`, `vocabulary_needs_clarification`, `vocabulary_target_unsupported`. Custom word state uses existing `PUT /topics/{topic_id}/words/{word_id}/state`.
+
+## Vocabulary learning stories (`vocabulary-stories.v1`, 18/12/2026)
+
+Authenticated read-only endpoints under `/api/vocabulary` (backed by validated static catalog `backend/app/content/vocabulary-stories.v1.json`, no extra SQL tables required):
+- `GET /stories` — returns `{version, accent, review_status, total, categories, stories}` with 50 bilingual stories across 10 domains (summary metadata only).
+- `GET /stories/{story_id}` — returns full `VocabularyStory` (`paragraphs`, anchored `words` with `memory_tip_vi` and British IPA, and `quiz` fill-in-the-blank items); 404 if unknown.

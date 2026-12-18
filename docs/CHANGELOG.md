@@ -1,5 +1,51 @@
 # Changelog
 
+## Sửa toàn diện bố cục Lớp học TOEIC, dọn sạch thông tin thừa & nâng cấp chuyên gia luyện thi TOEIC chủ động · 19/12/2026
+
+- **Sửa 5 lỗi bố cục trên Lớp học TOEIC & thanh bên (`frontend/src/tutor/workspace.css`, `course.css`, `frontend/src/components/mate-listens.css`, `frontend/src/learning/learning.css`, `TutorWorkspace.tsx`):**
+  - Sửa chiều cao khung chat `.course-studio .chat-panel` từ `clamp(280px, calc(100dvh - 360px), 600px)` sang `clamp(540px, calc(100dvh - 120px), 780px)` (`min-height: 540px`) và cân chỉnh `.course-studio .tutor-live-teacher` (`--em-size: 160px`, `align-content: start`) để `MateOrb` và phụ đề hiển thị trọn vẹn, không bị cắt đầu/đuôi.
+  - Cân lại tỷ lệ 2 cột `.course-studio` (`minmax(420px, 1.05fr) minmax(380px, 1fr)`, xếp 1 cột dưới `1040px`), chống gãy dòng ở bước học và nút điều hướng chân trang (`white-space: nowrap`).
+  - Sửa `.learning-answer` đặt tường minh `flex-direction: row; align-items: center;` để nút radio luôn nằm ngang hàng với nội dung đáp án A/B/C (không bị quy tắc toàn cục `label { flex-direction: column }` ở `index.css` làm rớt dòng).
+  - Thu gọn khoảng cách `.workspace-sidebar-inner` và đặt `.workspace-sidebar nav { flex: 1 1 auto; }` để toàn bộ thanh bên (gồm `Hồ sơ`, `Cài đặt`, `Đổi giao diện`, `Đăng xuất`) hiển thị đầy đủ trên màn hình desktop chuẩn.
+- **Loại bỏ toàn bộ dòng thông báo thừa trên toàn app (`VocabularyPage.tsx`, `useVocabularyGeneration.ts`, `StudyViews.tsx`, `LessonGuide.tsx`, `Shadowing.tsx`, `Chat.tsx`, `TutorWorkspace.tsx`):**
+  - Gỡ bỏ các nhãn/ghi chú lặp thừa (*“AI tạo, chưa thẩm định”*, *“Nội dung do AI soạn, chưa được chuyên gia thẩm định”*, *“không phải điểm TOEIC”*, *“Mate có thể mắc lỗi...”*, thanh `.course-help` và cụm tiêu đề lặp đầu trang Lớp học TOEIC); đổi nhãn lọc sang *“Trình độ” / “Trình độ CEFR”*.
+- **Nâng cấp chuyên gia luyện thi TOEIC chủ động (`backend/app/prompts/toeic-coach.v1.txt`, `backend/app/services/learning.py`, `frontend/src/learning/LessonGuide.tsx`):**
+  - Bổ sung prompt chuyên gia `toeic-coach.v1.txt` (giữ nguyên hash của `persona.v8.txt` và `lesson.v1.txt`) cùng `PHASE_COACH_DIRECTIVES` cho từng bước `0..4`, yêu cầu AI chủ động dẫn dắt bám sát đúng Part 1–7 TOEIC (bẫy đồng âm, paraphrase, loại trừ, từ loại/ngữ pháp, đọc quét vai trò/mục đích) với phản hồi 3 phần rõ ràng.
+  - Thêm hộp hướng dẫn hành động ngay đầu mỗi bước trong `LessonGuide.tsx` (`Bước 1..5`) giúp người học biết ngay việc cần làm mà không bị mơ hồ.
+- **Giữ phiên đăng nhập khi tải lại trang (`frontend/src/api/database.ts`, `database.test.ts`) & sửa linh vật Mate đè chữ (`workspace.css`):**
+  - Lưu cặp token phiên vào `localStorage`/`sessionStorage` (`engmate-session`), khôi phục tự động khi F5/tải lại trang, tự refresh khi access token hết hạn và xóa sạch khi đăng xuất hoặc bị thu hồi.
+  - Khóa kích thước `<svg>` của `TeacherMate` (`96×96px`) trong `.conversation-empty` để linh vật không tràn đè lên chữ chào bài học.
+- **Kiểm chứng:** Backend `ruff`, `black --check`, `mypy` (122 file) PASS, pytest **108/108 PASS**; Frontend `prettier`, `eslint --max-warnings 0`, `tsc --noEmit`, Vitest đầy đủ (`--maxWorkers=1`) **609/609 PASS** (52/52 file) + `database.test.ts` & `App.test.tsx` **58/58 PASS** và `vite build` (2.517 modules) PASS.
+
+## Tinh chỉnh logo, màn hình sau đăng nhập, highlight đáp án & tối ưu Gemini JSON cho sinh từ vựng AI · 18/12/2026
+
+- **Logo & màn hình mặc định sau đăng nhập (`frontend/public/engmate-mark.svg`, `frontend/src/tutor/workspace.css`, `frontend/src/components/mate-listens.css`, `frontend/src/tutor/TutorWorkspace.tsx`):**
+  - Mở rộng `viewBox` (`-2 2 106 128`) kèm `stroke-linecap="round" stroke-linejoin="round"` cho `engmate-mark.svg` để phần góc nhọn dưới không còn bị cắt; tăng kích thước/khung hiển thị logo ở thanh bên (`34×42px`, `object-fit: contain`) và thanh mobile (`28×34px`, nút menu `44×44px`), có đổ bóng nhẹ dễ nhìn trong nền tối.
+  - Cân đối bố cục màn hình mặc định `Cùng Mate` (`minmax(270px, 0.85fr)` cho cột `MateOrb` để không bị cắt ngang, `max-width: 1040px`, ẩn thanh tiêu đề lặp `Trò chuyện cùng Mate` khi chưa có hội thoại, hiển thị đủ các thẻ gợi ý trên mobile).
+- **Highlight đáp án đúng/sai & dọn chi tiết thừa (`workspace.css`, `StoryLibrary.tsx`, `StudyViews.tsx`, `LessonGuide.tsx`, `learning.css`, `VocabularyPage.tsx`, `SettingsPage.tsx`, `LearningPages.tsx`, `RoadmapPage.tsx`):**
+  - Bổ sung token màu ngữ nghĩa đúng (xanh lục) / sai (đỏ) chuẩn tương phản sáng–tối và áp dụng `data-answer-state="correct" | "wrong"` kèm `✓` / `✕` cho toàn bộ 3 dạng bài chọn đáp án (Ôn tập ngữ cảnh truyện, Trắc nghiệm nhanh từ vựng, Tự kiểm tra TOEIC).
+  - Lược bỏ các dòng eyebrow/mô tả lặp thừa (`Không gian học tập`, `MATE LẮNG NGHE`, `MỖI NGÀY MỘT BƯỚC CÙNG MATE`, gợi ý lặp trong khung đọc truyện và mô tả trùng ở Cài đặt); thanh lọc 10 mảng truyện chuyển sang cuộn ngang 1 hàng gọn gàng.
+- **Tối ưu ổn định sinh từ vựng AI trên Gemini thật (`backend/app/llm/gemini.py`, `openai.py`, `backend/app/schemas/vocabulary.py`, `backend/app/services/vocabulary_generation.py`):**
+  - Bổ sung `GeminiLLMClient.generate_json()` gọi `:generateContent` với `responseMimeType: "application/json"`, timeout `60s` và vẫn trả văn bản khi `finishReason="MAX_TOKENS"` để cứu các từ hoàn chỉnh qua `salvage_truncated_words()`.
+  - Nới `Word.example_contains_term` chấp nhận các dạng chia từ tiếng Anh tự nhiên (`delivered`, `strategies`, `applied`, `planning`…) thay vì loại nhầm từ tốt.
+  - Với provider thật (`is_live_provider = True`), thêm giãn nhịp `0,8s` giữa các lô tránh chạm giới hạn RPM, retry có backoff cho `429/502/504` trong ngân sách đã đặt trước, tự thu nhỏ cỡ lô xuống `<= 4` sau lỗi `502`/cắt token, và không hủy tiến độ nếu gặp `needs_clarification` giữa chừng khi đã nhận được từ.
+- **Kiểm chứng:** Backend `ruff`, `black --check`, `mypy` (122 file) PASS, pytest Gemini/Vocabulary/Contract **80/80 PASS**; Frontend `prettier`, `eslint --max-warnings 0`, `tsc --noEmit`, Vitest đầy đủ (`--maxWorkers=1`) **609/609 PASS** (52/52 file) và `vite build` (2.517 modules) PASS.
+
+## Ổn định hóa sinh từ vựng AI & Thư viện 50 truyện học từ vựng đa mảng · 18/12/2026
+
+- **Ổn định hóa sinh từ vựng AI (`backend/app/schemas/vocabulary.py`, `backend/app/services/vocabulary_generation.py`, `backend/app/prompts/vocab.v2.txt`, `frontend/src/vocabulary/useVocabularyGeneration.ts`):**
+  - Sửa lỗi validator `Word.ipa_symbols` trước đây loại bỏ ký tự `/θ/` (`U+03B8`) và dấu nối/âm tiết IPA Anh–Anh khiến mọi từ chứa âm `th` (như `think`, `thunderstorm`) bị loại âm thầm.
+  - Nâng cấp prompt lên phiên bản `vocab.v2.txt` (giữ nguyên `vocab.v1.txt` để bảo toàn lịch sử), yêu cầu rõ dạng nguyên thể xuất hiện nguyên vẹn trong `example_en`, IPA Anh–Anh trong `/…/`, tiếng Việt đầy đủ dấu, và hỗ trợ trường `need_topic` + `repair_hints`.
+  - Bổ sung `extract_json_object` và `parse_batch_resilient`: tách đối tượng JSON cân bằng khỏi lời dẫn/markdown/dấu phẩy thừa, chuẩn hóa lỗi định dạng nhẹ (`adj`→`adjective`, `[…]`→`/…/`, `:`→`ː`, `'`→`ˈ`, chữ hoa CEFR), cứu từng từ hợp lệ thay vì hủy toàn bộ lô, gửi gợi ý sửa cụ thể ở lượt gọi sau, không hủy job khi lượt repair thất bại nếu vòng đó đã nhận thêm từ, và có metadata chủ đề dự phòng trung tính (không ghi văn bản người dùng nhập vào DB). Giữ nguyên ngưỡng an toàn `<= 6` từ/lô và từ chối khóa thừa.
+  - Sửa lỗi polling ở `useVocabularyGeneration.ts`: tách bộ đếm lỗi liên tiếp (`consecutiveErrors`, reset về 0 mỗi lần poll thành công) khỏi tổng số lần poll để tránh ngắt theo dõi tiến trình chỉ vì một lần rớt mạng thoáng qua.
+- **Thư viện 50 truyện học từ vựng theo ngữ cảnh (`backend/app/content/vocabulary-stories.v1.json`, `backend/app/services/vocabulary_catalog.py`, `backend/app/api/vocabulary_routes.py`, `frontend/src/vocabulary/StoryLibrary.tsx`, `storyTokens.ts`, `VocabularyPage.tsx`, `vocabulary.css`):**
+  - Biên soạn và kiểm định Pydantic v2 toàn bộ **50 truyện song ngữ Anh–Việt** (300 từ vựng trọng tâm có IPA Anh–Anh + mẹo ghi nhớ + ví dụ, 150 câu điền từ theo ngữ cảnh) trải đều **10 mảng đa dạng** (Đời sống hằng ngày, Ẩm thực & Nhà hàng, Du lịch & Văn hóa, Công việc & Sự nghiệp, Công nghệ & AI, Sức khỏe & Đời sống, Kinh doanh & Tài chính, Học tập & Giảng đường, Thiên nhiên & Môi trường, Nghệ thuật & Giải trí; trình độ A1–C1).
+  - Thêm 2 endpoint có xác thực phiên: `GET /api/vocabulary/stories` và `GET /api/vocabulary/stories/{story_id}`.
+  - Xây dựng giao diện đọc truyện tương tác (tab **Truyện học từ vựng (50)**): lọc theo mảng/CEFR/tìm kiếm, tô nổi bật từ trọng tâm bấm để xem nghĩa + mẹo ghi nhớ + nghe phát âm qua Blaze TTS, bật/tắt bản dịch tiếng Việt, luyện nói với từ trong truyện và bài tập điền từ theo ngữ cảnh.
+- **Kiểm chứng:**
+  - Backend: `ruff`, `black --check`, `mypy` (122 file) PASS; `pytest` unit + contract từ vựng **57/57 PASS** (tổng unit/contract không cần MySQL: **392/392 PASS**; 51 bài integration MySQL cần biến `MYSQL_TEST_URL` riêng nên chưa chạy lại trên MySQL cục bộ trong lượt này).
+  - Frontend: `eslint --max-warnings 0`, `tsc --noEmit`, `prettier --check`, `vite build` (2.517 modules) PASS; Vitest đầy đủ (`--maxWorkers=1`) **609/609 PASS** (52/52 file), coverage đạt **88,5% Stmts / 80,99% Branch / 82,96% Funcs / 91,37% Lines**.
+
 ## Hoàn tất kiểm thử Shadowing trước khi tích hợp vào develop · 18/12/2026
 
 - Chuẩn hóa hai script benchmark và smoke theo cấu hình Ruff của backend. Chuyển tiếp các biến VAD cho frontend trong Compose. Cập nhật kiến trúc và yêu cầu Shadowing.
