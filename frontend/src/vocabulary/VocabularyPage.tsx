@@ -1,7 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, Briefcase, Check, Coffee, Plus, Square, Trash2, Volume2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Briefcase,
+  Check,
+  Coffee,
+  Layers,
+  Plus,
+  Square,
+  Trash2,
+  Volume2,
+} from 'lucide-react';
 import { docVanBan, dungDoc } from '../speech/audio';
 import { getCustomTopic, getVocabularyCatalog, getVocabularyTopic } from './api';
+import { StoryLibrary } from './StoryLibrary';
 import { Flashcards, QuickQuiz } from './StudyViews';
 import { VocabularyStatus } from './VocabularyStatus';
 import type { CustomTopicDetail, VocabularyCatalog, VocabularyWord } from './types';
@@ -39,6 +51,7 @@ export function VocabularyPage({ state, speech, legacyKeys, onPractice, children
   const [level, setLevel] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [selectedCustom, setSelectedCustom] = useState<string | null>(null);
+  const [section, setSection] = useState<'topics' | 'stories'>('topics');
   const [confirmImport, setConfirmImport] = useState(false);
   const region = useRef<HTMLElement>(null);
   const topicButtons = useRef(new Map<string, HTMLButtonElement>());
@@ -84,10 +97,27 @@ export function VocabularyPage({ state, speech, legacyKeys, onPractice, children
       aria-label="Học từ vựng theo chủ đề"
       aria-busy={!catalog && !error}
     >
-      <p className="vocabulary-source">
-        IPA Anh–Anh · CEFR gợi ý · Nội dung do AI soạn, chưa được chuyên gia thẩm định
-      </p>
       <VocabularyStatus state={state} />
+      {!selected && !selectedCustom && (
+        <div className="vocabulary-section-tabs" role="group" aria-label="Chế độ học từ vựng">
+          <button
+            type="button"
+            className="tutor-button"
+            aria-pressed={section === 'topics'}
+            onClick={() => setSection('topics')}
+          >
+            <Layers size={16} aria-hidden="true" /> Chủ đề từ vựng
+          </button>
+          <button
+            type="button"
+            className="tutor-button"
+            aria-pressed={section === 'stories'}
+            onClick={() => setSection('stories')}
+          >
+            <BookOpen size={16} aria-hidden="true" /> Truyện học từ vựng (50)
+          </button>
+        </div>
+      )}
       {selected ? (
         <TopicDetail
           key={selected}
@@ -108,6 +138,8 @@ export function VocabularyPage({ state, speech, legacyKeys, onPractice, children
           onBack={() => setSelectedCustom(null)}
           onPractice={onPractice}
         />
+      ) : section === 'stories' ? (
+        <StoryLibrary speech={speech} onPractice={onPractice} />
       ) : (
         <>
           <CustomTopics generation={state.generation} onOpen={setSelectedCustom} />
@@ -122,7 +154,7 @@ export function VocabularyPage({ state, speech, legacyKeys, onPractice, children
               />
             </label>
             <label>
-              Mức gợi ý
+              Trình độ
               <select value={level} onChange={(event) => setLevel(event.target.value)}>
                 <option value="">Tất cả</option>
                 {['A1', 'A2', 'B1', 'B2'].map((item) => (
@@ -215,7 +247,6 @@ export function VocabularyPage({ state, speech, legacyKeys, onPractice, children
           )}
           <details className="vocabulary-legacy">
             <summary>Ôn giao tiếp cũ</summary>
-            <p>Bốn bộ giao tiếp nhỏ, riêng với hai chủ đề đầy đủ phía trên.</p>
             {state.lastData?.legacy_imported ? (
               <p>
                 Dấu nhớ cụm cũ đang dùng dữ liệu đã tải từ tài khoản; bản trên trình duyệt vẫn được
@@ -317,9 +348,7 @@ function CustomTopics({
   return (
     <section className="vocabulary-custom" aria-label="Chủ đề AI của tôi">
       <h2>Chủ đề của tôi</h2>
-      <p className="vocabulary-source">
-        Tạo chủ đề riêng bằng AI. Nội dung mới luôn được gắn nhãn “AI tạo, chưa thẩm định”.
-      </p>
+      <p className="vocabulary-source">Nhập chủ đề bất kỳ để tạo bộ từ vựng riêng với AI.</p>
       {usage ? (
         <p className="vocabulary-quota">
           Còn{' '}
@@ -425,7 +454,6 @@ function CustomTopics({
           ) : job.status === 'completed' && job.topic_id ? (
             <>
               <h3>Đã tạo chủ đề</h3>
-              <p>Nội dung do AI tạo, chưa được chuyên gia thẩm định.</p>
               <button
                 className="tutor-button primary"
                 onClick={() => {
@@ -466,7 +494,6 @@ function CustomTopics({
                 <span>
                   {item.word_count} từ · Đã nhớ {item.remembered_count}/{item.word_count}
                 </span>
-                <small className="vocabulary-ai-label">AI tạo, chưa thẩm định</small>
               </button>
               <div className="vocabulary-custom-actions">
                 {confirm === item.topic_id ? (
@@ -664,9 +691,6 @@ function TopicDetail({
               : 'Chưa có số liệu đã nhớ'}
           </p>
         )}
-        {source === 'custom' && (
-          <p className="vocabulary-ai-label">AI tạo, chưa thẩm định · IPA Anh–Anh · CEFR gợi ý</p>
-        )}
         {!topic && !error && (
           <p role="status">
             {slow ? 'Mạng đang chậm, vẫn đang tải chủ đề…' : 'Đang tải danh sách từ…'}
@@ -700,7 +724,7 @@ function TopicDetail({
                 />
               </label>
               <label>
-                CEFR gợi ý
+                Trình độ CEFR
                 <select value={level} onChange={(event) => setLevel(event.target.value)}>
                   <option value="">Tất cả</option>
                   {[...new Set(topic.words.map((word) => word.cefr))].sort().map((value) => (
@@ -759,11 +783,6 @@ function TopicDetail({
                 </button>
               ))}
             </div>
-            {speech && (
-              <p className="vocabulary-source">
-                Giọng nghe theo Cài đặt; có thể khác giọng Anh–Anh của IPA.
-              </p>
-            )}
             {playing && (
               <p role="status">{audioLoading ? 'Đang tải âm thanh…' : 'Đang phát âm thanh…'}</p>
             )}

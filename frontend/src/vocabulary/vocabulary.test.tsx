@@ -313,7 +313,7 @@ describe('authored vocabulary slice', () => {
     });
     expect(list.getAllByRole('article')).toHaveLength(1);
     fireEvent.click(controls.getByRole('button', { name: 'Xóa bộ lọc từ' }));
-    fireEvent.change(controls.getByRole('combobox', { name: 'CEFR gợi ý' }), {
+    fireEvent.change(controls.getByRole('combobox', { name: 'Trình độ CEFR' }), {
       target: { value: 'A2' },
     });
     expect(list.queryByRole('heading', { name: 'apple' })).not.toBeInTheDocument();
@@ -554,7 +554,7 @@ describe('authored vocabulary slice', () => {
   it('shows empty filters and an incorrect quiz answer without marking the word remembered', async () => {
     render(<Harness />);
     await screen.findByRole('button', { name: /Đồ ăn & thức uống/ });
-    fireEvent.change(screen.getByRole('combobox', { name: 'Mức gợi ý' }), {
+    fireEvent.change(screen.getByRole('combobox', { name: 'Trình độ' }), {
       target: { value: 'B2' },
     });
     expect(screen.queryByRole('button', { name: /Đồ ăn & thức uống/ })).not.toBeInTheDocument();
@@ -624,7 +624,6 @@ describe('AI custom topics', () => {
     });
     expect(custom.getByRole('heading', { name: 'Đã tạo chủ đề' })).toBeInTheDocument();
     expect(custom.getByRole('button', { name: 'Mở chủ đề mới' })).toBeInTheDocument();
-    expect(custom.getByText('AI tạo, chưa thẩm định')).toBeInTheDocument();
     expect(pollCalls).toHaveLength(2);
 
     await act(async () => {
@@ -803,16 +802,12 @@ describe('AI custom topics', () => {
     render(<Harness speech />);
     const custom = await findCustomRegion();
     await custom.findByText('Pha cà phê');
-    expect(custom.getByText('AI tạo, chưa thẩm định')).toBeInTheDocument();
 
     fireEvent.click(custom.getByRole('button', { name: /^Pha cà phê/ }));
     const controls = within(
       await screen.findByRole('region', { name: 'Điều khiển chủ đề từ vựng' }),
     );
     expect(await controls.findByRole('heading', { name: 'Pha cà phê' })).toHaveFocus();
-    expect(
-      controls.getByText('AI tạo, chưa thẩm định · IPA Anh–Anh · CEFR gợi ý'),
-    ).toBeInTheDocument();
     const list = within(await screen.findByRole('region', { name: 'Danh sách từ vựng' }));
     expect(list.getAllByRole('article')).toHaveLength(2);
     expect(list.getByRole('button', { name: 'Nghe apple' })).toBeInTheDocument();

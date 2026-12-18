@@ -17,6 +17,25 @@ def plain_text(value: str) -> str:
     return unicodedata.normalize("NFC", value)
 
 
+def _term_in_example(term: str, example: str) -> bool:
+    """Match the exact term or standard English inflections of single words."""
+    if re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", example, re.IGNORECASE):
+        return True
+    cleaned = term.strip()
+    if len(cleaned) < 3 or not cleaned.isalpha():
+        return False
+    variants = [re.escape(cleaned) + r"(?:s|es|d|ed|ing|er|est)"]
+    lower = cleaned.lower()
+    if lower.endswith("y") and len(lower) >= 3:
+        variants.append(re.escape(cleaned[:-1]) + r"(?:ies|ied|ier|iest)")
+    if lower.endswith("e") and len(lower) >= 3:
+        variants.append(re.escape(cleaned[:-1]) + r"(?:ing|ed|er|est)")
+    if lower[-1] not in "aeiouwxy":
+        variants.append(re.escape(cleaned + cleaned[-1]) + r"(?:ed|ing|er|est)")
+    pattern = r"(?<!\w)(?:" + "|".join(variants) + r")(?!\w)"
+    return bool(re.search(pattern, example, re.IGNORECASE))
+
+
 INJECTION_MARKERS = (
     "ignore previous",
     "ignore all previous",
@@ -78,12 +97,8 @@ class Word(VocabularyInput):
 
     @model_validator(mode="after")
     def example_contains_term(self) -> Self:
-        """Require a whole term, not an accidental substring of another word."""
-        if not re.search(
-            r"(?<!\w)" + re.escape(self.term) + r"(?!\w)",
-            self.example_en,
-            re.IGNORECASE,
-        ):
+        """Require the term (or a standard English inflection) as a whole word."""
+        if not _term_in_example(self.term, self.example_en):
             raise ValueError("Example must contain the complete term")
         if not all(
             any(ord(char) > 127 for char in value)
@@ -100,8 +115,9 @@ class Word(VocabularyInput):
             not (
                 "a" <= char <= "z"
                 or "\u0250" <= char <= "\u02ff"
-                # English IPA also uses letters from the Latin Unicode blocks.
-                or char in "æŋð/ .()"
+                # English IPA also uses Latin/Greek phonetic letters (e.g. θ, æ, ŋ, ð)
+                # and combining tie/syllabic marks.
+                or char in "æŋðθ/ .(),-'\u0329\u0361"
             )
             for char in value
         ):
@@ -237,3 +253,153 @@ class GenerationJobResponse(VocabularyInput):
     topic_id: str | None = None
     error_code: str | None = None
     retry_after: int | None = None
+
+
+STORY_CATEGORIES = (
+    "daily-life",
+    "food-and-dining",
+    "travel-and-culture",
+    "work-and-career",
+    "technology-and-ai",
+    "health-and-wellness",
+    "business-and-finance",
+    "education-and-campus",
+    "nature-and-environment",
+    "arts-and-entertainment",
+)
+
+StoryCategory = Literal[
+    "daily-life",
+    "food-and-dining",
+    "travel-and-culture",
+    "work-and-career",
+    "technology-and-ai",
+    "health-and-wellness",
+    "business-and-finance",
+    "education-and-campus",
+    "nature-and-environment",
+    "arts-and-entertainment",
+]
+
+
+class StoryParagraph(VocabularyInput):
+    """One bilingual narrative paragraph for contextual vocabulary immersion."""
+
+    en: str = Field(min_length=20, max_length=600)
+    vi: str = Field(min_length=20, max_length=700)
+
+    @field_validator("en", "vi")
+    @classmethod
+    def plain_paragraph(cls, value: str) -> str:
+        """Keep story paragraphs trimmed plain text."""
+        return plain_text(value)
+
+    @model_validator(mode="after")
+    def vietnamese_diacritics(self) -> Self:
+        """Require Vietnamese translation text with accents."""
+        if not any(ord(char) > 127 for char in self.vi):
+            raise ValueError("Story Vietnamese translation requires accents")
+        return self
+
+
+class StoryWord(Word):
+    """A vocabulary word anchored in a story with a memory tip."""
+
+    memory_tip_vi: str = Field(min_length=8, max_length=220)
+
+    @field_validator("memory_tip_vi")
+    @classmethod
+    def plain_tip(cls, value: str) -> str:
+        """Keep memory tips plain Vietnamese text with accents."""
+        cleaned = plain_text(value)
+        if not any(ord(char) > 127 for char in cleaned):
+            raise ValueError("Memory tip requires Vietnamese accents")
+        return cleaned
+
+
+class StoryQuizQuestion(VocabularyInput):
+    """A fill-in-the-blank recall item referencing one word in the story."""
+
+    prompt_en: str = Field(min_length=15, max_length=280)
+    answer_word_id: str = Field(pattern=r"^[a-z0-9-]{1,80}$")
+    explanation_vi: str = Field(min_length=8, max_length=260)
+
+    @field_validator("prompt_en", "explanation_vi")
+    @classmethod
+    def plain_quiz_text(cls, value: str) -> str:
+        """Keep quiz text trimmed plain text."""
+        return plain_text(value)
+
+    @model_validator(mode="after")
+    def valid_blank_and_vi(self) -> Self:
+        """Require an explicit blank marker and Vietnamese explanation."""
+        if "___" not in self.prompt_en:
+            raise ValueError("Quiz prompt must include ___ blank marker")
+        if not any(ord(char) > 127 for char in self.explanation_vi):
+            raise ValueError("Quiz explanation requires Vietnamese accents")
+        return self
+
+
+class VocabularyStory(VocabularyInput):
+    """One complete bilingual story with anchored vocabulary and recall quiz."""
+
+    id: str = Field(pattern=r"^[a-z0-9-]{1,80}$")
+    category: StoryCategory
+    category_vi: str = Field(min_length=3, max_length=60)
+    title_en: str = Field(min_length=3, max_length=100)
+    title_vi: str = Field(min_length=3, max_length=100)
+    summary_vi: str = Field(min_length=10, max_length=240)
+    cefr: Literal["A1", "A2", "B1", "B2", "C1"]
+    reading_minutes: int = Field(ge=1, le=10)
+    paragraphs: list[StoryParagraph] = Field(min_length=2, max_length=8)
+    words: list[StoryWord] = Field(min_length=5, max_length=12)
+    quiz: list[StoryQuizQuestion] = Field(min_length=3, max_length=6)
+
+    @field_validator("category_vi", "title_en", "title_vi", "summary_vi")
+    @classmethod
+    def plain_meta(cls, value: str) -> str:
+        """Keep story metadata trimmed plain text."""
+        return plain_text(value)
+
+    @model_validator(mode="after")
+    def words_anchored_in_story(self) -> Self:
+        """Ensure every target word appears verbatim in the story and quiz IDs match."""
+        ids = [word.id for word in self.words]
+        if len(set(ids)) != len(ids):
+            raise ValueError("Duplicate word ID in story")
+        terms = {" ".join(word.term.casefold().split()) for word in self.words}
+        if len(terms) != len(self.words):
+            raise ValueError("Duplicate word term in story")
+        full_en = " ".join(p.en for p in self.paragraphs)
+        for word in self.words:
+            if not re.search(
+                r"(?<!\w)" + re.escape(word.term) + r"(?!\w)",
+                full_en,
+                re.IGNORECASE,
+            ):
+                raise ValueError(
+                    f"Story '{self.id}' does not contain target term '{word.term}'"
+                )
+        word_id_set = set(ids)
+        for item in self.quiz:
+            if item.answer_word_id not in word_id_set:
+                raise ValueError(
+                    f"Quiz answer '{item.answer_word_id}' missing in '{self.id}'"
+                )
+        return self
+
+
+class VocabularyStoryCatalog(VocabularyInput):
+    """Versioned static catalog of vocabulary learning stories."""
+
+    version: Literal["vocabulary-stories.v1"]
+    accent: Literal["en-GB"]
+    review_status: Literal["ai_authored_unreviewed"]
+    stories: list[VocabularyStory] = Field(min_length=50)
+
+    @model_validator(mode="after")
+    def unique_stories(self) -> Self:
+        """Reject duplicate story IDs at load time."""
+        if len({story.id for story in self.stories}) != len(self.stories):
+            raise ValueError("Duplicate story ID")
+        return self

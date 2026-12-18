@@ -48,6 +48,7 @@ export function useVocabularyGeneration(username: string) {
   const pollTimer = useRef<number | null>(null);
   const pollController = useRef<AbortController | null>(null);
   const pollAttempt = useRef(0);
+  const consecutiveErrors = useRef(0);
   const job = useRef<GenerationJob | null>(null);
   const action = useRef<AbortController | null>(null);
   const pollOnceRef = useRef<(next: GenerationJob, attempt: number, epoch: number) => void>(
@@ -92,7 +93,7 @@ export function useVocabularyGeneration(username: string) {
               ...previous,
               error: '',
               errorCode: '',
-              notice: 'Đã tạo chủ đề AI. Nội dung do AI tạo, chưa được chuyên gia thẩm định.',
+              notice: 'Đã tạo chủ đề từ vựng mới thành công.',
               completedTopicId: next.topic_id,
             }
           : previous,
@@ -130,6 +131,7 @@ export function useVocabularyGeneration(username: string) {
         const currentJob = await getVocabularyGeneration(next.request_id, controller.signal);
         if (controller.signal.aborted || currentEpoch !== epoch.current) return;
         pollController.current = null;
+        consecutiveErrors.current = 0;
         applyJob(currentJob);
         if (terminal.has(currentJob.status)) finish(currentJob);
         else schedulePoll(currentJob, attempt + 1);
@@ -147,7 +149,8 @@ export function useVocabularyGeneration(username: string) {
           );
           return;
         }
-        if (attempt < 3) {
+        consecutiveErrors.current += 1;
+        if (consecutiveErrors.current < 4) {
           schedulePoll(next, attempt + 1);
           return;
         }

@@ -116,3 +116,60 @@ export interface GenerationCreate {
   topic: string;
   target_count: 30 | 60;
 }
+
+export interface StoryCategorySummary {
+  id: string;
+  label_vi: string;
+  count: number;
+}
+
+export interface StorySummary {
+  id: string;
+  category: string;
+  category_vi: string;
+  title_en: string;
+  title_vi: string;
+  summary_vi: string;
+  cefr: string;
+  reading_minutes: number;
+  word_count: number;
+  quiz_count: number;
+}
+
+export interface VocabularyStoryCatalog {
+  version: string;
+  accent: 'en-GB';
+  review_status: 'ai_authored_unreviewed';
+  total: number;
+  categories: StoryCategorySummary[];
+  stories: StorySummary[];
+}
+
+export interface StoryParagraph {
+  en: string;
+  vi: string;
+}
+
+export interface StoryWord extends VocabularyWord {
+  memory_tip_vi: string;
+}
+
+export interface StoryQuizQuestion {
+  prompt_en: string;
+  answer_word_id: string;
+  explanation_vi: string;
+}
+
+export interface VocabularyStory {
+  id: string;
+  category: string;
+  category_vi: string;
+  title_en: string;
+  title_vi: string;
+  summary_vi: string;
+  cefr: string;
+  reading_minutes: number;
+  paragraphs: StoryParagraph[];
+  words: StoryWord[];
+  quiz: StoryQuizQuestion[];
+}

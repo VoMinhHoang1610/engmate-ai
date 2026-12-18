@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, X } from 'lucide-react';
 import type { VocabularyWord } from './types';
 
 export function Flashcards({ words }: { words: VocabularyWord[] }) {
@@ -13,7 +14,7 @@ export function Flashcards({ words }: { words: VocabularyWord[] }) {
   return (
     <section className="vocabulary-study" aria-label="Thẻ ghi nhớ">
       <p>
-        Thẻ {index + 1}/{words.length} · Tự ôn, không tự đánh dấu đã nhớ
+        Thẻ {index + 1}/{words.length}
       </p>
       <button
         className="vocabulary-flashcard"
@@ -60,7 +61,7 @@ export function QuickQuiz({ words }: { words: VocabularyWord[] }) {
       <section className="vocabulary-study" aria-label="Kết quả tự ôn">
         <h3>Đã ôn {questions.length} câu</h3>
         <p role="status">
-          Đúng {correct}/{questions.length}. Kết quả tự luyện, không phải điểm TOEIC.
+          Đúng {correct}/{questions.length} câu.
         </p>
         <button
           className="tutor-button"
@@ -84,23 +85,36 @@ export function QuickQuiz({ words }: { words: VocabularyWord[] }) {
       </p>
       <h3 lang="en">{word.term}</h3>
       <div className="vocabulary-choices">
-        {ordered.map((choice) => (
-          <button
-            className="tutor-button"
-            key={choice.id}
-            disabled={answer !== null}
-            onClick={() => {
-              setAnswer(choice.id);
-              if (choice.id === word.id) setCorrect((value) => value + 1);
-            }}
-          >
-            {choice.meaning_vi}
-          </button>
-        ))}
+        {ordered.map((choice) => {
+          const isChosen = answer === choice.id;
+          const isRight = choice.id === word.id;
+          const answerState =
+            answer === null ? undefined : isRight ? 'correct' : isChosen ? 'wrong' : undefined;
+          return (
+            <button
+              className="tutor-button quiz-choice-button"
+              key={choice.id}
+              data-answer-state={answerState}
+              disabled={answer !== null}
+              onClick={() => {
+                setAnswer(choice.id);
+                if (choice.id === word.id) setCorrect((value) => value + 1);
+              }}
+            >
+              <span>{choice.meaning_vi}</span>
+              {answerState === 'correct' && <Check size={16} aria-hidden="true" />}
+              {answerState === 'wrong' && <X size={16} aria-hidden="true" />}
+            </button>
+          );
+        })}
       </div>
       {answer !== null && (
         <>
-          <p role="status">
+          <p
+            role="status"
+            className="quiz-feedback"
+            data-answer-state={answer === word.id ? 'correct' : 'wrong'}
+          >
             {answer === word.id ? 'Chính xác.' : `Nghĩa phù hợp: ${word.meaning_vi}.`}
           </p>
           <p lang="en">{word.example_en}</p>

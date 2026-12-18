@@ -188,3 +188,33 @@ async def test_factory_capabilities_and_private_environment(
         )
     with pytest.raises(ValidationError):
         Settings(gemini_chat_model="../invalid?key=private")
+
+
+async def test_generate_json_uses_json_mime_type_and_salvages_max_tokens() -> None:
+    """Structured vocabulary requests use application/json and preserve partial JSON."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path.endswith("/gemini-3.5-flash-lite:generateContent")
+        body = json.loads(request.content)
+        assert body["generationConfig"]["responseMimeType"] == "application/json"
+        assert body["generationConfig"]["maxOutputTokens"] == 2048
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {"text": "internal thought", "thought": True},
+                                {"text": '{"status":"ok","words":[]}'},
+                            ]
+                        },
+                        "finishReason": "MAX_TOKENS",
+                    }
+                ]
+            },
+        )
+
+    client = GeminiLLMClient(settings(), httpx.MockTransport(handler))
+    result = await client.generate_json('{"topic":"coffee"}', "A2", "Prompt")
+    assert result == '{"status":"ok","words":[]}'

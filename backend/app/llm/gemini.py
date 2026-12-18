@@ -41,6 +41,8 @@ def contents(history: list[ContextMessage]) -> list[dict[str, object]]:
 class GeminiLLMClient:
     """Implement the same conversation interface without a provider SDK."""
 
+    is_live_provider = True
+
     def __init__(
         self,
         settings: Settings,
@@ -78,6 +80,80 @@ class GeminiLLMClient:
         return "".join(
             [part async for part in self.stream(message, level, system_prompt, history)]
         )
+
+    async def generate_json(
+        self,
+        message: str,
+        level: Level,
+        system_prompt: str,
+        history: list[ContextMessage] | None = None,
+    ) -> str:
+        """Request strict application/json output with a generous timeout."""
+        key = self.settings.gemini_api_key
+        if not key:
+            raise HTTPException(503, "GEMINI_API_KEY chưa được cấu hình.")
+        payload = {
+            "systemInstruction": {
+                "parts": [{"text": system_prompt + f"\nLearner level: {level}"}]
+            },
+            "contents": contents(
+                [*(history or []), {"role": "user", "content": message}]
+            ),
+            "generationConfig": {
+                "maxOutputTokens": self.settings.gemini_max_output_tokens,
+                "responseMimeType": "application/json",
+            },
+        }
+        try:
+            async with self.connection() as client:
+                response = await client.post(
+                    API_ORIGIN
+                    + "/models/"
+                    + self.settings.gemini_chat_model
+                    + ":generateContent",
+                    headers={"x-goog-api-key": key.get_secret_value()},
+                    json=payload,
+                    timeout=httpx.Timeout(60, connect=10),
+                )
+            if response.status_code != 200:
+                raise provider_error(response.status_code)
+            body = response.json()
+            if "error" in body:
+                raise provider_error(int(body["error"].get("code", 502)))
+            if body.get("promptFeedback", {}).get("blockReason"):
+                raise HTTPException(422, "Gemini từ chối nội dung yêu cầu.")
+            candidates = body.get("candidates", [])
+            if not candidates:
+                raise ValueError("Missing Gemini candidate")
+            candidate = candidates[0]
+            parts = candidate.get("content", {}).get("parts", [])
+            chunks: list[str] = []
+            for part in parts:
+                if part.get("thought") or "text" not in part:
+                    continue
+                delta = part["text"]
+                if not isinstance(delta, str):
+                    raise ValueError("Invalid provider text")
+                chunks.append(delta)
+            text = "".join(chunks)
+            if len(text) > MAX_REPLY_CHARS:
+                raise ValueError("Oversized reply")
+            finish = candidate.get("finishReason")
+            if finish == "STOP" and text:
+                return text
+            if finish == "MAX_TOKENS" and text:
+                return text
+            raise HTTPException(502, "Gemini chưa hoàn tất câu trả lời. Hãy thử lại.")
+        except HTTPException:
+            raise
+        except httpx.TimeoutException:
+            raise HTTPException(
+                504, "Gemini phản hồi quá thời gian cho phép."
+            ) from None
+        except (httpx.HTTPError, ValueError, TypeError, AttributeError, IndexError):
+            raise HTTPException(
+                502, "Phản hồi Gemini không hợp lệ hoặc bị ngắt."
+            ) from None
 
     async def stream(
         self,

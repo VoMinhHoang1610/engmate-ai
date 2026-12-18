@@ -8,6 +8,8 @@ import type {
   VocabularyAction,
   VocabularyCatalog,
   VocabularyStates,
+  VocabularyStory,
+  VocabularyStoryCatalog,
   VocabularyTopic,
 } from './types';
 
@@ -91,6 +93,10 @@ export const getVocabularyCatalog = (signal: AbortSignal) =>
   request<VocabularyCatalog>('/topics', signal);
 export const getVocabularyTopic = (id: string, signal: AbortSignal) =>
   request<VocabularyTopic>(`/topics/${encodeURIComponent(id)}`, signal);
+export const getVocabularyStories = (signal: AbortSignal) =>
+  request<VocabularyStoryCatalog>('/stories', signal);
+export const getVocabularyStory = (id: string, signal: AbortSignal) =>
+  request<VocabularyStory>(`/stories/${encodeURIComponent(id)}`, signal);
 export const getVocabularyStates = (signal: AbortSignal) =>
   request<VocabularyStates>('/me/states', signal);
 export const writeVocabulary = (action: VocabularyAction, signal: AbortSignal) =>

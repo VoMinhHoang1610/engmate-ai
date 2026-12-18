@@ -228,3 +228,31 @@ def test_catalog_requires_session_and_unknown_ids_are_not_paths() -> None:
     failed = client.get("/api/vocabulary/me/states")
     assert failed.status_code == 503
     assert failed.json()["detail"]["code"] == "vocabulary_mysql_required"
+
+
+def test_vocabulary_stories_catalog_has_50_diverse_validated_stories() -> None:
+    """Validate 50 bilingual stories across 10 domains and their HTTP endpoints."""
+    app = create_app(Settings())
+    client = TestClient(app)
+    assert client.get("/api/vocabulary/stories").status_code == 401
+    app.dependency_overrides[current_user] = lambda: {"UserId": 1}
+
+    listing = client.get("/api/vocabulary/stories")
+    assert listing.status_code == 200
+    payload = listing.json()
+    assert payload["version"] == "vocabulary-stories.v1"
+    assert payload["accent"] == "en-GB"
+    assert payload["total"] >= 50
+    assert len(payload["stories"]) >= 50
+    assert len(payload["categories"]) == 10
+    assert sum(cat["count"] for cat in payload["categories"]) == payload["total"]
+
+    first_id = payload["stories"][0]["id"]
+    detail = client.get(f"/api/vocabulary/stories/{first_id}")
+    assert detail.status_code == 200
+    story = detail.json()
+    assert story["id"] == first_id
+    assert len(story["paragraphs"]) >= 2
+    assert len(story["words"]) >= 5
+    assert len(story["quiz"]) >= 3
+    assert client.get("/api/vocabulary/stories/does-not-exist").status_code == 404

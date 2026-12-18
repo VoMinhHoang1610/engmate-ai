@@ -5,9 +5,17 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from app.schemas.vocabulary import Topic, VocabularyCatalog
+from app.schemas.vocabulary import (
+    Topic,
+    VocabularyCatalog,
+    VocabularyStory,
+    VocabularyStoryCatalog,
+)
 
 CONTENT_PATH = Path(__file__).resolve().parents[1] / "content" / "vocabulary.v1.json"
+STORIES_CONTENT_PATH = (
+    Path(__file__).resolve().parents[1] / "content" / "vocabulary-stories.v1.json"
+)
 LEGACY_KEYS = {
     f"{topic}:{term}": (f"legacy-{topic}", f"word-{index}")
     for topic, terms in (
@@ -42,3 +50,19 @@ def require_word(topic_id: str, word_id: str) -> None:
         return
     if not any(word.id == word_id for word in vocabulary_topic(topic_id).words):
         raise HTTPException(404, "Vocabulary word not found.")
+
+
+@lru_cache(maxsize=1)
+def vocabulary_story_catalog() -> VocabularyStoryCatalog:
+    """Validate the versioned story resource before exposing any story."""
+    return VocabularyStoryCatalog.model_validate_json(
+        STORIES_CONTENT_PATH.read_text(encoding="utf-8")
+    )
+
+
+def vocabulary_story(story_id: str) -> VocabularyStory:
+    """Resolve one authored vocabulary story ID safely."""
+    for item in vocabulary_story_catalog().stories:
+        if item.id == story_id:
+            return item
+    raise HTTPException(404, "Vocabulary story not found.")

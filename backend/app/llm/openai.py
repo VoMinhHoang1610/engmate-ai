@@ -29,6 +29,8 @@ def provider_error(status: int) -> HTTPException:
 class OpenAILLMClient:
     """Use HTTPX already shared by speech; no second provider SDK is required."""
 
+    is_live_provider = True
+
     def __init__(
         self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None
     ) -> None:

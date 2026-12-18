@@ -24,16 +24,20 @@ from app.schemas.vocabulary import (
     GeneratedTopic,
     GenerationCreate,
     GenerationJobResponse,
+    Word,
 )
 from app.services.vocabulary_generation import (
     VocabularyGenerationService,
     VocabularyJobManager,
     batch_budget,
+    extract_json_object,
     map_provider_error,
     normalized_term,
     parse_batch,
+    parse_batch_resilient,
     payload_hash,
     public_job,
+    salvage_truncated_words,
     word_id,
 )
 from tests.fakes import generated_response, generated_topic, generated_word
@@ -354,3 +358,136 @@ def test_generation_response_requires_a_known_terminal_status() -> None:
     assert GenerationJobResponse.model_validate(base).status == "running"
     with pytest.raises(ValidationError):
         GenerationJobResponse.model_validate({**base, "status": "expired"})
+
+
+def test_word_ipa_accepts_british_theta_and_phonetic_marks() -> None:
+    """Common British English IPA symbols such as /θ/ must never be rejected."""
+    word = Word.model_validate(
+        {
+            "id": "think",
+            "term": "think",
+            "part_of_speech": "verb",
+            "ipa": "/θɪŋk/",
+            "meaning_vi": "suy nghĩ",
+            "example_en": "I think this story is helpful.",
+            "example_vi": "Tôi nghĩ câu chuyện này hữu ích.",
+            "cefr": "A1",
+        }
+    )
+    assert word.ipa == "/θɪŋk/"
+    with pytest.raises(ValidationError):
+        Word.model_validate({**word.model_dump(), "ipa": "/think123/"})
+
+
+def test_resilient_batch_parser_recovers_prose_trailing_commas_and_quirks() -> None:
+    """Recover noisy LLM formatting while preserving envelope bounds and safety."""
+    noisy = (
+        "Here is your vocabulary JSON:\n"
+        "```json\n"
+        '{"status": "ok", '
+        '"topic": {"title_vi": "  Pha cà phê  ", "title_en": "Coffee Brewing", '
+        '"description": "Từ vựng pha cà phê cơ bản."}, '
+        '"words": ['
+        '{"term": "  think ", "part_of_speech": "Verb", "ipa": "[θɪŋk]", '
+        '"meaning_vi": "suy nghĩ", "example_en": "I think clearly.", '
+        '"example_vi": "Tôi suy nghĩ rõ ràng.", "cefr": "a2",},'
+        '{"term": "steady", "part_of_speech": "adj", "ipa": "\'stedi", '
+        '"meaning_vi": "ổn định", "example_en": "Keep a steady pace.", '
+        '"example_vi": "Giữ nhịp độ ổn định.", "cefr": "b1"}'
+        "],}\n"
+        "```\nHope this helps!"
+    )
+    extracted = extract_json_object(noisy)
+    assert extracted["status"] == "ok"
+    status, topic, words = parse_batch_resilient(noisy)
+    assert status == "ok"
+    assert topic is not None
+    assert topic.title_vi == "Pha cà phê"
+    assert len(words) == 2
+    assert words[0]["ipa"] == "/θɪŋk/"
+    assert words[0]["part_of_speech"] == "verb"
+    assert words[0]["cefr"] == "A2"
+    assert words[1]["part_of_speech"] == "adjective"
+    assert words[1]["ipa"] == "/ˈstedi/"
+    assert Word.model_validate({**words[0], "id": "think"}).term == "think"
+    assert Word.model_validate({**words[1], "id": "steady"}).term == "steady"
+
+    with pytest.raises(ValueError):
+        parse_batch_resilient(
+            json.dumps(
+                {
+                    "status": "ok",
+                    "topic": generated_topic(),
+                    "words": [generated_word(1)] * 7,
+                }
+            )
+        )
+    with pytest.raises(ValueError):
+        parse_batch_resilient(
+            json.dumps(
+                {
+                    "status": "ok",
+                    "topic": generated_topic(),
+                    "words": [],
+                    "owner_id": 99,
+                }
+            )
+        )
+
+
+def test_word_example_accepts_natural_english_inflections() -> None:
+    """Common English inflections in example_en should not cause false drops."""
+    cases = [
+        ("deliver", "The courier delivered the parcel early."),
+        ("strategy", "Our marketing strategies worked well."),
+        ("apply", "She applied for a scholarship."),
+        ("approve", "They are approving the proposal now."),
+        ("plan", "We are planning a quiet trip."),
+    ]
+    for term, example in cases:
+        word = Word.model_validate(
+            {
+                "id": term,
+                "term": term,
+                "part_of_speech": "verb" if term != "strategy" else "noun",
+                "ipa": "/test/",
+                "meaning_vi": "nghĩa tiếng Việt",
+                "example_en": example,
+                "example_vi": "Câu ví dụ tiếng Việt.",
+                "cefr": "B1",
+            }
+        )
+        assert word.term == term
+
+    with pytest.raises(ValidationError):
+        Word.model_validate(
+            {
+                "id": "deliver",
+                "term": "deliver",
+                "part_of_speech": "verb",
+                "ipa": "/dɪˈlɪvə/",
+                "meaning_vi": "giao hàng",
+                "example_en": "The parcel arrived early.",
+                "example_vi": "Gói hàng đã tới sớm.",
+                "cefr": "A2",
+            }
+        )
+
+
+def test_salvage_truncated_words_recovers_complete_items_from_max_tokens() -> None:
+    """When Gemini hits MAX_TOKENS mid-JSON, complete words are still salvaged."""
+    truncated = (
+        '{"status":"ok","topic":{"title_vi":"Du lịch","title_en":"Travel",'
+        '"description":"Từ vựng du lịch thông dụng."},"words":['
+        '{"term":"ticket","part_of_speech":"noun","ipa":"/ˈtɪkɪt/",'
+        '"meaning_vi":"tấm vé","example_en":"Keep your ticket safe.",'
+        '"example_vi":"Hãy giữ vé cẩn thận.","cefr":"A1"},'
+        '{"term":"station","part_of_speech":"noun","ipa":"/ˈsteɪʃən/",'
+        '"meaning_vi":"nhà ga","example_en":"Meet me at the station.",'
+        '"example_vi":"Gặp tôi ở nhà ga.","cefr":"A1"},'
+        '{"term":"luggage","part_of_speech":"noun","ipa":"/ˈlʌɡ'
+    )
+    topic, words = salvage_truncated_words(truncated)
+    assert topic is not None
+    assert topic.title_en == "Travel"
+    assert [word["term"] for word in words] == ["ticket", "station"]

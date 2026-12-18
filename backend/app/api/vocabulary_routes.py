@@ -15,10 +15,16 @@ from app.schemas.vocabulary import (
     GenerationJobResponse,
     LegacyImport,
     Topic,
+    VocabularyStory,
     WordStateUpdate,
 )
 from app.services.vocabulary import VocabularyService
-from app.services.vocabulary_catalog import vocabulary_catalog, vocabulary_topic
+from app.services.vocabulary_catalog import (
+    vocabulary_catalog,
+    vocabulary_story,
+    vocabulary_story_catalog,
+    vocabulary_topic,
+)
 from app.services.vocabulary_generation import VocabularyGenerationService
 
 router = APIRouter(prefix="/api/vocabulary", tags=["vocabulary"])
@@ -70,6 +76,51 @@ def topics(user: User) -> Record:
 def topic(topic_id: str, user: User) -> Topic:
     """Return all fifty words, with no implicit profile-level filtering."""
     return vocabulary_topic(topic_id)
+
+
+@router.get("/stories")
+def stories(user: User) -> Record:
+    """List all authored vocabulary stories with domain categories and metadata."""
+    catalog = vocabulary_story_catalog()
+    categories: dict[str, dict[str, object]] = {}
+    for item in catalog.stories:
+        entry = categories.get(item.category)
+        if entry is None:
+            categories[item.category] = {
+                "id": item.category,
+                "label_vi": item.category_vi,
+                "count": 1,
+            }
+        else:
+            entry["count"] = int(cast(int, entry["count"])) + 1
+    return {
+        "version": catalog.version,
+        "accent": catalog.accent,
+        "review_status": catalog.review_status,
+        "total": len(catalog.stories),
+        "categories": list(categories.values()),
+        "stories": [
+            {
+                "id": item.id,
+                "category": item.category,
+                "category_vi": item.category_vi,
+                "title_en": item.title_en,
+                "title_vi": item.title_vi,
+                "summary_vi": item.summary_vi,
+                "cefr": item.cefr,
+                "reading_minutes": item.reading_minutes,
+                "word_count": len(item.words),
+                "quiz_count": len(item.quiz),
+            }
+            for item in catalog.stories
+        ],
+    }
+
+
+@router.get("/stories/{story_id}", response_model=VocabularyStory)
+def story_detail(story_id: str, user: User) -> VocabularyStory:
+    """Return one full bilingual story with anchored words and recall quiz."""
+    return vocabulary_story(story_id)
 
 
 @router.post("/generations", status_code=202, response_model=GenerationJobResponse)

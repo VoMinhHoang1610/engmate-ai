@@ -28,6 +28,8 @@ async def test_removed_features_are_not_exposed(client: AsyncClient) -> None:
     assert vocabulary_paths == {
         "/api/vocabulary/topics": {"get"},
         "/api/vocabulary/topics/{topic_id}": {"get"},
+        "/api/vocabulary/stories": {"get"},
+        "/api/vocabulary/stories/{story_id}": {"get"},
         "/api/vocabulary/generations": {"post"},
         "/api/vocabulary/generations/{request_id}": {"get"},
         "/api/vocabulary/generations/{request_id}/cancel": {"post"},
@@ -61,6 +63,8 @@ async def test_auth_requires_a_real_session(client: AsyncClient) -> None:
         "/api/conversations/1/messages",
         "/api/vocabulary/topics",
         "/api/vocabulary/topics/food-and-drink",
+        "/api/vocabulary/stories",
+        "/api/vocabulary/stories/morning-commute-reset",
         "/api/vocabulary/me/states",
         "/api/vocabulary/me/topics",
         "/api/vocabulary/me/topics/00000000-0000-4000-8000-000000000000",

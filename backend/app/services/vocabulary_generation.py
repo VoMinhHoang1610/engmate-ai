@@ -41,13 +41,40 @@ from app.schemas.vocabulary import (
 from app.services.common import now
 from app.services.vocabulary import VocabularyService
 
-PROMPT_VERSION = "vocab.v1"
+PROMPT_VERSION = "vocab.v2"
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / f"{PROMPT_VERSION}.txt"
 REVIEW_STATUS = "ai_generated_unreviewed"
 JOB_KIND = "vocabulary_generation"
 POLL_AFTER_MS = 2000
 TOKEN_CAP = 2048
 TARGET_DEADLINES = {30: 360, 60: 660}
+MAX_BATCH_ENVELOPE_WORDS = 6
+ALLOWED_ENVELOPE_KEYS = frozenset(
+    {"status", "topic", "words", "reason_code", "suggestions"}
+)
+POS_ALIASES = {
+    "n": "noun",
+    "noun": "noun",
+    "v": "verb",
+    "verb": "verb",
+    "adj": "adjective",
+    "adjective": "adjective",
+    "adv": "adverb",
+    "adverb": "adverb",
+    "phrase": "phrase",
+    "phrasal verb": "phrase",
+    "idiom": "phrase",
+    "expression": "phrase",
+    "collocation": "phrase",
+    "preposition": "phrase",
+    "conjunction": "phrase",
+    "interjection": "phrase",
+}
+FALLBACK_TOPIC = GeneratedTopic(
+    title_vi="Chủ đề từ vựng AI",
+    title_en="AI Vocabulary Set",
+    description="Bộ từ vựng tiếng Anh do AI tạo theo nhu cầu tự học.",
+)
 
 
 class VocabularyGenerationError(Exception):
@@ -181,6 +208,128 @@ def word_id(term: str, used: set[str]) -> str:
     return candidate
 
 
+def _extract_balanced_object(text: str) -> str | None:
+    """Find the first balanced top-level JSON object inside noisy LLM output."""
+    start = text.find("{")
+    if start == -1:
+        return None
+    depth = 0
+    in_string = False
+    escape = False
+    for index in range(start, len(text)):
+        char = text[index]
+        if in_string:
+            if escape:
+                escape = False
+            elif char == "\\":
+                escape = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return text[start : index + 1]
+    return None
+
+
+def extract_json_object(raw: str) -> dict[str, object]:
+    """Decode one JSON object, tolerating fences, prose and trailing commas."""
+    text = raw.strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    candidates = [text]
+    balanced = _extract_balanced_object(text)
+    if balanced and balanced != text:
+        candidates.append(balanced)
+    for candidate in candidates:
+        for attempt in (candidate, re.sub(r",\s*([}\]])", r"\1", candidate)):
+            try:
+                data = json.loads(attempt)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(data, dict):
+                return cast(dict[str, object], data)
+            raise ValueError("Provider output must be an object.")
+    raise ValueError("Provider output is not JSON.")
+
+
+def _clean_line(value: object, max_len: int | None = None) -> str:
+    """Normalize NFC, collapse whitespace and strip control/angle characters."""
+    if not isinstance(value, str):
+        return ""
+    cleaned = unicodedata.normalize("NFC", value)
+    cleaned = "".join(
+        " " if unicodedata.category(char).startswith("C") else char
+        for char in cleaned
+        if char not in "<>"
+    )
+    cleaned = " ".join(cleaned.split())
+    if max_len is not None and len(cleaned) > max_len:
+        trimmed = cleaned[:max_len].rstrip()
+        if " " in trimmed and max_len > 20:
+            trimmed = trimmed.rsplit(" ", 1)[0].rstrip(" ,;:-")
+        return trimmed or cleaned[:max_len]
+    return cleaned
+
+
+def _normalize_ipa(value: object) -> str:
+    """Normalize common LLM IPA formatting quirks into single-slash British IPA."""
+    text = _clean_line(value, 120)
+    if not text:
+        return ""
+    if text.startswith("[") and text.endswith("]"):
+        text = text[1:-1].strip()
+    text = text.strip("/").strip()
+    if not text:
+        return ""
+    text = text.replace(":", "\u02d0").replace("'", "\u02c8").replace("/", " ")
+    text = " ".join(text.split())
+    return f"/{text}/"
+
+
+def _normalize_word_item(raw_item: object) -> dict[str, object] | None:
+    """Normalize one raw model word dict without relaxing final Word validation."""
+    if not isinstance(raw_item, dict):
+        return None
+    pos_raw = _clean_line(raw_item.get("part_of_speech"), 32).casefold()
+    pos = POS_ALIASES.get(pos_raw, pos_raw)
+    cefr = _clean_line(raw_item.get("cefr"), 8).upper()
+    return {
+        "term": _clean_line(raw_item.get("term"), 80),
+        "part_of_speech": pos,
+        "ipa": _normalize_ipa(raw_item.get("ipa")),
+        "meaning_vi": _clean_line(raw_item.get("meaning_vi"), 180),
+        "example_en": _clean_line(raw_item.get("example_en"), 220),
+        "example_vi": _clean_line(raw_item.get("example_vi"), 260),
+        "cefr": cefr,
+    }
+
+
+def _normalize_topic(raw_topic: object) -> GeneratedTopic | None:
+    """Validate topic metadata after trimming whitespace and bounding length."""
+    if not isinstance(raw_topic, dict):
+        return None
+    candidate = {
+        "title_vi": _clean_line(raw_topic.get("title_vi"), 60),
+        "title_en": _clean_line(raw_topic.get("title_en"), 60),
+        "description": _clean_line(raw_topic.get("description"), 240),
+    }
+    try:
+        return GeneratedTopic.model_validate(candidate)
+    except ValidationError:
+        return None
+
+
 def parse_batch(raw: str) -> GeneratedBatch:
     """Parse one strict provider envelope, tolerating only a JSON code fence."""
     text = raw.strip()
@@ -198,6 +347,107 @@ def parse_batch(raw: str) -> GeneratedBatch:
     if not isinstance(data, dict):
         raise ValueError("Provider output must be an object.")
     return GeneratedBatch.model_validate(data)
+
+
+def _iter_balanced_objects(text: str) -> list[str]:
+    """Yield every top-level balanced JSON object inside a slice of text."""
+    objects: list[str] = []
+    depth = 0
+    start = -1
+    in_string = False
+    escape = False
+    for index, char in enumerate(text):
+        if in_string:
+            if escape:
+                escape = False
+            elif char == "\\":
+                escape = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char == "{":
+            if depth == 0:
+                start = index
+            depth += 1
+        elif char == "}" and depth > 0:
+            depth -= 1
+            if depth == 0 and start != -1:
+                objects.append(text[start : index + 1])
+                start = -1
+    return objects
+
+
+def salvage_truncated_words(
+    raw: str,
+) -> tuple[GeneratedTopic | None, list[dict[str, object]]]:
+    """Recover complete topic and word objects from truncated JSON output."""
+    topic: GeneratedTopic | None = None
+    topic_match = re.search(r'"topic"\s*:\s*\{', raw)
+    if topic_match:
+        snippet = _extract_balanced_object(raw[topic_match.end() - 1 :])
+        if snippet:
+            try:
+                topic = _normalize_topic(json.loads(snippet))
+            except json.JSONDecodeError:
+                topic = None
+    words_match = re.search(r'"words"\s*:\s*\[', raw)
+    if not words_match:
+        return topic, []
+    salvaged: list[dict[str, object]] = []
+    for chunk in _iter_balanced_objects(raw[words_match.end() :]):
+        if len(salvaged) >= MAX_BATCH_ENVELOPE_WORDS:
+            break
+        try:
+            item = json.loads(re.sub(r",\s*([}\]])", r"\1", chunk))
+        except json.JSONDecodeError:
+            continue
+        normalized = _normalize_word_item(item)
+        if normalized is not None:
+            salvaged.append(normalized)
+    return topic, salvaged
+
+
+def parse_batch_resilient(
+    raw: str,
+) -> tuple[str, GeneratedTopic | None, list[dict[str, object]]]:
+    """Parse envelope safely while salvaging valid words from minor item flaws."""
+    data = extract_json_object(raw)
+    unknown_keys = set(data.keys()) - ALLOWED_ENVELOPE_KEYS
+    if unknown_keys:
+        raise ValueError("Provider output contains unexpected keys.")
+    status = data.get("status")
+    if status not in ("ok", "refused", "needs_clarification"):
+        raise ValueError("Provider output status is invalid.")
+    raw_words = data.get("words", [])
+    if not isinstance(raw_words, list):
+        raise ValueError("Provider words field must be a list.")
+    if len(raw_words) > MAX_BATCH_ENVELOPE_WORDS:
+        raise ValueError("Provider returned more words than allowed.")
+    topic = _normalize_topic(data.get("topic"))
+    normalized_words: list[dict[str, object]] = []
+    for item in raw_words:
+        normalized = _normalize_word_item(item)
+        if normalized is not None:
+            normalized_words.append(normalized)
+    return str(status), topic, normalized_words
+
+
+def _drop_hint(exc: ValidationError) -> str:
+    """Convert a Word validation error into a safe, concise prompt repair hint."""
+    text = str(exc)
+    if "complete term" in text:
+        return "include_exact_term_verbatim_in_example_en"
+    if "Vietnamese" in text:
+        return "use_full_vietnamese_diacritics_in_meaning_vi_and_example_vi"
+    if "IPA" in text or "ipa" in text:
+        return "use_british_ipa_inside_single_slashes"
+    if "part_of_speech" in text:
+        return "use_allowed_part_of_speech_values_only"
+    if "cefr" in text:
+        return "use_valid_cefr_band_A1_to_C2"
+    return "match_required_word_schema_strictly"
 
 
 def map_provider_error(exc: HTTPException) -> str:
@@ -640,65 +890,106 @@ class VocabularyGenerationService(VocabularyService):
         batch_size = int(job["BatchSize"])
         cefr = cast(Level, job["CefrLevel"])
         system_prompt = read_prompt(PROMPT_PATH)
+        generate_fn = getattr(client, "generate_json", client.generate)
+        live = bool(getattr(client, "is_live_provider", False))
+        max_attempts = 3 if live else 2
         accepted: list[Word] = []
         accepted_terms: set[str] = set()
         used_ids: set[str] = set()
         topic: GeneratedTopic | None = None
+        repair_hints: list[str] = []
+        calls_made = 0
         while len(accepted) < target:
             round_target = min(target, len(accepted) + batch_size)
             start_count = len(accepted)
-            for attempt in range(2):
+            shrink_batch = False
+            for attempt in range(max_attempts):
                 remaining = round_target - len(accepted)
+                request_batch = min(remaining, 4) if shrink_batch else remaining
+                if live and calls_made > 0:
+                    await asyncio.sleep(0.8)
                 error = await run_in_threadpool(self._reserve_call, user_id, request_id)
                 if error is not None:
                     raise VocabularyGenerationError(error)
-                message = json.dumps(
-                    {
-                        "task": "generate_vocabulary_batch",
-                        "topic": topic_text,
-                        "target_count": target,
-                        "batch_size": remaining,
-                        "cefr_level": cefr,
-                        "accepted_terms": sorted(accepted_terms),
-                    },
-                    ensure_ascii=False,
-                )
+                calls_made += 1
+                payload: dict[str, object] = {
+                    "task": "generate_vocabulary_batch",
+                    "topic": topic_text,
+                    "target_count": target,
+                    "batch_size": request_batch,
+                    "cefr_level": cefr,
+                    "accepted_terms": sorted(accepted_terms),
+                    "need_topic": topic is None,
+                }
+                if repair_hints:
+                    payload["repair_hints"] = repair_hints[:4]
+                message = json.dumps(payload, ensure_ascii=False)
                 try:
-                    raw = await client.generate(
-                        message, cefr, system_prompt, history=None
-                    )
+                    raw = await generate_fn(message, cefr, system_prompt, history=None)
                 except HTTPException as exc:
-                    if exc.status_code == 502 and attempt == 0:
+                    can_retry = attempt < max_attempts - 1
+                    if exc.status_code == 502 and can_retry:
+                        shrink_batch = True
+                        if live:
+                            await asyncio.sleep(1.0 * (attempt + 1))
+                        continue
+                    if live and exc.status_code in (429, 504) and can_retry:
+                        delay = 3.0 * (attempt + 1) if exc.status_code == 429 else 2.0
+                        await asyncio.sleep(delay)
                         continue
                     raise VocabularyGenerationError(map_provider_error(exc)) from None
                 try:
-                    batch = parse_batch(raw)
+                    status, batch_topic, candidate_words = parse_batch_resilient(raw)
                 except (ValidationError, ValueError):
-                    if attempt == 0:
-                        continue
-                    raise VocabularyGenerationError("invalid_output") from None
-                if batch.status == "refused":
+                    salvaged_topic, salvaged_words = (
+                        salvage_truncated_words(raw) if live else (None, [])
+                    )
+                    if salvaged_words:
+                        status = "ok"
+                        batch_topic = salvaged_topic
+                        candidate_words = salvaged_words
+                        shrink_batch = True
+                    else:
+                        repair_hints = ["return_single_valid_json_object_only"]
+                        if attempt < max_attempts - 1:
+                            shrink_batch = True
+                            continue
+                        if len(accepted) > start_count:
+                            break
+                        raise VocabularyGenerationError("invalid_output") from None
+                if status == "refused":
                     raise VocabularyGenerationError("refused")
-                if batch.status == "needs_clarification":
+                if status == "needs_clarification":
+                    if live and accepted and attempt < max_attempts - 1:
+                        repair_hints = ["continue_generating_words_for_topic"]
+                        continue
                     raise VocabularyGenerationError("needs_clarification")
-                if topic is None:
-                    topic = batch.topic
+                if topic is None and batch_topic is not None:
+                    topic = batch_topic
                 before_accept = len(accepted)
-                for item in batch.words:
+                next_hints: list[str] = []
+                for item in candidate_words:
                     if len(accepted) >= round_target:
                         break
-                    normalized = normalized_term(item.term)
-                    if normalized in accepted_terms:
+                    term = str(item.get("term", ""))
+                    normalized = normalized_term(term)
+                    if not normalized or normalized in accepted_terms:
+                        if normalized in accepted_terms and (
+                            "do_not_repeat_accepted_terms" not in next_hints
+                        ):
+                            next_hints.append("do_not_repeat_accepted_terms")
                         continue
-                    candidate = word_id(item.term, used_ids)
+                    candidate = word_id(term, used_ids)
                     try:
-                        word = Word.model_validate(
-                            {**item.model_dump(), "id": candidate}
-                        )
-                    except ValidationError:
+                        word = Word.model_validate({**item, "id": candidate})
+                    except ValidationError as exc:
+                        hint = _drop_hint(exc)
+                        if hint not in next_hints:
+                            next_hints.append(hint)
                         continue
                     accepted.append(word)
                     accepted_terms.add(normalized)
+                repair_hints = next_hints
                 if len(accepted) > before_accept:
                     await run_in_threadpool(
                         self._save_progress, user_id, request_id, len(accepted)
@@ -708,7 +999,7 @@ class VocabularyGenerationService(VocabularyService):
             if len(accepted) == start_count:
                 raise VocabularyGenerationError("invalid_output")
         if topic is None:
-            raise VocabularyGenerationError("invalid_output")
+            topic = FALLBACK_TOPIC
         if len(accepted) < target:
             raise VocabularyGenerationError("incomplete")
         return {
@@ -1144,11 +1435,14 @@ __all__ = [
     "VocabularyGenerationService",
     "VocabularyJobManager",
     "batch_budget",
+    "extract_json_object",
     "map_provider_error",
     "normalized_term",
     "parse_batch",
+    "parse_batch_resilient",
     "payload_hash",
     "public_job",
+    "salvage_truncated_words",
     "seconds_until_utc_midnight",
     "word_id",
 ]
