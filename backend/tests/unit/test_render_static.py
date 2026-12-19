@@ -108,3 +108,45 @@ def test_mysql_ssl_strips_ssl_mode_query_and_sets_ssl_context(
     assert "ssl_mode" not in captured["url"].query
     ssl_ctx = captured["kwargs"]["connect_args"]["ssl"]
     assert ssl_ctx.check_hostname is False
+
+
+def test_repository_update_increments_version_when_no_triggers_enabled(
+    tmp_path: Path,
+) -> None:
+    """TiDB no-trigger mode adds Version = Version + 1 in UPDATE statements."""
+    from sqlalchemy import Column, Integer, MetaData, String, Table, create_engine
+
+    from app.db.repository import Repository
+
+    engine = create_engine("sqlite:///:memory:")
+    meta = MetaData()
+    table = Table(
+        "HoSoNguoiHoc",
+        meta,
+        Column("UserId", Integer, primary_key=True),
+        Column("DisplayName", String(60), nullable=False),
+        Column("Version", Integer, nullable=False),
+    )
+    meta.create_all(engine)
+
+    settings = Settings(
+        llm_provider="gemini",
+        voice_provider="blaze",
+        blaze_local_demo=True,
+        database_mysql_no_triggers=True,
+        avatar_storage_dir=tmp_path / "avatars",
+    )
+    with engine.begin() as conn:
+        conn.execute(table.insert().values(UserId=1, DisplayName="Old", Version=1))
+        db = Database(settings, connection=conn)
+        db.mysql = True
+        db.models.table = lambda name, connection: table  # type: ignore[method-assign]
+        repo = Repository(db, conn)
+        updated = repo.update(
+            "LearnerProfiles",
+            {"UserId": 1, "Version": 1},
+            {"DisplayName": "New"},
+        )
+        assert updated["DisplayName"] == "New"
+        assert updated["Version"] == 2
+    engine.dispose()

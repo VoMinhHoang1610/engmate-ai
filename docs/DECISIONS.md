@@ -1,5 +1,10 @@
 # Quyết định kỹ thuật
 
+## Hỗ trợ TiDB Cloud Starter (`DATABASE_MYSQL_NO_TRIGGERS` + `tidb_bootstrap.sql`) · 19/12/2026
+
+- **Bối cảnh:** Aiven đã ngừng gói MySQL miễn phí; **TiDB Cloud Starter** (5 GiB miễn phí, không cần thẻ tín dụng, TLS chuẩn ISRG Root X1) là lựa chọn tốt nhất đi kèm Render Free, nhưng TiDB không hỗ trợ `CREATE TRIGGER` và không có collation `utf8mb4_0900_as_ci`/`utf8mb4_0900_as_cs`.
+- **Lựa chọn:** Giữ nguyên `gemini-code-1791478978574.sql` cho MySQL 8.0 gốc; bổ sung bản `database/mysql/tidb_bootstrap.sql` dùng `utf8mb4_unicode_ci`/`utf8mb4_bin` không trigger, kết hợp cờ opt-in `DATABASE_MYSQL_NO_TRIGGERS=true` trong `Repository.update()` để tự tăng `Version = Version + 1` ngay trong câu `UPDATE` mà không ảnh hưởng môi trường MySQL cục bộ hay các bài test hiện có.
+
 ## Triển khai 1 container cho Render (`deploy/Dockerfile.render`) & TLS Cloud MySQL · 19/12/2026
 
 - **Bối cảnh:** Render chạy 1 container duy nhất trên mỗi Web Service (nhận cổng qua `$PORT`, cung cấp HTTPS tự động ở edge) và không có dịch vụ MySQL miễn phí quản lý sẵn, nên cần kết nối tới MySQL 8.0 đám mây (như Aiven Free MySQL yêu cầu TLS).

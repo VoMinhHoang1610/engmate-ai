@@ -76,6 +76,7 @@ class Settings(BaseModel):
     database_mysql_url: SecretStr | None = None
     database_mysql_ssl: Literal["false", "true", "no-verify"] = "false"
     database_mysql_ssl_ca: Path | None = None
+    database_mysql_no_triggers: bool = False
     static_frontend_dir: Path | None = None
     jwt_secret: SecretStr | None = None
     oauth_public_origin: str = Field(
@@ -247,6 +248,9 @@ def get_settings() -> Settings:
                 os.getenv("DATABASE_MYSQL_SSL", "false").strip().lower() or "false"
             ),
             "database_mysql_ssl_ca": os.getenv("DATABASE_MYSQL_SSL_CA") or None,
+            "database_mysql_no_triggers": os.getenv(
+                "DATABASE_MYSQL_NO_TRIGGERS", "false"
+            ),
             "static_frontend_dir": os.getenv("STATIC_FRONTEND_DIR") or None,
             "jwt_secret": os.getenv("JWT_SECRET") or None,
             "oauth_public_origin": os.getenv(

@@ -1,5 +1,5 @@
 # Render Blueprint for EngMate-AI (single Docker Web Service: Frontend + FastAPI).
-# Connect a free external MySQL 8.0 database (e.g. Aiven Free MySQL) via DATABASE_MYSQL_URL.
+# Connect a free TiDB Cloud Starter (5 GiB free, no credit card) via DATABASE_MYSQL_URL.
 # See docs/DEPLOY_RENDER.md for step-by-step instructions.
 
 services:
@@ -30,7 +30,9 @@ services:
       - key: BLAZE_LOCAL_DEMO
         value: "false"
       - key: DATABASE_MYSQL_SSL
-        value: no-verify
+        value: "true"
+      - key: DATABASE_MYSQL_NO_TRIGGERS
+        value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_MYSQL_URL

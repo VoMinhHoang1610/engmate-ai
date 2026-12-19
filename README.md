@@ -2,7 +2,7 @@
 
 ## Triển khai Cloud miễn phí (Render Docker & Oracle Cloud Always Free)
 
-- **Render (Docker 1 container + MySQL 8.0 ngoài như Aiven Free):** Dùng [deploy/Dockerfile.render](deploy/Dockerfile.render) và Blueprint [render.yaml](render.yaml). Xem hướng dẫn từng bước tại [DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md).
+- **Render (Docker 1 container + TiDB Cloud Starter 5 GiB miễn phí):** Dùng [deploy/Dockerfile.render](deploy/Dockerfile.render), Blueprint [render.yaml](render.yaml) và SQL khởi tạo [database/mysql/tidb_bootstrap.sql](database/mysql/tidb_bootstrap.sql). Xem hướng dẫn từng bước tại [DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md).
 - **Oracle Cloud Always Free (Docker Compose 3 container):** Stack khép kín (`mysql:8.0` + FastAPI 1 worker + `caddy:2-alpine` tự động HTTPS) nằm tại `docker-compose.prod.yml`. Xem hướng dẫn tại [DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md).
 
 ## Từ vựng — lát cắt hai chủ đề trong worktree, 16/11/2026

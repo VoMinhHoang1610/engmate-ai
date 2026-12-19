@@ -1,5 +1,12 @@
 # Changelog
 
+## Hỗ trợ TiDB Cloud Starter (5 GiB miễn phí) cho triển khai Render Docker · 19/12/2026
+
+- **Tương thích TiDB Cloud (`database/mysql/tidb_bootstrap.sql`, `backend/app/core/config.py`, `backend/app/db/repository.py`, `backend/tests/unit/test_render_static.py`):**
+  - Tạo file khởi tạo [database/mysql/tidb_bootstrap.sql](../database/mysql/tidb_bootstrap.sql) chuyển đổi từ `gemini-code-1791478978574.sql` sang collation được TiDB hỗ trợ (`utf8mb4_unicode_ci` / `utf8mb4_bin`) và bỏ 4 câu `CREATE TRIGGER` không được TiDB hỗ trợ.
+  - Thêm cờ opt-in `DATABASE_MYSQL_NO_TRIGGERS` (mặc định `false`; bật `true` trong `render.yaml` cùng `DATABASE_MYSQL_SSL=true`) để `Repository.update()` tự tăng `Version = Version + 1` nguyên tử ngay trong câu lệnh `UPDATE` thay cho trigger, giữ nguyên 100% tương thích với MySQL 8.0 gốc.
+  - Cập nhật `docs/DEPLOY_RENDER.md`, `render.yaml`, `.env.example` và `README.md` theo quy trình TiDB Cloud Starter (SQL Editor trực tiếp trên trình duyệt + Render Blueprint).
+
 ## Hỗ trợ triển khai Docker trên Render (`deploy/Dockerfile.render`, `render.yaml`) & TLS cho Cloud MySQL · 19/12/2026
 
 - **Đóng gói 1 container cho Render (`deploy/Dockerfile.render`, `render.yaml`, `docs/DEPLOY_RENDER.md`):**

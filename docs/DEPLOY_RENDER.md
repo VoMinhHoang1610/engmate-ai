@@ -1,83 +1,77 @@
-# Triển khai EngMate-AI lên Render bằng Docker
+# Triển khai EngMate-AI lên Render bằng Docker + TiDB Cloud (Miễn phí)
 
-Hướng dẫn triển khai EngMate-AI lên **Render** (gói Free hoặc Starter) bằng **1 container Docker duy nhất** ([deploy/Dockerfile.render](../deploy/Dockerfile.render)), phục vụ đồng thời giao diện React/Vite (+ Silero VAD), REST API, SSE streaming và WebSocket thoại trực tiếp qua HTTPS miễn phí của Render (`https://<ten-app>.onrender.com`).
+Hướng dẫn triển khai EngMate-AI lên **Render** bằng **1 container Docker duy nhất** ([deploy/Dockerfile.render](../deploy/Dockerfile.render)) kết hợp cơ sở dữ liệu **TiDB Cloud Starter** (**5 GiB miễn phí, không cần thẻ tín dụng**, tương thích MySQL 8.0, có sẵn TLS).
 
-## Lưu ý kiến trúc trên Render
+## Lưu ý kiến trúc trên Render Free
 
-1. **Cơ sở dữ liệu MySQL 8.0 ngoài:** Render không có dịch vụ MySQL miễn phí (chỉ có PostgreSQL), trong khi EngMate-AI dùng **MySQL 8.0**. Bạn chỉ cần tạo 1 MySQL 8.0 miễn phí tại **[Aiven Free MySQL](https://aiven.io/free-mysql-database)** (Always Free 1 GB, không cần thẻ tín dụng, hỗ trợ đầy đủ trigger & `utf8mb4_0900_as_ci`) rồi dán chuỗi kết nối vào `DATABASE_MYSQL_URL`.
+1. **Cơ sở dữ liệu TiDB Cloud Starter:** Render không có MySQL miễn phí (chỉ có PostgreSQL). TiDB Cloud Starter miễn phí 5 GiB và không cần thẻ. Vì TiDB không hỗ trợ `CREATE TRIGGER`, dự án đã có sẵn:
+   - File khởi tạo tương thích TiDB: [database/mysql/tidb_bootstrap.sql](../database/mysql/tidb_bootstrap.sql)
+   - Biến môi trường `DATABASE_MYSQL_NO_TRIGGERS=true` (tự động tăng cột `Version` ngay trong câu lệnh `UPDATE` của backend, bật sẵn trong `render.yaml`).
 2. **Gói Render Free:**
    - Tự ngủ sau 15 phút không có truy cập (lần mở lại đầu tiên mất ~30–50 giây).
-   - Ổ đĩa container là tạm thời (avatar người dùng và bộ đếm SQLite phát âm sẽ bị reset khi redeploy; toàn bộ tài khoản, lịch sử chat, lộ trình TOEIC, từ vựng và tiến độ Shadowing nằm an toàn trong MySQL nên **không bị mất**). Nếu muốn giữ cả avatar sau khi redeploy, gắn thêm Render Persistent Disk vào `/data` ở gói Starter.
-3. **1 Worker:** Image đã cố định `--workers 1` để phiên thoại trực tiếp và bộ hủy tác vụ hoạt động ổn định trong tiến trình.
+   - Ổ đĩa container là tạm thời (avatar người dùng và bộ đếm SQLite phát âm sẽ reset khi redeploy; toàn bộ tài khoản, lịch sử chat, lộ trình TOEIC, từ vựng và tiến độ Shadowing nằm an toàn trên TiDB Cloud nên **không bị mất**).
+3. **1 Worker:** Image cố định `--workers 1` để phiên thoại trực tiếp và bộ hủy tác vụ hoạt động ổn định trong tiến trình.
 
 ---
 
-## Bước 1: Tạo MySQL 8.0 miễn phí trên Aiven
+## Bước 1: Tạo cơ sở dữ liệu miễn phí trên TiDB Cloud
 
-1. Đăng ký tài khoản miễn phí tại [https://console.aiven.io](https://console.aiven.io).
-2. Nhấn **Create service** → chọn **MySQL** → chọn gói **Free** → chọn Region gần Việt Nam (ví dụ **Singapore**).
-3. Chờ 2–3 phút để dịch vụ chuyển sang trạng thái **Running**.
-4. Tại trang tổng quan của MySQL service, sao chép các thông tin:
-   - `Host`, `Port`, `User` (`avnadmin`), `Password`.
-5. Tạo chuỗi kết nối chuẩn cho EngMate-AI (đổi tên database cuối URL thành `EngMateAI`, giữ nguyên `mysql+pymysql://`):
+1. Đăng ký tài khoản miễn phí tại [https://tidbcloud.com](https://tidbcloud.com) (đăng nhập bằng GitHub hoặc Google, **không cần thẻ tín dụng**).
+2. Nhấn **Create Cluster** → chọn gói **Starter** (**Free**, 5 GiB) → chọn Region gần Việt Nam (ví dụ **Singapore — AWS ap-southeast-1**) → nhấn **Create**.
+3. Sau khi cluster chuyển sang **Available**, nhấn **Connect** (góc phải trên):
+   - Nhấn **Generate Password** và lưu lại mật khẩu (chỉ hiện 1 lần).
+   - Ghi lại 4 thông tin: `Host` (dạng `gateway01.ap-southeast-1.prod.aws.tidbcloud.com`), `Port` (`4000`), `Username` (dạng `xxxxxxxx.root`), `Password`.
+4. Ghép thành chuỗi kết nối cho EngMate-AI:
 
 ```text
-mysql+pymysql://avnadmin:<PASSWORD>@<HOST>:<PORT>/EngMateAI?charset=utf8mb4
+mysql+pymysql://<USERNAME>:<PASSWORD>@<HOST>:4000/EngMateAI?charset=utf8mb4
 ```
 
 *(Nếu mật khẩu có ký tự đặc biệt như `@`, `#`, `/`, `%`, hãy percent-encode trước khi dán.)*
 
 ---
 
-## Bước 2: Khởi tạo bảng cơ sở dữ liệu trên MySQL Aiven (làm 1 lần)
+## Bước 2: Khởi tạo toàn bộ bảng trên TiDB Cloud (làm 1 lần)
 
-Chạy từ máy cá nhân (trong thư mục repo `EngMate_AI`) để tạo 13 bảng nền + 3 nhóm bảng bổ sung (OAuth, Từ vựng AI, Shadowing):
+### 2.1. Chạy file SQL nền ngay trên trình duyệt (TiDB Cloud SQL Editor)
 
-### 2.1. Chạy file SQL nền `gemini-code-1791478978574.sql`
+1. Trong trang Cluster của TiDB Cloud, chọn mục **SQL Editor** ở thanh bên trái.
+2. Mở file [database/mysql/tidb_bootstrap.sql](../database/mysql/tidb_bootstrap.sql), sao chép toàn bộ nội dung dán vào **SQL Editor** rồi nhấn **Run**.
+3. File này sẽ tự tạo database `EngMateAI`, tạo các bảng nền + bảng lộ trình + bảng từ vựng và seed 7 trình độ CEFR + schema version `1`.
 
-Nếu máy bạn có MySQL CLI (`mysql`), hoặc dùng MySQL Workbench / DBeaver kết nối tới Aiven rồi chạy toàn bộ nội dung file `gemini-code-1791478978574.sql`:
+### 2.2. Tạo các bảng bổ sung còn lại (OAuth & Shadowing)
 
-```bash
-mysql --host=<HOST> --port=<PORT> --user=avnadmin --password=<PASSWORD> --ssl-mode=REQUIRED < gemini-code-1791478978574.sql
-```
-
-*(File này sẽ tự `CREATE DATABASE IF NOT EXISTS EngMateAI` và tạo đủ 13 bảng nền + 7 trình độ CEFR.)*
-
-### 2.2. Tạo 3 nhóm bảng bổ sung (OAuth, Từ vựng, Shadowing)
-
-Trong PowerShell tại thư mục repo:
+Mở PowerShell tại thư mục repo `EngMate_AI` trên máy bạn và chạy (thay `<USERNAME>`, `<PASSWORD>`, `<HOST>` bằng thông tin TiDB ở Bước 1):
 
 ```powershell
-$env:DATABASE_MYSQL_URL = "mysql+pymysql://avnadmin:<PASSWORD>@<HOST>:<PORT>/EngMateAI?charset=utf8mb4"
-$env:DATABASE_MYSQL_SSL = "no-verify"
+$env:DATABASE_MYSQL_URL = "mysql+pymysql://<USERNAME>:<PASSWORD>@<HOST>:4000/EngMateAI?charset=utf8mb4"
+$env:DATABASE_MYSQL_SSL = "true"
 $env:JWT_SECRET = "temp-secret-only-for-table-install-32-chars-minimum"
 $env:PYTHONPATH = "backend"
 .venv\Scripts\python.exe -c "from app.core.config import get_settings; from app.db.database import Database; from app.db import oauth, vocabulary, shadowing; db = Database(get_settings()); eng = db.get_engine(); [m.metadata.create_all(eng, checkfirst=True) for m in (oauth, vocabulary, shadowing)]; db.close(); print('ALL_TABLES_READY')"
 ```
 
-Khi thấy dòng `ALL_TABLES_READY` là cơ sở dữ liệu đã hoàn chỉnh 100%.
+Khi thấy dòng `ALL_TABLES_READY` là cơ sở dữ liệu TiDB Cloud đã sẵn sàng 100%.
 
 ---
 
 ## Bước 3: Deploy lên Render bằng Docker
 
-Bạn có thể chọn **1 trong 2 cách** (Cách A nhanh nhất):
-
 ### Cách A — Dùng Blueprint `render.yaml` (khuyến nghị)
 
 1. Vào [https://dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint**.
 2. Kết nối GitHub repo `VoMinhHoang1610/engmate-ai` và chọn nhánh **`develop`**.
-3. Render sẽ tự đọc file `render.yaml` và hiển thị các biến môi trường cần nhập. Điền các biến sau:
+3. Render sẽ tự đọc file [render.yaml](../render.yaml) (đã bật sẵn `DATABASE_MYSQL_SSL=true`, `DATABASE_MYSQL_NO_TRIGGERS=true` và tự sinh `JWT_SECRET`). Bạn chỉ cần điền các biến sau:
 
 | Biến môi trường | Giá trị |
 |---|---|
-| `DATABASE_MYSQL_URL` | `mysql+pymysql://avnadmin:<PASSWORD>@<HOST>:<PORT>/EngMateAI?charset=utf8mb4` |
+| `DATABASE_MYSQL_URL` | `mysql+pymysql://<USERNAME>:<PASSWORD>@<HOST>:4000/EngMateAI?charset=utf8mb4` |
 | `GEMINI_API_KEY` | Khóa Gemini API thật của bạn |
 | `BLAZE_API_KEY` | Khóa Blaze API thật của bạn |
 | `CORS_ORIGINS` | `https://<ten-service-cua-ban>.onrender.com` |
 | `OAUTH_PUBLIC_ORIGIN` | `https://<ten-service-cua-ban>.onrender.com` |
 
-*(Các biến `GOOGLE_CLIENT_*`, `FACEBOOK_CLIENT_*` có thể để trống nếu chưa bật đăng nhập mạng xã hội; `JWT_SECRET` được Render tự sinh ngẫu nhiên.)*
+*(Các biến `GOOGLE_CLIENT_*`, `FACEBOOK_CLIENT_*` có thể để trống nếu chưa bật đăng nhập mạng xã hội.)*
 
 4. Nhấn **Apply** và chờ Render build Docker image (~4–6 phút cho lần đầu).
 
@@ -94,8 +88,9 @@ Bạn có thể chọn **1 trong 2 cách** (Cách A nhanh nhất):
    - `LLM_PROVIDER=gemini`
    - `VOICE_PROVIDER=blaze`
    - `BLAZE_LOCAL_DEMO=false`
-   - `DATABASE_MYSQL_SSL=no-verify`
-   - `DATABASE_MYSQL_URL=mysql+pymysql://avnadmin:<PASSWORD>@<HOST>:<PORT>/EngMateAI?charset=utf8mb4`
+   - `DATABASE_MYSQL_SSL=true`
+   - `DATABASE_MYSQL_NO_TRIGGERS=true`
+   - `DATABASE_MYSQL_URL=mysql+pymysql://<USERNAME>:<PASSWORD>@<HOST>:4000/EngMateAI?charset=utf8mb4`
    - `JWT_SECRET=<chuoi-ngau-nhien-it-nhat-32-ky-tu>`
    - `GEMINI_API_KEY=<khoa-gemini>`
    - `BLAZE_API_KEY=<khoa-blaze>`
@@ -107,7 +102,7 @@ Bạn có thể chọn **1 trong 2 cách** (Cách A nhanh nhất):
 
 ## Bước 4: Kiểm tra sau khi deploy
 
-1. Sau khi Render báo **Live**, mở URL `https://<ten-app>.onrender.com/api/ready`:
-   - Nếu trả về trạng thái `ready` là kết nối MySQL và toàn bộ bảng đã sẵn sàng.
-2. Lưu ý: Nếu Render tạo tên miền khác với giá trị bạn nhập ban đầu (ví dụ `engmate-ai-xxxx.onrender.com`), hãy vào **Environment** trên Render cập nhật lại đúng `CORS_ORIGINS` và `OAUTH_PUBLIC_ORIGIN` khớp URL thực tế rồi nhấn **Save, rebuild, and deploy**.
+1. Sau khi Render báo **Live**, mở `https://<ten-app>.onrender.com/api/ready`:
+   - Nếu trả về trạng thái `ready` (`schema_version: 1`) là kết nối TiDB Cloud và toàn bộ bảng đã sẵn sàng.
+2. Lưu ý: Nếu URL thực tế Render cấp khác với giá trị bạn nhập ban đầu (ví dụ `engmate-ai-xxxx.onrender.com`), hãy vào **Environment** trên Render cập nhật lại đúng `CORS_ORIGINS` và `OAUTH_PUBLIC_ORIGIN` rồi nhấn **Save, rebuild, and deploy**.
 3. Mở `https://<ten-app>.onrender.com` trên trình duyệt để đăng ký tài khoản, kiểm tra chat, lộ trình TOEIC, từ vựng AI, thư viện 50 truyện và micro (Thoại trực tiếp / Shadowing).

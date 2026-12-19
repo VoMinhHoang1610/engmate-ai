@@ -82,7 +82,15 @@ class Repository:
     def update(self, name: str, filters: Record, values: Record) -> Record:
         """Update exactly one row, respecting an optional expected Version."""
         table = self.database.models.table(name, self.connection)
-        statement = table.update().values(**self.values(values))
+        update_values = self.values(values)
+        if (
+            self.database.mysql
+            and self.database.settings.database_mysql_no_triggers
+            and "Version" in table.c
+            and "Version" not in update_values
+        ):
+            update_values["Version"] = table.c.Version + 1
+        statement = table.update().values(**update_values)
         for key, value in self.values(filters).items():
             statement = statement.where(table.c[key] == value)
         if self.database.mysql:
