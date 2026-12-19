@@ -44,6 +44,10 @@ export function WorkspaceSidebar(props: Props) {
     () => window.matchMedia?.(mobileQuery).matches ?? window.innerWidth <= 767,
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountArea = useRef<HTMLDivElement>(null);
+  const accountTrigger = useRef<HTMLButtonElement>(null);
+  const accountId = useId();
   const [pinned, setPinned] = useState(true);
   const sidebar = useRef<HTMLElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -56,12 +60,22 @@ export function WorkspaceSidebar(props: Props) {
     const media = window.matchMedia?.(mobileQuery);
     if (!media) return;
     const resize = () => {
+      setAccountOpen(false);
       setMobile(media.matches);
       if (!media.matches) setMobileOpen(false);
     };
     media.addEventListener?.('change', resize);
     return () => media.removeEventListener?.('change', resize);
   }, []);
+
+  useEffect(() => {
+    if (!accountOpen) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!accountArea.current?.contains(event.target as Node)) setAccountOpen(false);
+    };
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [accountOpen]);
 
   useEffect(() => {
     if (!mobile || !mobileOpen) return;
@@ -107,6 +121,7 @@ export function WorkspaceSidebar(props: Props) {
 
   function run(action: () => void) {
     setMobileOpen(false);
+    setAccountOpen(false);
     action();
   }
 
@@ -234,48 +249,82 @@ export function WorkspaceSidebar(props: Props) {
             <BieuTuong ten="clock" />
             <span className="workspace-nav-label">Lịch sử hội thoại</span>
           </button>
-          <div className="workspace-sidebar-footer">
+          <div
+            className="workspace-sidebar-footer"
+            ref={accountArea}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setAccountOpen(false);
+            }}
+            onKeyDown={(event) => {
+              if (accountOpen && event.key === 'Escape') {
+                event.stopPropagation();
+                setAccountOpen(false);
+                accountTrigger.current?.focus();
+              }
+            }}
+          >
             <button
               className="workspace-nav-item workspace-sidebar-profile"
               type="button"
-              aria-label="Hồ sơ học tập"
-              title={`Hồ sơ học tập · ${name}`}
-              aria-current={view === 'profile' ? 'page' : undefined}
+              ref={accountTrigger}
+              aria-label={`Menu tài khoản · ${name}`}
+              title={`Menu tài khoản · ${name}`}
+              aria-expanded={accountOpen}
+              aria-controls={accountOpen ? accountId : undefined}
               disabled={disabled}
-              onClick={() => run(() => props.onNavigate('profile'))}
+              onClick={() => setAccountOpen((open) => !open)}
             >
               <span className="workspace-sidebar-avatar" aria-hidden="true">
                 {avatar ? <img src={avatar} alt="" /> : name.slice(0, 1).toUpperCase()}
               </span>
               <span className="workspace-nav-label">
                 <strong>{name}</strong>
-                <small>Hồ sơ học tập</small>
               </span>
+              {expanded && <BieuTuong ten="chevron" size={16} />}
             </button>
-            <button
-              className="workspace-nav-item"
-              type="button"
-              aria-label="Cài đặt"
-              title="Cài đặt"
-              aria-current={view === 'settings' ? 'page' : undefined}
-              disabled={disabled}
-              onClick={() => run(() => props.onNavigate('settings'))}
-            >
-              <BieuTuong ten="settings" />
-              <span className="workspace-nav-label">Cài đặt</span>
-            </button>
-            <ThemeToggle navigation />
-            <button
-              className="workspace-nav-item workspace-sidebar-logout"
-              type="button"
-              aria-label="Đăng xuất"
-              title="Đăng xuất"
-              disabled={disabled || busy}
-              onClick={() => run(() => void props.onLogout())}
-            >
-              <BieuTuong ten="logout" />
-              <span className="workspace-nav-label">Đăng xuất</span>
-            </button>
+            {accountOpen && (
+              <div
+                className="workspace-account-menu"
+                id={accountId}
+                role="group"
+                aria-label="Tùy chọn tài khoản"
+              >
+                <button
+                  className="workspace-nav-item"
+                  type="button"
+                  aria-current={view === 'profile' ? 'page' : undefined}
+                  disabled={disabled}
+                  onClick={() => run(() => props.onNavigate('profile'))}
+                >
+                  <BieuTuong ten="user" />
+                  Hồ sơ học tập
+                </button>
+                <button
+                  className="workspace-nav-item"
+                  type="button"
+                  aria-label="Cài đặt"
+                  title="Cài đặt"
+                  aria-current={view === 'settings' ? 'page' : undefined}
+                  disabled={disabled}
+                  onClick={() => run(() => props.onNavigate('settings'))}
+                >
+                  <BieuTuong ten="settings" />
+                  Cài đặt
+                </button>
+                <ThemeToggle navigation />
+                <button
+                  className="workspace-nav-item workspace-sidebar-logout"
+                  type="button"
+                  aria-label="Đăng xuất"
+                  title="Đăng xuất"
+                  disabled={disabled || busy}
+                  onClick={() => run(() => void props.onLogout())}
+                >
+                  <BieuTuong ten="logout" />
+                  Đăng xuất
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </aside>

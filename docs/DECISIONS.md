@@ -959,3 +959,7 @@ mock. HEAD baseline ba lượt đều đạt nên chưa chứng minh lỗi có s
 test/mã cũ, không tự gán flaky và ghi nguyên nhân gốc chưa xác định. Hai lượt
 full không bail sau đó đều 506/506; các kết quả này không chứng minh nguyên
 nhân timeout đã được sửa. Merge/smoke vẫn do người dùng quyết định.
+
+## Thanh bên học tập · 19/12/2026
+
+Giữ các thao tác học và hội thoại trực tiếp trên thanh bên. Menu tài khoản mở phía trên tên người dùng để không thay đổi vị trí các nút học. Khi chiều cao hạn chế, chia sáu mục học thành hai cột trong thanh bên mở rộng.

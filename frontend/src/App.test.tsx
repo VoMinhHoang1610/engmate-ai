@@ -480,6 +480,7 @@ describe('conversation-only application', () => {
     expect(await main.findByLabelText('Họ và tên')).toHaveValue('Learner');
     expect(await main.findByText(/Mục tiêu 650 điểm/)).toBeInTheDocument();
     const sidebar = within(screen.getByRole('complementary', { name: 'Thanh bên học tập' }));
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(sidebar.getByRole('button', { name: 'Cài đặt' }));
     expect(main.getByRole('heading', { name: 'Cài đặt' })).toBeInTheDocument();
     expect(await main.findByText(/Mục tiêu 650 điểm/)).toBeInTheDocument();
@@ -1198,6 +1199,7 @@ describe('conversation-only application', () => {
   it('shares saved Settings voices and speed with chat and restores them after signing in again', async () => {
     messages = [reply];
     await open();
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Cài đặt' }));
     const english = await screen.findByRole('combobox', { name: 'Giọng tiếng Anh' });
     const vietnamese = screen.getByRole('combobox', { name: 'Giọng tiếng Việt' });
@@ -1224,6 +1226,7 @@ describe('conversation-only application', () => {
     await waitFor(() =>
       expect(docVanBan).toHaveBeenCalledWith(reply.content, 1, expect.any(AbortSignal)),
     );
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await screen.findByRole('heading', { name: 'Đăng nhập' });
     expect(document.documentElement.dataset.speechVoice).toBe('UK-Nu-1-TM');
@@ -1235,6 +1238,7 @@ describe('conversation-only application', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
     await screen.findByRole('textbox', { name: 'Tin nhắn' });
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Cài đặt' }));
     expect(await screen.findByRole('combobox', { name: 'Giọng tiếng Anh' })).toHaveValue(
       'en-voice',
@@ -1273,10 +1277,12 @@ describe('conversation-only application', () => {
   it('keeps the session if server logout fails and clears it after revocation', async () => {
     await open();
     intercept = (path) => (path === '/api/auth/logout' ? json({}, 503) : undefined);
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await screen.findByText(/Dịch vụ chưa sẵn sàng/);
     expect(hasSession()).toBe(true);
     intercept = null;
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await screen.findByRole('heading', { name: 'Đăng nhập' });
     expect(hasSession()).toBe(false);

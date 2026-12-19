@@ -1,5 +1,9 @@
 # Changelog
 
+## Thanh bên học tập · 19/12/2026
+
+- Bấm tên hoặc ảnh đại diện để mở Hồ sơ học tập, Cài đặt, Giao diện và Đăng xuất. Các mục học luôn hiện trong thanh bên, chuyển thành hai cột khi màn hình thấp.
+
 ## Hỗ trợ TiDB Cloud Starter (5 GiB miễn phí) cho triển khai Render Docker · 19/12/2026
 
 - **Tương thích TiDB Cloud (`database/mysql/tidb_bootstrap.sql`, `backend/app/core/config.py`, `backend/app/db/repository.py`, `backend/tests/unit/test_render_static.py`):**

@@ -97,15 +97,32 @@ describe('workspace navigation', () => {
     }
   });
 
+  it('opens account actions on demand and dismisses them without navigating', () => {
+    const { props } = open();
+    const trigger = screen.getByRole('button', { name: /Menu tài khoản/ });
+    expect(screen.queryByRole('button', { name: 'Cài đặt' })).toBeNull();
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Cài đặt' }), { key: 'Escape' });
+    expect(trigger).toHaveFocus();
+    fireEvent.click(trigger);
+    fireEvent.pointerDown(document.body);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(props.onNavigate).not.toHaveBeenCalled();
+  });
+
   it('connects new chat, history, profile, settings, landing and logout to existing actions', () => {
     const { props } = open();
     fireEvent.click(screen.getByRole('button', { name: 'Hội thoại mới' }));
     fireEvent.click(screen.getByRole('button', { name: 'Mở lịch sử hội thoại' }));
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Hồ sơ học tập' }));
     expect(props.onNavigate).toHaveBeenLastCalledWith('profile');
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Cài đặt' }));
     expect(props.onNavigate).toHaveBeenLastCalledWith('settings');
     fireEvent.click(screen.getByRole('button', { name: 'EngMate AI · Trang giới thiệu' }));
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     expect(props.onNew).toHaveBeenCalledOnce();
     expect(props.onHistory).toHaveBeenCalledOnce();
@@ -119,9 +136,7 @@ describe('workspace navigation', () => {
       'Hội thoại mới',
       'Lộ trình',
       'Mở lịch sử hội thoại',
-      'Hồ sơ học tập',
-      'Cài đặt',
-      'Đăng xuất',
+      'Menu tài khoản · Mai Nguyễn',
     ]) {
       const button = screen.getByRole('button', { name });
       expect(button).toBeDisabled();
@@ -130,6 +145,7 @@ describe('workspace navigation', () => {
     expect(props.onNavigate).not.toHaveBeenCalled();
     expect(props.onLogout).not.toHaveBeenCalled();
     rerender(<WorkspaceSidebar {...props} disabled={false} busy />);
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     expect(screen.getByRole('button', { name: 'Đăng xuất' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Lộ trình' })).toBeEnabled();
   });
@@ -139,13 +155,14 @@ describe('workspace navigation', () => {
     expect(screen.getByText('learner')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'EngMate AI · Trang giới thiệu' }));
     expect(props.onNavigate).toHaveBeenCalledWith('mate');
+    fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Chuyển sang giao diện tối' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
 
   it('renders a saved avatar without duplicating the profile button name', () => {
     open({ avatar: '/api/account/avatar?v=2' });
-    const profile = screen.getByRole('button', { name: 'Hồ sơ học tập' });
+    const profile = screen.getByRole('button', { name: /Menu tài khoản/ });
     expect(profile.querySelector('img')).toHaveAttribute('src', '/api/account/avatar?v=2');
   });
 });
@@ -163,7 +180,7 @@ describe('mobile navigation drawer', () => {
     expect(screen.queryByRole('button', { name: 'Mở rộng thanh bên' })).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe('hidden');
     const first = within(drawer).getByRole('button', { name: 'EngMate AI · Trang giới thiệu' });
-    const last = within(drawer).getByRole('button', { name: 'Đăng xuất' });
+    const last = within(drawer).getByRole('button', { name: /Menu tài khoản/ });
     expect(first).toHaveFocus();
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
     expect(last).toHaveFocus();
@@ -186,6 +203,18 @@ describe('mobile navigation drawer', () => {
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole('button', { name: 'Đóng menu điều hướng' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('closes account options before the mobile drawer on Escape', () => {
+    mobile = true;
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Mở menu điều hướng' }));
+    const account = screen.getByRole('button', { name: /Menu tài khoản/ });
+    fireEvent.click(account);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Đăng xuất' }), { key: 'Escape' });
+    expect(account).toHaveFocus();
+    expect(account).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('closes before handing off to the history drawer and releases scroll on desktop resize', () => {

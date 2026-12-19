@@ -1143,3 +1143,43 @@
     padding-block: 16px;
   }
 }
+
+/* Keep all six study destinations in view, including landscape phones. */
+@media (max-height: 620px) {
+  .workspace-sidebar-inner {
+    padding-block: 6px;
+    gap: 4px;
+  }
+  .workspace-sidebar-footer {
+    padding-top: 4px;
+  }
+  .workspace-sidebar nav {
+    gap: 2px;
+  }
+  :root .workspace-shell.workspace-shell.workspace-shell .workspace-nav-item {
+    min-height: clamp(28px, 8dvh, 46px);
+    padding-block: 2px;
+  }
+}
+@media (max-height: 490px) {
+  :root
+    .workspace-shell.workspace-shell.workspace-shell
+    .workspace-sidebar[data-expanded='true']
+    .workspace-nav-item {
+    min-height: min(12dvh, 44px);
+  }
+  .workspace-sidebar[data-expanded='true'] nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+  }
+  :root
+    .workspace-shell.workspace-shell.workspace-shell
+    .workspace-sidebar[data-expanded='true']
+    nav
+    .workspace-nav-item {
+    padding-inline: 4px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
