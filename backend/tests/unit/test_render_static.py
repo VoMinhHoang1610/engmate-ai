@@ -84,10 +84,14 @@ def test_mysql_ssl_strips_ssl_mode_query_and_sets_ssl_context(
     """Strip ?ssl-mode=REQUIRED from URL query and attach SSLContext."""
     captured: dict[str, Any] = {}
 
+    def _raise_key_error(fkeys: Any, conn: Any) -> None:
+        raise KeyError("TABLENAME")
+
     def fake_create_engine(url: Any, **kwargs: Any) -> Any:
         captured["url"] = url
         captured["kwargs"] = kwargs
-        return SimpleNamespace(dispose=lambda: None)
+        dialect = SimpleNamespace(_correct_for_mysql_bugs_88718_96365=_raise_key_error)
+        return SimpleNamespace(dispose=lambda: None, dialect=dialect)
 
     monkeypatch.setattr("app.db.database.create_engine", fake_create_engine)
     settings = Settings(
@@ -102,12 +106,14 @@ def test_mysql_ssl_strips_ssl_mode_query_and_sets_ssl_context(
         avatar_storage_dir=tmp_path / "avatars",
     )
     db = Database(settings)
-    db.get_engine()
+    engine = db.get_engine()
 
     assert "ssl-mode" not in captured["url"].query
     assert "ssl_mode" not in captured["url"].query
     ssl_ctx = captured["kwargs"]["connect_args"]["ssl"]
     assert ssl_ctx.check_hostname is False
+    # TiDB reflection KeyError('TABLENAME') is safely suppressed on the dialect.
+    engine.dialect._correct_for_mysql_bugs_88718_96365([], None)  # type: ignore[attr-defined]
 
 
 def test_repository_update_increments_version_when_no_triggers_enabled(

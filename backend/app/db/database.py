@@ -82,6 +82,22 @@ class Database:
                     isolation_level="READ COMMITTED",
                     connect_args=connect_args,
                 )
+                original_correct = getattr(
+                    self.engine.dialect,
+                    "_correct_for_mysql_bugs_88718_96365",
+                    None,
+                )
+                if callable(original_correct):
+
+                    def _safe_correct(fkeys: Any, connection: Any) -> None:
+                        try:
+                            original_correct(fkeys, connection)
+                        except KeyError:
+                            pass
+
+                    self.engine.dialect._correct_for_mysql_bugs_88718_96365 = (  # type: ignore[attr-defined]
+                        _safe_correct
+                    )
                 return self.engine
             secret = self.settings.database_odbc_connection
             if secret is None:
