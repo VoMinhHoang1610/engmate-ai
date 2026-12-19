@@ -1,5 +1,9 @@
 # EngMate-AI
 
+## Triển khai Cloud miễn phí (Oracle Cloud Always Free)
+
+Stack production khép kín (`mysql:8.0` + FastAPI 1 worker + `caddy:2-alpine` tự động HTTPS cho micro/Voice/Shadowing) nằm tại `docker-compose.prod.yml`. Xem hướng dẫn từng bước tại [DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md).
+
 ## Từ vựng — lát cắt hai chủ đề trong worktree, 16/11/2026
 
 Mã feature có **Đồ ăn & thức uống + Văn phòng & công việc, mỗi chủ đề 50 từ**:

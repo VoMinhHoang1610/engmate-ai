@@ -1,0 +1,178 @@
+name: engmate-ai-prod
+
+# Production stack for Oracle Cloud Always Free (ARM64 Ampere A1 or AMD64) and any Linux VPS.
+# Usage:
+#   docker compose -f docker-compose.prod.yml up -d --build
+# See docs/DEPLOY_ORACLE.md for full setup, firewall, and first-time schema install steps.
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_as_ci
+      - --default-time-zone=+00:00
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-EngMateAI}
+      MYSQL_USER: ${MYSQL_USER:-engmate}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./gemini-code-1791478978574.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 12
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    # Single worker is required: live voice sessions and cancellation registries are in-process.
+    command:
+      - python
+      - -m
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --workers
+      - "1"
+      - --proxy-headers
+      - --forwarded-allow-ips
+      - "*"
+    environment:
+      APP_NAME: ${APP_NAME:-EngMate-AI}
+      AVATAR_STORAGE_DIR: /data/avatars
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      VOICE_PROVIDER: ${VOICE_PROVIDER:-blaze}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in .env}
+      GEMINI_CHAT_MODEL: ${GEMINI_CHAT_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_LIVE_MODEL: ${GEMINI_LIVE_MODEL:-gemini-3.8-live}
+      GEMINI_VOICE: ${GEMINI_VOICE:-Kore}
+      GEMINI_MAX_OUTPUT_TOKENS: ${GEMINI_MAX_OUTPUT_TOKENS:-2048}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-gpt-4.1-mini}
+      OPENAI_REALTIME_MODEL: ${OPENAI_REALTIME_MODEL:-gpt-realtime}
+      OPENAI_VOICE: ${OPENAI_VOICE:-marin}
+      OPENAI_MAX_OUTPUT_TOKENS: ${OPENAI_MAX_OUTPUT_TOKENS:-800}
+      VOICE_MAX_SESSION_SECONDS: ${VOICE_MAX_SESSION_SECONDS:-600}
+      VOICE_VAD_SILENCE_MS: ${VOICE_VAD_SILENCE_MS:-900}
+      VOICE_VAD_THRESHOLD: ${VOICE_VAD_THRESHOLD:-0.5}
+      BLAZE_API_KEY: ${BLAZE_API_KEY:?Set BLAZE_API_KEY in .env}
+      BLAZE_TTS_MODEL: ${BLAZE_TTS_MODEL:-v2.0_pro}
+      BLAZE_STT_MODEL: ${BLAZE_STT_MODEL:-stt-async-1.5}
+      BLAZE_STT_MODE: ${BLAZE_STT_MODE:-batch}
+      BLAZE_STT_REALTIME_MODEL: ${BLAZE_STT_REALTIME_MODEL:-stt-stream-1.5}
+      SPEECH_MAX_JOBS: ${SPEECH_MAX_JOBS:-16}
+      SPEECH_MAX_JOBS_PER_USER: ${SPEECH_MAX_JOBS_PER_USER:-4}
+      CHAT_MAX_JOBS: ${CHAT_MAX_JOBS:-16}
+      CHAT_MAX_JOBS_PER_USER: ${CHAT_MAX_JOBS_PER_USER:-2}
+      VOICE_TIMING_LOGS: ${VOICE_TIMING_LOGS:-false}
+      BLAZE_LOCAL_DEMO: "false"
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://${DOMAIN:?Set DOMAIN in .env}}
+      DATABASE_MYSQL_URL: ${DATABASE_MYSQL_URL:-mysql+pymysql://${MYSQL_USER:-engmate}:${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}@mysql:3306/${MYSQL_DATABASE:-EngMateAI}?charset=utf8mb4}
+      DATABASE_ODBC_CONNECTION: ""
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (>=32 chars) in .env}
+      OAUTH_PUBLIC_ORIGIN: ${OAUTH_PUBLIC_ORIGIN:-https://${DOMAIN:?Set DOMAIN in .env}}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
+      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      FACEBOOK_GRAPH_VERSION: ${FACEBOOK_GRAPH_VERSION:-v24.0}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      REFRESH_TOKEN_DAYS: ${REFRESH_TOKEN_DAYS:-30}
+      AUTH_REQUESTS_PER_MINUTE: ${AUTH_REQUESTS_PER_MINUTE:-30}
+      VOCABULARY_DAILY_JOBS: ${VOCABULARY_DAILY_JOBS:-3}
+      VOCABULARY_DAILY_PROVIDER_CALLS: ${VOCABULARY_DAILY_PROVIDER_CALLS:-30}
+      VOCABULARY_MAX_JOBS: ${VOCABULARY_MAX_JOBS:-2}
+      VOCABULARY_MAX_JOBS_PER_USER: ${VOCABULARY_MAX_JOBS_PER_USER:-1}
+      VOCABULARY_GENERATIONS_PER_MINUTE: ${VOCABULARY_GENERATIONS_PER_MINUTE:-2}
+      VOCABULARY_BATCH_SIZE: ${VOCABULARY_BATCH_SIZE:-6}
+      VOCABULARY_MAX_WORDS: ${VOCABULARY_MAX_WORDS:-60}
+      VOCABULARY_JOB_DEADLINE_SECONDS: ${VOCABULARY_JOB_DEADLINE_SECONDS:-660}
+      VOCABULARY_JOB_RETENTION_DAYS: ${VOCABULARY_JOB_RETENTION_DAYS:-30}
+      SHADOWING_API_KEY: ${SHADOWING_API_KEY:-}
+      SHADOWING_PASS_THRESHOLD: ${SHADOWING_PASS_THRESHOLD:-80}
+      SHADOWING_EASY_THRESHOLD: ${SHADOWING_EASY_THRESHOLD:-75}
+      SHADOWING_STRICT_THRESHOLD: ${SHADOWING_STRICT_THRESHOLD:-90}
+      SHADOWING_VAD_GATE_ENABLED: ${SHADOWING_VAD_GATE_ENABLED:-true}
+      SHADOWING_VAD_TRIM_ENABLED: ${SHADOWING_VAD_TRIM_ENABLED:-true}
+      SHADOWING_MIN_VOICED_MS: ${SHADOWING_MIN_VOICED_MS:-300}
+      SHADOWING_DENOISE_MODE: ${SHADOWING_DENOISE_MODE:-none}
+      SHADOWING_CONTEXT_HINT_ENABLED: ${SHADOWING_CONTEXT_HINT_ENABLED:-false}
+      SHADOWING_CONFIDENCE_GATE_ENABLED: ${SHADOWING_CONFIDENCE_GATE_ENABLED:-true}
+      SHADOWING_EQUIVALENCES_ENABLED: ${SHADOWING_EQUIVALENCES_ENABLED:-true}
+      PRONUNCIATION_ENABLED: ${PRONUNCIATION_ENABLED:-false}
+      PRONUNCIATION_CONTRACT_CONFIRMED: ${PRONUNCIATION_CONTRACT_CONFIRMED:-false}
+      PRONUNCIATION_URL: ${PRONUNCIATION_URL:-https://api.blaze.vn}
+      PRONUNCIATION_PATH: ${PRONUNCIATION_PATH:-/v1/audio/pronunciation_scores}
+      PRONUNCIATION_METHOD: ${PRONUNCIATION_METHOD:-POST}
+      PRONUNCIATION_ENCODING: ${PRONUNCIATION_ENCODING:-multipart}
+      PRONUNCIATION_MODEL: ${PRONUNCIATION_MODEL:-blaze-pronunciation-1}
+      PRONUNCIATION_LANGUAGE: ${PRONUNCIATION_LANGUAGE:-en-GB}
+      PRONUNCIATION_STRICTNESS: ${PRONUNCIATION_STRICTNESS:-0.3}
+      PRONUNCIATION_DENOISE: ${PRONUNCIATION_DENOISE:-false}
+      PRONUNCIATION_RECORD_SECONDS: ${PRONUNCIATION_RECORD_SECONDS:-10}
+      PRONUNCIATION_MAX_BYTES: ${PRONUNCIATION_MAX_BYTES:-320044}
+      PRONUNCIATION_TIMEOUT: ${PRONUNCIATION_TIMEOUT:-15}
+      PRONUNCIATION_DAILY_ATTEMPTS: ${PRONUNCIATION_DAILY_ATTEMPTS:-30}
+      PRONUNCIATION_DAILY_SECONDS: ${PRONUNCIATION_DAILY_SECONDS:-90}
+      PRONUNCIATION_MINUTE_LIMIT: ${PRONUNCIATION_MINUTE_LIMIT:-8}
+      PRONUNCIATION_CONCURRENCY: ${PRONUNCIATION_CONCURRENCY:-1}
+      PRONUNCIATION_PROCESS_SECONDS: ${PRONUNCIATION_PROCESS_SECONDS:-300}
+      PRONUNCIATION_CREDIT_LIMIT: ${PRONUNCIATION_CREDIT_LIMIT:-1000}
+      PRONUNCIATION_CREDITS_PER_SECOND: ${PRONUNCIATION_CREDITS_PER_SECOND:-1}
+      PRONUNCIATION_USAGE_DB_PATH: ${PRONUNCIATION_USAGE_DB_PATH:-/data/pronunciation/usage.sqlite3}
+    volumes:
+      - avatars_data:/data/avatars
+      - pronunciation_data:/data/pronunciation
+      - ./scripts:/app/scripts:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  caddy:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.web
+      args:
+        VITE_VOICE_SOFT_GATE: ${VITE_VOICE_SOFT_GATE:-false}
+        VITE_VOICE_ADAPTIVE_VAD: ${VITE_VOICE_ADAPTIVE_VAD:-false}
+        VITE_VOICE_DEBUG: ${VITE_VOICE_DEBUG:-false}
+        VITE_SHADOWING_VAD: ${VITE_SHADOWING_VAD:-silero}
+        VITE_SHADOWING_VAD_START_THRESHOLD: ${VITE_SHADOWING_VAD_START_THRESHOLD:-0.5}
+        VITE_SHADOWING_VAD_CONTINUE_THRESHOLD: ${VITE_SHADOWING_VAD_CONTINUE_THRESHOLD:-0.35}
+        VITE_SHADOWING_VAD_MIN_SPEECH_MS: ${VITE_SHADOWING_VAD_MIN_SPEECH_MS:-250}
+        VITE_SHADOWING_VAD_SILENCE_MS: ${VITE_SHADOWING_VAD_SILENCE_MS:-900}
+        VITE_SHADOWING_VAD_PRE_ROLL_MS: ${VITE_SHADOWING_VAD_PRE_ROLL_MS:-300}
+        VITE_SHADOWING_VAD_POST_ROLL_MS: ${VITE_SHADOWING_VAD_POST_ROLL_MS:-350}
+        VITE_SHADOWING_VAD_MAX_MS: ${VITE_SHADOWING_VAD_MAX_MS:-12000}
+        VITE_SHADOWING_VAD_MIN_VOICED_MS: ${VITE_SHADOWING_VAD_MIN_VOICED_MS:-300}
+        VITE_SHADOWING_VAD_INIT_TIMEOUT_MS: ${VITE_SHADOWING_VAD_INIT_TIMEOUT_MS:-6000}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN (e.g. your-app.duckdns.org) in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  avatars_data:
+  pronunciation_data:
+  caddy_data:
+  caddy_config:

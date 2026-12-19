@@ -1,5 +1,13 @@
 # Changelog
 
+## Bộ đóng gói triển khai production cho Oracle Cloud Always Free (`docker-compose.prod.yml`, Caddy HTTPS) · 19/12/2026
+
+- **Stack Docker Compose production (`docker-compose.prod.yml`, `deploy/Dockerfile.web`, `deploy/Caddyfile`, `.env.example`):**
+  - Thêm stack 3 dịch vụ khép kín tương thích cả `linux/arm64` (Oracle Ampere A1) và `linux/amd64`: `mysql:8.0` (mạng nội bộ, `utf8mb4_0900_as_ci`, UTC, tự bootstrap 13 bảng nền từ `gemini-code-1791478978574.sql`), `backend` (`--workers 1 --proxy-headers`, gắn volume bền cho `/data/avatars` và `/data/pronunciation`, gắn `./scripts` read-only để chạy installer bảng bổ sung), và `caddy` (multi-stage build React/Vite + Silero VAD + `caddy:2-alpine` tự cấp/gia hạn Let's Encrypt HTTPS, reverse-proxy `/api/*` hỗ trợ SSE `flush_interval -1` & WebSocket, khai báo MIME chuẩn cho `/vad/*.wasm`, `.mjs`, `.onnx`).
+  - Bổ sung nhóm biến môi trường production (`DOMAIN`, `MYSQL_ROOT_PASSWORD`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`) vào `.env.example` mà không ảnh hưởng cấu hình dev cục bộ.
+- **Tài liệu triển khai (`docs/DEPLOY_ORACLE.md`, `README.md`):**
+  - Viết hướng dẫn từng bước triển khai lên Oracle Cloud Always Free (tạo VM ARM/AMD + swap, mở cổng 80/443 trên Oracle Security List và Ubuntu `iptables`, trỏ tên miền miễn phí DuckDNS, cài Docker, cấu hình `.env`, khởi chạy stack, chạy 3 installer bảng bổ sung `oauth`/`vocabulary`/`shadowing`, kiểm tra `/api/health` & `/api/ready`, cập nhật và sao lưu MySQL).
+
 ## Sửa toàn diện bố cục Lớp học TOEIC, dọn sạch thông tin thừa & nâng cấp chuyên gia luyện thi TOEIC chủ động · 19/12/2026
 
 - **Sửa 5 lỗi bố cục trên Lớp học TOEIC & thanh bên (`frontend/src/tutor/workspace.css`, `course.css`, `frontend/src/components/mate-listens.css`, `frontend/src/learning/learning.css`, `TutorWorkspace.tsx`):**

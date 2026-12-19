@@ -1,5 +1,10 @@
 # Quyết định kỹ thuật
 
+## Kiến trúc đóng gói production cho Oracle Cloud Always Free (`docker-compose.prod.yml` + Caddy) · 19/12/2026
+
+- **Bối cảnh:** Cần triển khai miễn phí toàn bộ EngMate-AI (Frontend, FastAPI 1 worker giữ phiên thoại/WebSocket/SSE, MySQL 8.0, volume avatar/pronunciation và HTTPS bắt buộc cho micro trình duyệt) lên Oracle Cloud Always Free (`linux/arm64` Ampere A1 hoặc `linux/amd64` E2.1.Micro) với chi phí vận hành tối thiểu và không phải cài Node.js hay cấu hình chứng chỉ SSL thủ công trên VM.
+- **Lựa chọn:** Dùng multi-stage `deploy/Dockerfile.web` (build Vite + copy Silero VAD trong stage `node:24-bookworm-slim`, phục vụ tĩnh cùng reverse-proxy `/api/*` bằng `caddy:2-alpine`) kết hợp `docker-compose.prod.yml` gồm 3 container (`mysql`, `backend`, `caddy`). Cách này bỏ qua lớp Nginx trung gian giúp tiết kiệm RAM, tự động cấp/gia hạn Let's Encrypt HTTPS qua biến `DOMAIN`, giữ MySQL và FastAPI cô lập trong mạng Docker nội bộ, và vẫn tái sử dụng đúng các script `install_oauth.py`, `install_vocabulary.py`, `install_shadowing.py` (idempotent `checkfirst=True`) cho bảng bổ sung.
+
 ## Chuyên gia luyện thi TOEIC chủ động (`toeic-coach.v1.txt`) & Chuẩn hóa giao diện tinh gọn · 19/12/2026
 
 - **Bối cảnh:** Trong màn Lớp học TOEIC, khung chat bị giới hạn chiều cao `calc(100dvh - 360px)` gây cắt đôi `MateOrb` và phụ đề, nút radio bị rớt dòng do quy tắc `label` toàn cục, nhiều dòng thông báo/disclaimer nhỏ gây rối mắt và AI cần chủ động hướng dẫn sát từng kỹ năng TOEIC Part 1–7.
