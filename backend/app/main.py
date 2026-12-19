@@ -3,13 +3,14 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from sqlalchemy.exc import DBAPIError, IntegrityError, NoSuchTableError
 
 from app.api.chat_routes import router as chat_router
@@ -173,6 +174,12 @@ def create_app(
     application.include_router(voice_router)
     application.include_router(vocabulary_router)
 
+    if config.static_frontend_dir is not None:
+        static_root = config.static_frontend_dir.resolve()
+        index_file = static_root / "index.html"
+        if index_file.is_file():
+            _mount_static_frontend(application, static_root, index_file)
+
     @application.exception_handler(RequestValidationError)
     async def validation_error(
         request: Request, exc: RequestValidationError
@@ -219,6 +226,47 @@ def create_app(
         )
 
     return application
+
+
+_STATIC_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+    "Permissions-Policy": "microphone=(self), camera=()",
+}
+_STATIC_MEDIA_TYPES = {
+    ".wasm": "application/wasm",
+    ".mjs": "text/javascript; charset=utf-8",
+    ".onnx": "application/octet-stream",
+}
+
+
+def _mount_static_frontend(
+    application: FastAPI, static_root: Path, index_file: Path
+) -> None:
+    """Serve the compiled SPA and Silero VAD assets for single-container deploys."""
+
+    @application.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa(full_path: str) -> FileResponse:
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not found.")
+        if full_path:
+            candidate = (static_root / full_path).resolve()
+            if candidate.is_relative_to(static_root) and candidate.is_file():
+                headers = dict(_STATIC_SECURITY_HEADERS)
+                if full_path.startswith("assets/"):
+                    headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                elif full_path.startswith("vad/"):
+                    headers["Cache-Control"] = "public, max-age=86400"
+                else:
+                    headers["Cache-Control"] = "no-store"
+                media_type = _STATIC_MEDIA_TYPES.get(candidate.suffix.lower())
+                return FileResponse(
+                    candidate,
+                    media_type=media_type,
+                    headers=headers,
+                )
+        headers = {**_STATIC_SECURITY_HEADERS, "Cache-Control": "no-store"}
+        return FileResponse(index_file, headers=headers)
 
 
 app = create_app()

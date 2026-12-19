@@ -1,5 +1,13 @@
 # Changelog
 
+## Hỗ trợ triển khai Docker trên Render (`deploy/Dockerfile.render`, `render.yaml`) & TLS cho Cloud MySQL · 19/12/2026
+
+- **Đóng gói 1 container cho Render (`deploy/Dockerfile.render`, `render.yaml`, `docs/DEPLOY_RENDER.md`):**
+  - Thêm multi-stage `deploy/Dockerfile.render` (stage 1 build React/Vite + Silero VAD bằng `node:24-bookworm-slim`, stage 2 chạy FastAPI `--workers 1 --proxy-headers` trên `$PORT`, mặc định `10000`) và Blueprint `render.yaml` hỗ trợ deploy 1 chạm trên Render Free/Starter.
+- **Phục vụ SPA opt-in & TLS cho Cloud MySQL (`backend/app/main.py`, `backend/app/db/database.py`, `backend/app/core/config.py`, `backend/tests/unit/test_render_static.py`):**
+  - Thêm biến `STATIC_FRONTEND_DIR` (mặc định trống để không ảnh hưởng dev cục bộ): khi bật, FastAPI phục vụ trực tiếp `index.html`, `/assets/*` (cache immutable), `/vad/*.wasm|.mjs|.onnx` (đúng MIME type `application/wasm`, `text/javascript`, `application/octet-stream`), header bảo mật và vẫn trả `404` JSON cho các đường dẫn `/api/*` không tồn tại.
+  - Thêm `DATABASE_MYSQL_SSL` (`false` | `true` | `no-verify`) và `DATABASE_MYSQL_SSL_CA`, đồng thời tự tách query `?ssl-mode=REQUIRED` / `?ssl_mode=` để kết nối ổn định tới Cloud MySQL 8.0 như Aiven Free MySQL mà không gây lỗi tham số trên PyMySQL.
+
 ## Bộ đóng gói triển khai production cho Oracle Cloud Always Free (`docker-compose.prod.yml`, Caddy HTTPS) · 19/12/2026
 
 - **Stack Docker Compose production (`docker-compose.prod.yml`, `deploy/Dockerfile.web`, `deploy/Caddyfile`, `.env.example`):**

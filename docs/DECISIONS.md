@@ -1,5 +1,10 @@
 # Quyết định kỹ thuật
 
+## Triển khai 1 container cho Render (`deploy/Dockerfile.render`) & TLS Cloud MySQL · 19/12/2026
+
+- **Bối cảnh:** Render chạy 1 container duy nhất trên mỗi Web Service (nhận cổng qua `$PORT`, cung cấp HTTPS tự động ở edge) và không có dịch vụ MySQL miễn phí quản lý sẵn, nên cần kết nối tới MySQL 8.0 đám mây (như Aiven Free MySQL yêu cầu TLS).
+- **Lựa chọn:** Build Frontend vào `/app/static_frontend` trong multi-stage `deploy/Dockerfile.render` và để FastAPI phục vụ tĩnh khi có biến opt-in `STATIC_FRONTEND_DIR` (giữ nguyên cùng nguồn gốc `https://<app>.onrender.com`, không cần process supervisor phụ và giữ nguyên 1 worker cho phiên thoại trực tiếp). Bổ sung `DATABASE_MYSQL_SSL` / `DATABASE_MYSQL_SSL_CA` kèm xử lý tham số `?ssl-mode=REQUIRED` trong `Database.create_engine_once()` để PyMySQL kết nối TLS an toàn tới Cloud MySQL mà không ảnh hưởng luồng dev/test cục bộ.
+
 ## Kiến trúc đóng gói production cho Oracle Cloud Always Free (`docker-compose.prod.yml` + Caddy) · 19/12/2026
 
 - **Bối cảnh:** Cần triển khai miễn phí toàn bộ EngMate-AI (Frontend, FastAPI 1 worker giữ phiên thoại/WebSocket/SSE, MySQL 8.0, volume avatar/pronunciation và HTTPS bắt buộc cho micro trình duyệt) lên Oracle Cloud Always Free (`linux/arm64` Ampere A1 hoặc `linux/amd64` E2.1.Micro) với chi phí vận hành tối thiểu và không phải cài Node.js hay cấu hình chứng chỉ SSL thủ công trên VM.

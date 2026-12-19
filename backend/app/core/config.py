@@ -74,6 +74,9 @@ class Settings(BaseModel):
     voice_timing_logs: bool = False
     database_odbc_connection: SecretStr | None = None
     database_mysql_url: SecretStr | None = None
+    database_mysql_ssl: Literal["false", "true", "no-verify"] = "false"
+    database_mysql_ssl_ca: Path | None = None
+    static_frontend_dir: Path | None = None
     jwt_secret: SecretStr | None = None
     oauth_public_origin: str = Field(
         default="http://127.0.0.1:5174", pattern=r"^https?://[^/?#]+$"
@@ -240,6 +243,11 @@ def get_settings() -> Settings:
             "voice_timing_logs": os.getenv("VOICE_TIMING_LOGS", "false"),
             "database_odbc_connection": os.getenv("DATABASE_ODBC_CONNECTION") or None,
             "database_mysql_url": os.getenv("DATABASE_MYSQL_URL") or None,
+            "database_mysql_ssl": (
+                os.getenv("DATABASE_MYSQL_SSL", "false").strip().lower() or "false"
+            ),
+            "database_mysql_ssl_ca": os.getenv("DATABASE_MYSQL_SSL_CA") or None,
+            "static_frontend_dir": os.getenv("STATIC_FRONTEND_DIR") or None,
             "jwt_secret": os.getenv("JWT_SECRET") or None,
             "oauth_public_origin": os.getenv(
                 "OAUTH_PUBLIC_ORIGIN", "http://127.0.0.1:5174"

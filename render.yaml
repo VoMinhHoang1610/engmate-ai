@@ -1,0 +1,53 @@
+# Render Blueprint for EngMate-AI (single Docker Web Service: Frontend + FastAPI).
+# Connect a free external MySQL 8.0 database (e.g. Aiven Free MySQL) via DATABASE_MYSQL_URL.
+# See docs/DEPLOY_RENDER.md for step-by-step instructions.
+
+services:
+  - type: web
+    name: engmate-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./deploy/Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: EngMate-AI
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: VOICE_PROVIDER
+        value: blaze
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MAX_OUTPUT_TOKENS
+        value: "2048"
+      - key: BLAZE_TTS_MODEL
+        value: v2.0_pro
+      - key: BLAZE_STT_MODEL
+        value: stt-async-1.5
+      - key: BLAZE_STT_MODE
+        value: batch
+      - key: BLAZE_LOCAL_DEMO
+        value: "false"
+      - key: DATABASE_MYSQL_SSL
+        value: no-verify
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_MYSQL_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: BLAZE_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: OAUTH_PUBLIC_ORIGIN
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: FACEBOOK_CLIENT_ID
+        sync: false
+      - key: FACEBOOK_CLIENT_SECRET
+        sync: false

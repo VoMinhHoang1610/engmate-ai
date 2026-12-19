@@ -1,10 +1,12 @@
 """Short SQL Server transactions with per-user serialization for mutations."""
 
+import ssl
 from collections.abc import Iterator
 from contextlib import contextmanager
 from threading import Lock
 from typing import Any
 
+import certifi
 from fastapi import HTTPException
 from sqlalchemy import Connection, Engine, create_engine, select, text
 from sqlalchemy.engine import URL, make_url
@@ -40,19 +42,45 @@ class Database:
         if self.engine is None:
             if self.mysql:
                 assert self.settings.database_mysql_url is not None
+                url = make_url(self.settings.database_mysql_url.get_secret_value())
+                query = dict(url.query)
+                url_ssl_mode = str(
+                    query.pop("ssl-mode", query.pop("ssl_mode", ""))
+                ).upper()
+                if len(query) != len(url.query):
+                    url = url.set(query=query)
+                connect_args: dict[str, Any] = {
+                    "connect_timeout": 10,
+                    "read_timeout": 30,
+                    "write_timeout": 30,
+                    "charset": "utf8mb4",
+                    "init_command": "SET time_zone = '+00:00'",
+                }
+                ssl_setting = self.settings.database_mysql_ssl
+                if ssl_setting != "false" or url_ssl_mode in {
+                    "REQUIRED",
+                    "VERIFY_CA",
+                    "VERIFY_IDENTITY",
+                }:
+                    ca_path = self.settings.database_mysql_ssl_ca
+                    if ssl_setting == "no-verify" or (
+                        ssl_setting == "false" and url_ssl_mode == "REQUIRED"
+                    ):
+                        ssl_ctx = ssl.create_default_context()
+                        ssl_ctx.check_hostname = False
+                        ssl_ctx.verify_mode = ssl.CERT_NONE
+                    elif ca_path is not None:
+                        ssl_ctx = ssl.create_default_context(cafile=str(ca_path))
+                    else:
+                        ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+                    connect_args["ssl"] = ssl_ctx
                 self.engine = create_engine(
-                    make_url(self.settings.database_mysql_url.get_secret_value()),
+                    url,
                     pool_pre_ping=True,
                     pool_recycle=1800,
                     hide_parameters=True,
                     isolation_level="READ COMMITTED",
-                    connect_args={
-                        "connect_timeout": 10,
-                        "read_timeout": 30,
-                        "write_timeout": 30,
-                        "charset": "utf8mb4",
-                        "init_command": "SET time_zone = '+00:00'",
-                    },
+                    connect_args=connect_args,
                 )
                 return self.engine
             secret = self.settings.database_odbc_connection

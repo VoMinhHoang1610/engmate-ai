@@ -1,0 +1,75 @@
+# Single-container production Docker image for Render (and PaaS hosts with a single HTTP port).
+# Stage 1 compiles the React/Vite frontend + Silero VAD assets.
+# Stage 2 runs FastAPI (--workers 1) serving both /api/* and the static SPA on $PORT.
+
+FROM node:24-bookworm-slim AS frontend-builder
+WORKDIR /frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+
+ARG VITE_VOICE_SOFT_GATE=false
+ARG VITE_VOICE_ADAPTIVE_VAD=false
+ARG VITE_VOICE_DEBUG=false
+ARG VITE_SHADOWING_VAD=silero
+ARG VITE_SHADOWING_VAD_START_THRESHOLD=0.5
+ARG VITE_SHADOWING_VAD_CONTINUE_THRESHOLD=0.35
+ARG VITE_SHADOWING_VAD_MIN_SPEECH_MS=250
+ARG VITE_SHADOWING_VAD_SILENCE_MS=900
+ARG VITE_SHADOWING_VAD_PRE_ROLL_MS=300
+ARG VITE_SHADOWING_VAD_POST_ROLL_MS=350
+ARG VITE_SHADOWING_VAD_MAX_MS=12000
+ARG VITE_SHADOWING_VAD_MIN_VOICED_MS=300
+ARG VITE_SHADOWING_VAD_INIT_TIMEOUT_MS=6000
+
+ENV VITE_VOICE_SOFT_GATE=$VITE_VOICE_SOFT_GATE \
+    VITE_VOICE_ADAPTIVE_VAD=$VITE_VOICE_ADAPTIVE_VAD \
+    VITE_VOICE_DEBUG=$VITE_VOICE_DEBUG \
+    VITE_SHADOWING_VAD=$VITE_SHADOWING_VAD \
+    VITE_SHADOWING_VAD_START_THRESHOLD=$VITE_SHADOWING_VAD_START_THRESHOLD \
+    VITE_SHADOWING_VAD_CONTINUE_THRESHOLD=$VITE_SHADOWING_VAD_CONTINUE_THRESHOLD \
+    VITE_SHADOWING_VAD_MIN_SPEECH_MS=$VITE_SHADOWING_VAD_MIN_SPEECH_MS \
+    VITE_SHADOWING_VAD_SILENCE_MS=$VITE_SHADOWING_VAD_SILENCE_MS \
+    VITE_SHADOWING_VAD_PRE_ROLL_MS=$VITE_SHADOWING_VAD_PRE_ROLL_MS \
+    VITE_SHADOWING_VAD_POST_ROLL_MS=$VITE_SHADOWING_VAD_POST_ROLL_MS \
+    VITE_SHADOWING_VAD_MAX_MS=$VITE_SHADOWING_VAD_MAX_MS \
+    VITE_SHADOWING_VAD_MIN_VOICED_MS=$VITE_SHADOWING_VAD_MIN_VOICED_MS \
+    VITE_SHADOWING_VAD_INIT_TIMEOUT_MS=$VITE_SHADOWING_VAD_INIT_TIMEOUT_MS
+
+RUN npm run build
+
+FROM python:3.13-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=10000 \
+    STATIC_FRONTEND_DIR=/app/static_frontend \
+    AVATAR_STORAGE_DIR=/data/avatars \
+    PRONUNCIATION_USAGE_DB_PATH=/data/pronunciation/usage.sqlite3 \
+    BLAZE_LOCAL_DEMO=false
+
+WORKDIR /app
+
+COPY backend/requirements.txt ./requirements.txt
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates ffmpeg \
+    && python -m pip install --no-cache-dir -r requirements.txt \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/app ./app
+COPY scripts ./scripts
+COPY gemini-code-1791478978574.sql ./gemini-code-1791478978574.sql
+COPY --from=frontend-builder /frontend/dist ./static_frontend
+
+RUN useradd --create-home --uid 10001 appuser \
+    && mkdir -p /app/media /data/avatars /data/pronunciation \
+    && chown -R appuser:appuser /app/media /data/avatars /data/pronunciation
+
+USER appuser
+EXPOSE 10000
+
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=10 \
+    CMD curl --fail --silent --show-error --max-time 3 "http://127.0.0.1:${PORT:-10000}/api/health" || exit 1
+
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --proxy-headers --forwarded-allow-ips '*'"]
