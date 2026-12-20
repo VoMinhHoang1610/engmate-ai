@@ -385,3 +385,29 @@ async def cancel(
     if task:
         task.cancel()
     return result
+
+
+@router.delete("/conversations/{identity}", status_code=204, tags=["conversations"])
+def delete_conversation(
+    identity: Identity, user: User, service: Conversations, request: Request
+) -> None:
+    """Permanently delete one owned conversation and its messages."""
+    uid = user["UserId"]
+    request.app.state.voice.ensure_text_available(uid, identity)
+    if (uid, identity) in request.app.state.chat_jobs:
+        raise HTTPException(409, "Wait for the pending reply before deleting.")
+    service.delete_one(uid, identity)
+
+
+@router.delete("/conversations", tags=["conversations"])
+def delete_all_conversations(
+    user: User, service: Conversations, request: Request
+) -> Record:
+    """Permanently delete all owned conversations when none are actively streaming."""
+    uid = user["UserId"]
+    sessions = getattr(request.app.state.voice, "sessions", {})
+    if any(s.user_id == uid for s in sessions.values()):
+        raise HTTPException(409, "End the voice session before deleting conversations.")
+    if any(key[0] == uid for key in request.app.state.chat_jobs):
+        raise HTTPException(409, "Wait for the pending reply before deleting.")
+    return service.delete_all(uid)

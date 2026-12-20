@@ -1,5 +1,10 @@
 # Quyết định kỹ thuật
 
+## Chuẩn hóa hiển thị thoại trực tiếp không phụ thuộc thứ tự CSS chunk & Xóa lịch sử chat an toàn · 20/12/2026
+
+- **Bối cảnh:** Trong bản build production Vite (`npm run build`), `mate-listens.css` được tách thành shared chunk nạp trước `workspace.css`, khiến quy tắc `.tutor-live-teacher` cũ (`56px minmax(0, 1fr)`, nền tím có viền) trong `workspace.css` ghi đè `mate-listens.css` làm chữ bị ép dọc 56px; đồng thời panel nổi `.voice-feedback` đè lên nút dừng thoại, và người học cần xóa từng hội thoại hoặc toàn bộ lịch sử chat mà không làm hỏng tiến độ lộ trình TOEIC.
+- **Lựa chọn:** Xóa hẳn quy tắc `.tutor-live-teacher` cũ trong `workspace.css`, đồng nhất độ ưu tiên `:root .workspace-shell.workspace-shell.workspace-shell` cho cả màn rộng, Lớp học TOEIC 2 cột và trạng thái mở bản chép lời; chuyển phản hồi trạng thái thoại trực tiếp sang viền 3 trạng thái `data-voice-ring` (`default` / `silent` đỏ / `speaking` xanh lục) trên `.voice-toggle` và giữ `.live-state.sr-only` cho trợ năng. Ở tầng dữ liệu, khi xóa hội thoại có liên kết bài học TOEIC, chỉ đặt `engmate_learning_progress.ConversationId = NULL` và xóa `bindings`/`start` receipts trước khi xóa `DanhGiaAI → TinNhan → HoiThoai → PhienHoc` theo lô `<= 500` ID để bảo toàn kết quả bài học và tương thích cả MySQL, TiDB lẫn SQL Server.
+
 ## Hỗ trợ TiDB Cloud Starter (`DATABASE_MYSQL_NO_TRIGGERS` + `tidb_bootstrap.sql`) · 19/12/2026
 
 - **Bối cảnh:** Aiven đã ngừng gói MySQL miễn phí; **TiDB Cloud Starter** (5 GiB miễn phí, không cần thẻ tín dụng, TLS chuẩn ISRG Root X1) là lựa chọn tốt nhất đi kèm Render Free, nhưng TiDB không hỗ trợ `CREATE TRIGGER` và không có collation `utf8mb4_0900_as_ci`/`utf8mb4_0900_as_cs`.

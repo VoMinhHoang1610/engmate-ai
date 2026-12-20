@@ -1,5 +1,15 @@
 # Changelog
 
+## Sửa khung linh vật thoại trực tiếp, viền trạng thái nút thoại & tính năng xóa lịch sử chat · 20/12/2026
+
+- **Sửa khung linh vật thoại trực tiếp & viền trạng thái nút thoại (`frontend/src/voice/VoiceChat.tsx`, `frontend/src/tutor/workspace.css`, `frontend/src/components/mate-listens.css`):**
+  - Xóa khối CSS cũ xung đột trong `workspace.css` (`grid-template-columns: 56px minmax(0, 1fr)`, khung tím hẹp) từng đè lên `mate-listens.css` trong bản build production gây bó chữ theo cột dọc và cắt mất nút *Xem bản chép lời*. Thiết kế lại `.tutor-live-teacher` thoáng rộng không khung bó: 2 cột cân đối trên màn rộng `Cùng Mate`, xếp dọc căn giữa trên màn `Lớp học TOEIC` và mobile, thu gọn thành thanh ngang gọn khi mở bản chép lời.
+  - Gỡ bỏ hoàn toàn panel thông báo nổi trên khung nhập tin nhắn khi thoại bình thường (giữ `.live-state.sr-only` cho trình đọc màn hình).
+  - Thêm thuộc tính `data-voice-ring="default" | "silent" | "speaking"` cho nút thoại trực tiếp `.voice-toggle`: **viền mặc định** khi đang chuẩn bị/Mate đang xử lý hoặc nói, **viền màu đỏ** khi đang lắng nghe nhưng người học không nói (hoặc tắt micro), và **viền màu xanh lục** có nhịp sáng nhẹ khi người học đang nói.
+- **Xóa từng cuộc hội thoại & xóa toàn bộ lịch sử chat (`backend/app/api/chat_routes.py`, `backend/app/services/conversations.py`, `frontend/src/App.tsx`, `frontend/src/Chat.tsx`, `frontend/src/tutor/TutorWorkspace.tsx`):**
+  - Bổ sung `DELETE /api/conversations/{identity}` (`204 No Content`) và `DELETE /api/conversations` (`{"deleted_count": N}`): khóa theo chủ sở hữu, chặn `409` nếu đang có phiên thoại hoặc luồng trả lời đang chạy, gỡ liên kết an toàn `ConversationId = NULL` trong `engmate_learning_progress` (giữ nguyên huy hiệu hoàn thành bài học), xóa `engmate_learning_bindings`/`start` receipts, `DanhGiaAI`, `TinNhan`, `HoiThoai` và `PhienHoc` theo đúng thứ tự khóa ngoại.
+  - Thêm nút xóa từng hội thoại (trong ngăn *Lịch sử hội thoại* và trên thanh đầu khung chat) cùng nút *Xóa toàn bộ lịch sử* kèm xác nhận 2 bước trực tiếp không dùng hộp thoại trình duyệt.
+
 ## Thanh bên học tập · 19/12/2026
 
 - Bấm tên hoặc ảnh đại diện để mở Hồ sơ học tập, Cài đặt, Giao diện và Đăng xuất. Các mục học luôn hiện trong thanh bên, chuyển thành hai cột khi màn hình thấp.

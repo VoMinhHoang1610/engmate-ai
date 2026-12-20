@@ -36,6 +36,7 @@ import {
   Trophy,
   LogOut,
   Repeat2,
+  Trash2,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -77,6 +78,7 @@ const icons: Record<string, LucideIcon> = {
   trophy: Trophy,
   logout: LogOut,
   repeat: Repeat2,
+  trash: Trash2,
 };
 
 /** Keep the existing Vietnamese icon API while sharing Lucide throughout EngMate. */

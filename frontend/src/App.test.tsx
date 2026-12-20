@@ -323,6 +323,17 @@ beforeEach(({ signal }) => {
         const offset = Number(new URL(path, 'http://test').searchParams.get('offset'));
         return json(history.slice(offset, offset + 50));
       }
+      if (path === '/api/conversations' && options.method === 'DELETE') {
+        const count = history.length;
+        history = [];
+        return json({ deleted_count: count });
+      }
+      const deleteMatch = /^\/api\/conversations\/(\d+)$/.exec(path);
+      if (deleteMatch && options.method === 'DELETE') {
+        const deletedId = Number(deleteMatch[1]);
+        history = history.filter((item) => item.conversation_id !== deletedId);
+        return new Response(null, { status: 204 });
+      }
       if (path === '/api/conversations') {
         const created = row(200);
         history.unshift(created);
@@ -459,7 +470,7 @@ describe('conversation-only application', () => {
     const close = screen.getByRole('button', { name: 'Đóng lịch sử' });
     close.focus();
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-    expect(screen.getByRole('button', { name: /^Chat 1,/ })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Xóa hội thoại này' })).toHaveFocus();
     fireEvent.keyDown(document, { key: 'Tab' });
     expect(close).toHaveFocus();
     fireEvent.keyDown(window, { key: 'Escape' });
@@ -1479,5 +1490,75 @@ describe('conversation-only application', () => {
     expect(screen.getByLabelText('Mật khẩu')).toHaveValue('');
     fireEvent.click(screen.getByRole('button', { name: 'Đã có tài khoản? Đăng nhập' }));
     expect(screen.getByLabelText('Tài khoản hoặc email')).toBeInTheDocument();
+  });
+
+  it('deletes a specific conversation and deletes all chat history with confirmation', async () => {
+    history = [row(1), row(2), row(3)];
+    await open();
+    expect(screen.getByRole('heading', { name: 'Chat 1' })).toBeInTheDocument();
+
+    // 1. Delete active conversation from history drawer (test Cancel first, then Confirm)
+    openHistory();
+    const dialog = within(screen.getByRole('dialog', { name: 'Lịch sử hội thoại' }));
+    const deleteButtons = dialog.getAllByRole('button', { name: 'Xóa hội thoại này' });
+    expect(deleteButtons).toHaveLength(3);
+
+    fireEvent.click(deleteButtons[0]);
+    const rowConfirm = within(dialog.getByRole('group', { name: 'Xác nhận xóa hội thoại' }));
+    fireEvent.click(rowConfirm.getByRole('button', { name: 'Hủy' }));
+    expect(dialog.queryByRole('group', { name: 'Xác nhận xóa hội thoại' })).not.toBeInTheDocument();
+
+    fireEvent.click(dialog.getAllByRole('button', { name: 'Xóa hội thoại này' })[0]);
+    fireEvent.click(
+      within(dialog.getByRole('group', { name: 'Xác nhận xóa hội thoại' })).getByRole('button', {
+        name: 'Xóa',
+      }),
+    );
+    await dialog.findByText('Đã xóa hội thoại.');
+    expect(dialog.queryByRole('button', { name: /^Chat 1,/ })).not.toBeInTheDocument();
+    expect(calls.some((c) => c.path === '/api/conversations/1')).toBe(true);
+    // Active Chat 1 was deleted -> main chat resets to welcome state
+    expect(screen.getByRole('heading', { name: 'Nói cùng Mate' })).toBeInTheDocument();
+
+    // 2. Select Chat 2 and delete it directly from Chat top header
+    fireEvent.click(dialog.getByRole('button', { name: /^Chat 2,/ }));
+    await screen.findByRole('heading', { name: 'Chat 2' });
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa hội thoại hiện tại' }));
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Xác nhận xóa hội thoại' })).getByRole('button', {
+        name: 'Xác nhận xóa',
+      }),
+    );
+    await screen.findByRole('heading', { name: 'Nói cùng Mate' });
+    expect(calls.some((c) => c.path === '/api/conversations/2')).toBe(true);
+
+    // 3. Delete ALL remaining chat history with confirmation (and verify 409 error recovery first)
+    openHistory();
+    const reopened = within(screen.getByRole('dialog', { name: 'Lịch sử hội thoại' }));
+    expect(reopened.getByRole('button', { name: /^Chat 3,/ })).toBeInTheDocument();
+
+    intercept = (path, opts) =>
+      path === '/api/conversations' && opts?.method === 'DELETE' ? json({}, 409) : undefined;
+    fireEvent.click(reopened.getByRole('button', { name: /Xóa toàn bộ lịch sử/ }));
+    fireEvent.click(
+      within(reopened.getByRole('group', { name: 'Xác nhận xóa toàn bộ lịch sử' })).getByRole(
+        'button',
+        { name: 'Xác nhận xóa tất cả' },
+      ),
+    );
+    await reopened.findByRole('alert');
+    expect(reopened.getByRole('button', { name: /^Chat 3,/ })).toBeInTheDocument();
+
+    intercept = null;
+    fireEvent.click(reopened.getByRole('button', { name: /Xóa toàn bộ lịch sử/ }));
+    fireEvent.click(
+      within(reopened.getByRole('group', { name: 'Xác nhận xóa toàn bộ lịch sử' })).getByRole(
+        'button',
+        { name: 'Xác nhận xóa tất cả' },
+      ),
+    );
+    await reopened.findByText('Đã xóa toàn bộ lịch sử hội thoại.');
+    expect(reopened.getByText('Chưa có hội thoại.')).toBeInTheDocument();
+    expect(reopened.queryByRole('button', { name: /Xóa toàn bộ lịch sử/ })).not.toBeInTheDocument();
   });
 });

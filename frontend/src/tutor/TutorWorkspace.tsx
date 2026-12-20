@@ -43,6 +43,8 @@ interface Props {
   onRetry: () => void;
   onLogout: () => Promise<void>;
   onOpenLanding?: () => void;
+  onDeleteConversation?: (conversationId: number) => Promise<void>;
+  onDeleteAllConversations?: () => Promise<void>;
 }
 
 export function TutorWorkspace(props: Props) {
@@ -131,6 +133,13 @@ export function TutorWorkspace(props: Props) {
       );
   }, [profileLevel, profileMinutes, profileGoal]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [mateVoiceActive, setMateVoiceActive] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
+  const [historyNotice, setHistoryNotice] = useState<{
+    kind: 'ok' | 'err';
+    text: string;
+  } | null>(null);
   const [draft, setDraft] = useState('');
   const [audioBusy, setAudioBusy] = useState(false);
   const [audioError, setAudioError] = useState('');
@@ -374,6 +383,9 @@ export function TutorWorkspace(props: Props) {
               ? '.workspace-mobile-toggle'
               : '[data-workspace-history]',
           );
+          setConfirmDeleteId(null);
+          setConfirmDeleteAll(false);
+          setHistoryNotice(null);
           setHistoryOpen(true);
         }}
         onLogout={props.onLogout}
@@ -428,6 +440,18 @@ export function TutorWorkspace(props: Props) {
                   capabilities={capabilities}
                   onCreated={props.onCreated}
                   onClose={props.onClose}
+                  onVoiceActive={setMateVoiceActive}
+                  onDelete={
+                    props.onDeleteConversation
+                      ? async (cid) => {
+                          await props.onDeleteConversation!(cid);
+                          if (courseLesson?.conversation.conversation_id === cid) {
+                            setCourseLesson(null);
+                          }
+                          setDraft('');
+                        }
+                      : undefined
+                  }
                   initialDraft={draft}
                   onDraftChange={setDraft}
                   welcome={
@@ -987,33 +1011,177 @@ export function TutorWorkspace(props: Props) {
             >
               Hội thoại mới <BieuTuong ten="plus" size={16} />
             </button>
-            <nav aria-label="Danh sách hội thoại">
-              {conversations.map((row) => (
+            {conversations.length > 0 &&
+              props.onDeleteAllConversations &&
+              (confirmDeleteAll ? (
+                <div
+                  className="history-confirm-box"
+                  role="group"
+                  aria-label="Xác nhận xóa toàn bộ lịch sử"
+                >
+                  <p>Xóa vĩnh viễn toàn bộ lịch sử hội thoại? Không thể hoàn tác.</p>
+                  <div className="history-confirm-actions">
+                    <button
+                      type="button"
+                      className="tutor-button danger-solid"
+                      disabled={busy}
+                      onClick={() => {
+                        setHistoryNotice(null);
+                        void props.onDeleteAllConversations!()
+                          .then(() => {
+                            setConfirmDeleteAll(false);
+                            setConfirmDeleteId(null);
+                            if (courseLesson) {
+                              setCourseLesson(null);
+                              if (view === 'course') setView('lesson');
+                            }
+                            setDraft('');
+                            setHistoryNotice({
+                              kind: 'ok',
+                              text: 'Đã xóa toàn bộ lịch sử hội thoại.',
+                            });
+                          })
+                          .catch((e: unknown) => {
+                            setConfirmDeleteAll(false);
+                            setHistoryNotice({
+                              kind: 'err',
+                              text:
+                                e instanceof Error ? e.message : 'Chưa xóa được toàn bộ lịch sử.',
+                            });
+                          });
+                      }}
+                    >
+                      Xác nhận xóa tất cả
+                    </button>
+                    <button
+                      type="button"
+                      className="tutor-button"
+                      disabled={busy}
+                      onClick={() => setConfirmDeleteAll(false)}
+                    >
+                      Hủy
+                    </button>
+                  </div>
+                </div>
+              ) : (
                 <button
-                  className={`history-item ${(selected?.conversation_id ?? props.draftIdentity) === row.conversation_id ? 'active' : ''}`}
-                  key={row.conversation_id}
-                  aria-current={
-                    (selected?.conversation_id ?? props.draftIdentity) === row.conversation_id
-                      ? 'page'
-                      : undefined
-                  }
-                  aria-label={`${row.title}, ${new Date(row.created_at).toLocaleDateString('vi-VN')}${row.status !== 'in_progress' ? ', Đã kết thúc' : ''}`}
+                  type="button"
+                  className="tutor-button danger-btn full-width history-clear-all"
+                  disabled={busy || mateVoiceActive || courseVoiceActive}
                   onClick={() => {
-                    setDraft('');
-                    props.onSelect(row);
-                    navigate('mate');
+                    setConfirmDeleteId(null);
+                    setHistoryNotice(null);
+                    setConfirmDeleteAll(true);
                   }}
                 >
-                  <BieuTuong ten="chat" size={18} />
-                  <span>
-                    {row.title}
-                    <small>
-                      {new Date(row.created_at).toLocaleDateString('vi-VN')}
-                      {row.status !== 'in_progress' ? ' · Đã kết thúc' : ''}
-                    </small>
-                  </span>
+                  <BieuTuong ten="trash" size={15} /> Xóa toàn bộ lịch sử
                 </button>
               ))}
+            {historyNotice && (
+              <p
+                className={`history-notice ${historyNotice.kind === 'err' ? 'error-text' : ''}`}
+                role={historyNotice.kind === 'err' ? 'alert' : 'status'}
+              >
+                {historyNotice.text}
+              </p>
+            )}
+            <nav aria-label="Danh sách hội thoại">
+              {conversations.map((row) => {
+                const isActive =
+                  (selected?.conversation_id ?? props.draftIdentity) === row.conversation_id;
+                const isConfirming = confirmDeleteId === row.conversation_id;
+                return (
+                  <div
+                    className={`history-row ${isActive ? 'active' : ''}`}
+                    key={row.conversation_id}
+                  >
+                    <button
+                      id={`history-conv-${row.conversation_id}`}
+                      className={`history-item ${isActive ? 'active' : ''}`}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={`${row.title}, ${new Date(row.created_at).toLocaleDateString('vi-VN')}${row.status !== 'in_progress' ? ', Đã kết thúc' : ''}`}
+                      onClick={() => {
+                        setDraft('');
+                        props.onSelect(row);
+                        navigate('mate');
+                      }}
+                    >
+                      <BieuTuong ten="chat" size={18} />
+                      <span>
+                        {row.title}
+                        <small>
+                          {new Date(row.created_at).toLocaleDateString('vi-VN')}
+                          {row.status !== 'in_progress' ? ' · Đã kết thúc' : ''}
+                        </small>
+                      </span>
+                    </button>
+                    {props.onDeleteConversation &&
+                      (isConfirming ? (
+                        <div
+                          className="history-row-confirm"
+                          role="group"
+                          aria-label="Xác nhận xóa hội thoại"
+                        >
+                          <button
+                            type="button"
+                            className="history-confirm-yes"
+                            disabled={busy}
+                            onClick={() => {
+                              setHistoryNotice(null);
+                              void props.onDeleteConversation!(row.conversation_id)
+                                .then(() => {
+                                  setConfirmDeleteId(null);
+                                  if (
+                                    courseLesson?.conversation.conversation_id ===
+                                    row.conversation_id
+                                  ) {
+                                    setCourseLesson(null);
+                                    if (view === 'course') setView('lesson');
+                                  }
+                                  if (isActive) setDraft('');
+                                  setHistoryNotice({ kind: 'ok', text: 'Đã xóa hội thoại.' });
+                                })
+                                .catch((e: unknown) => {
+                                  setConfirmDeleteId(null);
+                                  setHistoryNotice({
+                                    kind: 'err',
+                                    text:
+                                      e instanceof Error ? e.message : 'Chưa xóa được hội thoại.',
+                                  });
+                                });
+                            }}
+                          >
+                            Xóa
+                          </button>
+                          <button
+                            type="button"
+                            className="history-confirm-no"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteId(null)}
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          className="icon-button history-delete-btn"
+                          aria-label="Xóa hội thoại này"
+                          aria-describedby={`history-conv-${row.conversation_id}`}
+                          title={`Xóa: ${row.title}`}
+                          disabled={busy || ((mateVoiceActive || courseVoiceActive) && isActive)}
+                          onClick={() => {
+                            setConfirmDeleteAll(false);
+                            setHistoryNotice(null);
+                            setConfirmDeleteId(row.conversation_id);
+                          }}
+                        >
+                          <BieuTuong ten="trash" size={15} />
+                        </button>
+                      ))}
+                  </div>
+                );
+              })}
               {!conversations.length && <p className="muted">Chưa có hội thoại.</p>}
               {props.more && (
                 <button className="text-button" disabled={busy} onClick={props.onLoadMore}>

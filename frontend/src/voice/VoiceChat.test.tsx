@@ -550,4 +550,66 @@ describe('shared voice preferences in live dialogue', () => {
     expect(transport.instances[1].voiceId).toBe('Puck');
     expect(getSpeechPreferences()).toEqual(saved);
   });
+
+  it('hides the status banner during normal live states and updates voice-toggle border ring', async () => {
+    const onCaption = vi.fn();
+    const { container } = render(
+      <VoiceChat
+        identity={7}
+        disabled={false}
+        ensureIdentity={vi.fn().mockResolvedValue(7)}
+        provider="gemini"
+        audioOptions={null}
+        onActive={vi.fn()}
+        onSync={vi.fn()}
+        onCaption={onCaption}
+      />,
+    );
+    const toggle = screen.getByRole('button', { name: 'Bắt đầu thoại trực tiếp' });
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).toHaveAttribute('data-voice-ring', 'default');
+
+    let resolveStart!: () => void;
+    vi.mocked(liveVoices);
+    fireEvent.click(toggle);
+    await screen.findByText('Đang nghe');
+    const first = transport.instances[0];
+    const stopButton = screen.getByRole('button', { name: 'Kết thúc thoại' });
+
+    // Ready & waiting for learner speech -> red border ('silent'), no visible feedback panel
+    expect(stopButton).toHaveAttribute('data-voice-ring', 'silent');
+    expect(container.querySelector('.voice-feedback')).not.toBeInTheDocument();
+    expect(container.querySelector('.live-state')).toHaveClass('sr-only');
+
+    // Learner actively speaking -> green border ('speaking'), no visible feedback panel
+    act(() => {
+      first.events.state('user_speaking');
+      first.events.transcript('user', 'Hello Mate');
+    });
+    expect(stopButton).toHaveAttribute('data-voice-ring', 'speaking');
+    expect(container.querySelector('.voice-feedback')).not.toBeInTheDocument();
+
+    // Muting while user_speaking falls back from green to red ('silent' / not speaking)
+    fireEvent.click(screen.getByRole('button', { name: 'Tắt microphone' }));
+    expect(stopButton).toHaveAttribute('data-voice-ring', 'silent');
+    fireEvent.click(screen.getByRole('button', { name: 'Bật microphone' }));
+    expect(stopButton).toHaveAttribute('data-voice-ring', 'speaking');
+
+    // Preparing / thinking / Mate speaking -> default border ('default')
+    for (const preparing of [
+      'connecting',
+      'processing',
+      'assistant_speaking',
+      'reconnecting',
+    ] as const) {
+      act(() => first.events.state(preparing));
+      expect(stopButton).toHaveAttribute('data-voice-ring', 'default');
+      expect(container.querySelector('.voice-feedback')).not.toBeInTheDocument();
+    }
+
+    // Back to listening / interrupting -> red border ('silent')
+    act(() => first.events.state('interrupting'));
+    expect(stopButton).toHaveAttribute('data-voice-ring', 'silent');
+    void resolveStart;
+  });
 });

@@ -342,6 +342,17 @@ export function VoiceChat({
       if (mounted.current && token === epoch.current) moving(null);
     }
   }
+  const voiceRing: 'default' | 'silent' | 'speaking' =
+    !active || transition
+      ? 'default'
+      : state === 'user_speaking' && !muted
+        ? 'speaking'
+        : state === 'listening' || state === 'interrupting' || state === 'user_speaking'
+          ? 'silent'
+          : 'default';
+  const showFeedbackPanel = Boolean(
+    catalogError || unavailableVoice || error || notice || (active && caption && !onCaption),
+  );
   return (
     <div className="voice-session">
       <div className="voice-controls">
@@ -373,8 +384,17 @@ export function VoiceChat({
         <button
           type="button"
           className={`icon-button composer-icon voice-toggle ${active ? 'is-active' : ''}`}
+          data-voice-ring={voiceRing}
           aria-label={active || transition ? 'Kết thúc thoại' : 'Bắt đầu thoại trực tiếp'}
-          title={active || transition ? 'Kết thúc thoại' : 'Bắt đầu thoại trực tiếp'}
+          title={
+            active || transition
+              ? voiceRing === 'speaking'
+                ? 'Bạn đang nói · Nhấn để kết thúc thoại'
+                : voiceRing === 'silent'
+                  ? 'Đang chờ bạn nói · Nhấn để kết thúc thoại'
+                  : 'Đang chuẩn bị đối thoại · Nhấn để kết thúc thoại'
+              : 'Bắt đầu thoại trực tiếp'
+          }
           aria-pressed={active}
           disabled={
             transition === 'stopping' ||
@@ -402,19 +422,19 @@ export function VoiceChat({
           </button>
         )}
       </div>
-      {(active || transition || catalogError || error || notice || unavailableVoice) && (
+      {(active || transition || (state === 'error' && error)) && (
+        <span className="live-state sr-only" role="status">
+          {transition === 'switching'
+            ? 'Đang đổi giọng…'
+            : transition === 'stopping'
+              ? 'Đang kết thúc thoại…'
+              : transition === 'starting'
+                ? 'Đang chuẩn bị thoại…'
+                : labels[state]}
+        </span>
+      )}
+      {showFeedbackPanel && (
         <div className="voice-feedback">
-          {(active || transition || (state === 'error' && error)) && (
-            <span className="live-state" role="status">
-              {transition === 'switching'
-                ? 'Đang đổi giọng…'
-                : transition === 'stopping'
-                  ? 'Đang kết thúc thoại…'
-                  : transition === 'starting'
-                    ? 'Đang chuẩn bị thoại…'
-                    : labels[state]}
-            </span>
-          )}
           {catalogError && (
             <p className="error-text" role="alert">
               {catalogError}{' '}

@@ -159,6 +159,45 @@ export default function App() {
       if (current === generation.current) setBusy(false);
     }
   }
+  async function deleteConversation(conversationId: number) {
+    if (lock.current) throw new Error('Đang xử lý thao tác khác. Vui lòng chờ giây lát.');
+    const current = generation.current;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await api(`/conversations/${conversationId}`, 'DELETE');
+      if (current !== generation.current) return;
+      setConversations((old) => old.filter((item) => item.conversation_id !== conversationId));
+      if (selected?.conversation_id === conversationId || draftIdentity === conversationId) {
+        setSelected(null);
+        setDraftIdentity(null);
+        setWorkspace((n) => n + 1);
+      }
+    } finally {
+      lock.current = false;
+      if (current === generation.current) setBusy(false);
+    }
+  }
+  async function deleteAllConversations() {
+    if (lock.current) throw new Error('Đang xử lý thao tác khác. Vui lòng chờ giây lát.');
+    const current = generation.current;
+    lock.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      await api<{ deleted_count: number }>('/conversations', 'DELETE');
+      if (current !== generation.current) return;
+      setConversations([]);
+      setMore(false);
+      setSelected(null);
+      setDraftIdentity(null);
+      setWorkspace((n) => n + 1);
+    } finally {
+      lock.current = false;
+      if (current === generation.current) setBusy(false);
+    }
+  }
   async function logout() {
     if (lock.current) return;
     lock.current = true;
@@ -247,6 +286,8 @@ export default function App() {
             rows.map((row) => (row.conversation_id === closed.conversation_id ? closed : row)),
           );
         }}
+        onDeleteConversation={deleteConversation}
+        onDeleteAllConversations={deleteAllConversations}
       />
     </Suspense>
   );

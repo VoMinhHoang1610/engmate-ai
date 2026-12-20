@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, inspect, select, update
 
 from app.core.prompts import read_prompt
 from app.db.database import Record
@@ -706,3 +706,112 @@ class ConversationService(PersistenceService):
                     {"Status": "cancelled", "CompletedAt": now()},
                 )
             return {"status": "cancelled"}
+
+    def delete_one(self, user_id: int, identity: int) -> None:
+        """Delete one owned conversation and its dependent records atomically."""
+        with self.transaction(user_id) as repo:
+            conversation = owned(
+                repo, "Conversations", "ConversationId", identity, user_id
+            )
+            self._delete_conversations(repo, user_id, [conversation])
+
+    def delete_all(self, user_id: int) -> Record:
+        """Delete all owned conversations when none have pending replies."""
+        with self.transaction(user_id) as repo:
+            rows = repo.rows("Conversations", UserId=user_id)
+            return {"deleted_count": self._delete_conversations(repo, user_id, rows)}
+
+    def _delete_conversations(
+        self, repo: Repository, user_id: int, rows: list[Record]
+    ) -> int:
+        if not rows:
+            return 0
+        for row in rows:
+            cid = int(row["ConversationId"])
+            self.expire_pending(repo, user_id, cid)
+            if repo.rows("Messages", ConversationId=cid, Status="pending"):
+                raise HTTPException(409, "Wait for the pending reply before deleting.")
+        cids = [int(row["ConversationId"]) for row in rows]
+        sids = [int(row["StudySessionId"]) for row in rows]
+        schema = inspect(repo.connection)
+        has_progress = schema.has_table("engmate_learning_progress")
+        has_bindings = schema.has_table("engmate_learning_bindings")
+        has_receipts = schema.has_table("engmate_learning_receipts")
+        had_bindings = False
+        if has_progress or has_bindings:
+            from app.db import learning as learning_db
+
+            for chunk in (cids[i : i + 500] for i in range(0, len(cids), 500)):
+                if has_progress:
+                    repo.connection.execute(
+                        update(learning_db.progress)
+                        .where(
+                            learning_db.progress.c.UserId == user_id,
+                            learning_db.progress.c.ConversationId.in_(chunk),
+                        )
+                        .values(ConversationId=None)
+                    )
+                if has_bindings:
+                    res = repo.connection.execute(
+                        delete(learning_db.bindings).where(
+                            learning_db.bindings.c.UserId == user_id,
+                            learning_db.bindings.c.ConversationId.in_(chunk),
+                        )
+                    )
+                    had_bindings = had_bindings or bool(res.rowcount)
+            if had_bindings and has_receipts:
+                repo.connection.execute(
+                    delete(learning_db.receipts).where(
+                        learning_db.receipts.c.UserId == user_id,
+                        learning_db.receipts.c.Kind == "start",
+                    )
+                )
+
+        messages_table = self.db.models.table("Messages", repo.connection)
+        evals_table = self.db.models.table("AIEvaluations", repo.connection)
+        convs_table = self.db.models.table("Conversations", repo.connection)
+        sessions_table = self.db.models.table("StudySessions", repo.connection)
+
+        message_ids: list[int] = []
+        for chunk in (cids[i : i + 500] for i in range(0, len(cids), 500)):
+            found = repo.connection.execute(
+                select(messages_table.c.MessageId).where(
+                    messages_table.c.UserId == user_id,
+                    messages_table.c.ConversationId.in_(chunk),
+                )
+            ).all()
+            message_ids.extend(int(mid) for (mid,) in found)
+
+        for chunk in (
+            message_ids[i : i + 500] for i in range(0, len(message_ids), 500)
+        ):
+            repo.connection.execute(
+                delete(evals_table).where(
+                    evals_table.c.UserId == user_id,
+                    evals_table.c.MessageId.in_(chunk),
+                )
+            )
+
+        for chunk in (cids[i : i + 500] for i in range(0, len(cids), 500)):
+            repo.connection.execute(
+                delete(messages_table).where(
+                    messages_table.c.UserId == user_id,
+                    messages_table.c.ConversationId.in_(chunk),
+                )
+            )
+            repo.connection.execute(
+                delete(convs_table).where(
+                    convs_table.c.UserId == user_id,
+                    convs_table.c.ConversationId.in_(chunk),
+                )
+            )
+
+        for chunk in (sids[i : i + 500] for i in range(0, len(sids), 500)):
+            repo.connection.execute(
+                delete(sessions_table).where(
+                    sessions_table.c.UserId == user_id,
+                    sessions_table.c.StudySessionId.in_(chunk),
+                    sessions_table.c.ActivityType == "conversation",
+                )
+            )
+        return len(cids)

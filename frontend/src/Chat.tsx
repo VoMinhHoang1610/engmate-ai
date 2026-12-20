@@ -84,6 +84,7 @@ export function Chat({
   startVoiceRequest = 0,
   onLearningSync,
   onVoiceActive,
+  onDelete,
   recognitionLanguage = 'vi',
 }: {
   initialDraft?: string;
@@ -93,6 +94,7 @@ export function Chat({
   startVoiceRequest?: number;
   onLearningSync?: () => void;
   onVoiceActive?: (active: boolean) => void;
+  onDelete?: (conversationId: number) => Promise<void>;
   recognitionLanguage?: 'en' | 'vi';
   conversation: Conversation | null;
   capabilities: Capabilities | null;
@@ -134,6 +136,7 @@ export function Chat({
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [manualVoiceRequest, setManualVoiceRequest] = useState(0);
   const [voiceReady, setVoiceReady] = useState(false);
+  const [confirmDeleteChat, setConfirmDeleteChat] = useState(false);
   const orbMuted = voiceMuted && voiceState !== 'assistant_speaking';
   const [streaming, setStreaming] = useState(false);
   const activeResponse = useRef<number | null>(null);
@@ -566,6 +569,45 @@ export function Chat({
             Kết thúc hội thoại
           </button>
         )}
+        {identity &&
+          onDelete &&
+          (confirmDeleteChat ? (
+            <div className="chat-top-confirm" role="group" aria-label="Xác nhận xóa hội thoại">
+              <button
+                type="button"
+                className="history-confirm-yes"
+                disabled={busy || pending || recording.active || voiceActive}
+                onClick={() => {
+                  setError('');
+                  void onDelete(identity).catch((e: unknown) => {
+                    setConfirmDeleteChat(false);
+                    setError(e instanceof Error ? e.message : 'Chưa xóa được hội thoại.');
+                  });
+                }}
+              >
+                Xác nhận xóa
+              </button>
+              <button
+                type="button"
+                className="history-confirm-no"
+                disabled={busy}
+                onClick={() => setConfirmDeleteChat(false)}
+              >
+                Hủy
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="icon-button chat-delete-button"
+              aria-label="Xóa hội thoại hiện tại"
+              title="Xóa hội thoại hiện tại"
+              disabled={busy || pending || recording.active || voiceActive}
+              onClick={() => setConfirmDeleteChat(true)}
+            >
+              <BieuTuong ten="trash" size={17} />
+            </button>
+          ))}
       </header>
       {voiceActive && (
         <aside className="tutor-live-teacher">
