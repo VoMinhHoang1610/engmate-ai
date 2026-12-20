@@ -295,9 +295,10 @@ async def test_ticket_route_requires_auth_owned_open_conversation_and_mode() -> 
             await client.post(path, headers={"Origin": "https://evil.test"})
         ).status_code == 403
         assert (await client.post(path.replace("en", "xx"))).status_code == 422
-        result = await client.post(path)
-        assert result.status_code == 200
-        assert "private-test-key" not in result.text
+        for origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
+            result = await client.post(path, headers={"Origin": origin})
+            assert result.status_code == 200
+            assert "private-test-key" not in result.text
         service.detail.assert_called_with(1, 7)
 
 

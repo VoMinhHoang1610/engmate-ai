@@ -13,7 +13,16 @@ from fastapi import HTTPException
 
 from app.core.config import Settings
 from app.core.voice_timing import VoiceTimings
-from app.schemas.speech import SpeechLanguage, SpeechVoice, STTResponse, TTSRequest
+from app.schemas.speech import (
+    PronunciationLanguage,
+    PronunciationPhone,
+    PronunciationResponse,
+    PronunciationWord,
+    SpeechLanguage,
+    SpeechVoice,
+    STTResponse,
+    TTSRequest,
+)
 
 MAX_AUDIO = 8 * 1024 * 1024
 # Blaze often finishes a short sentence in under a second. Fast polling removes
@@ -120,7 +129,11 @@ class SpeechService:
                     else (
                         "stt"
                         if path == "/v1/stt/execute"
-                        else "catalog" if path == "/v1/tts/options" else "other"
+                        else (
+                            "pronunciation"
+                            if path == "/v1/audio/pronunciation_scores"
+                            else "catalog" if path == "/v1/tts/options" else "other"
+                        )
                     )
                 )
             )
@@ -138,6 +151,10 @@ class SpeechService:
                         operation,
                         response.status_code,
                     )
+                if operation == "stt" and response.status_code in (401, 403):
+                    raise HTTPException(502, "Blaze STT authorization rejected.")
+                if operation == "stt" and response.status_code == 402:
+                    raise HTTPException(502, "Blaze STT payment required.")
                 if response.status_code == 429:
                     raise HTTPException(503, TTS_RATE_LIMIT_DETAIL)
                 if response.status_code >= 300:
@@ -307,11 +324,9 @@ class SpeechService:
             logger.warning("speech_failure operation=tts_job reason=timeout")
             raise HTTPException(504, "Blaze TTS job timed out.") from exc
 
-    async def transcribe(
-        self, content: bytes, content_type: str, language: SpeechLanguage
-    ) -> STTResponse:
-        """Send a bounded audio file and extract the documented transcript."""
-        timing = VoiceTimings()
+    @staticmethod
+    def validate_audio_upload(content: bytes, content_type: str) -> tuple[str, str]:
+        """Validate audio size and MIME type before calling Blaze."""
         if not content:
             raise HTTPException(422, "Audio file is empty.")
         if len(content) > MAX_AUDIO:
@@ -320,6 +335,14 @@ class SpeechService:
         extension = AUDIO_TYPES.get(mime)
         if extension is None:
             raise HTTPException(422, "Unsupported audio format.")
+        return mime, extension
+
+    async def transcribe(
+        self, content: bytes, content_type: str, language: SpeechLanguage
+    ) -> STTResponse:
+        """Send a bounded audio file and extract the documented transcript."""
+        timing = VoiceTimings()
+        mime, extension = self.validate_audio_upload(content, content_type)
         async with self.client() as client:
             data = self.object(
                 await self.request(
@@ -342,3 +365,111 @@ class SpeechService:
             raise HTTPException(502, "Invalid Blaze STT transcript.")
         timing.mark("stt_final")
         return STTResponse(text=text, language=language)
+
+    async def score_pronunciation(
+        self,
+        content: bytes,
+        content_type: str,
+        text: str,
+        language: PronunciationLanguage = "en-US",
+        strictness: float = 0.3,
+        denoise: bool = False,
+    ) -> PronunciationResponse:
+        """Score recorded speech against reference text via Blaze."""
+        timing = VoiceTimings()
+        mime, extension = self.validate_audio_upload(content, content_type)
+        reference = text.strip()
+        if not reference or len(reference) > 500:
+            raise HTTPException(422, "Reference text must be between 1 and 500 chars.")
+        if not 0.0 <= strictness <= 1.0:
+            raise HTTPException(422, "Strictness must be between 0 and 1.")
+        async with self.client() as client:
+            data = self.object(
+                await self.request(
+                    client,
+                    "POST",
+                    "/v1/audio/pronunciation_scores",
+                    files={"file": (f"recording.{extension}", content, mime)},
+                    data={
+                        "text": reference,
+                        "model": self.settings.blaze_pronunciation_model,
+                        "language": language,
+                        "strictness": f"{strictness:.1f}",
+                        "denoise": "true" if denoise else "false",
+                    },
+                )
+            )
+        ok = data.get("ok")
+        retake = bool(data.get("retake", False))
+        raw_score = data.get("score")
+        if not isinstance(ok, bool):
+            raise HTTPException(502, "Invalid Blaze pronunciation result.")
+        if raw_score is not None and not isinstance(raw_score, int | float):
+            raise HTTPException(502, "Invalid Blaze pronunciation score.")
+        if ok and not retake and raw_score is None:
+            raise HTTPException(502, "Missing Blaze pronunciation score.")
+        words = _parse_pronunciation_words(data.get("words"))
+        raw_feedback = data.get("feedback")
+        feedback = (
+            [item for item in raw_feedback if isinstance(item, str) and item.strip()]
+            if isinstance(raw_feedback, list)
+            else []
+        )
+        recognized = data.get("recognized_phones")
+        message = data.get("message")
+        timing.mark("pronunciation_scored")
+        return PronunciationResponse(
+            ok=ok,
+            retake=retake,
+            score=float(raw_score) if raw_score is not None else None,
+            language=language,
+            message=message if isinstance(message, str) else None,
+            recognized_phones=recognized if isinstance(recognized, str) else None,
+            feedback=feedback,
+            words=words,
+        )
+
+
+def _parse_pronunciation_words(raw_words: Any) -> list[PronunciationWord]:
+    """Validate optional word/phoneme breakdowns without trusting upstream types."""
+    if not isinstance(raw_words, list):
+        return []
+    words: list[PronunciationWord] = []
+    for item in raw_words:
+        if not isinstance(item, dict):
+            continue
+        word_text = item.get("text")
+        word_score = item.get("score")
+        if not isinstance(word_text, str) or not isinstance(word_score, int | float):
+            continue
+        phones: list[PronunciationPhone] = []
+        raw_phones = item.get("phones")
+        if isinstance(raw_phones, list):
+            for phone in raw_phones:
+                if not isinstance(phone, dict):
+                    continue
+                symbol = phone.get("phone")
+                phone_score = phone.get("score")
+                if not isinstance(symbol, str) or not isinstance(
+                    phone_score, int | float
+                ):
+                    continue
+                start_ms = phone.get("start_ms")
+                end_ms = phone.get("end_ms")
+                phones.append(
+                    PronunciationPhone(
+                        phone=symbol,
+                        score=float(phone_score),
+                        deleted=bool(phone.get("deleted", False)),
+                        start_ms=start_ms if isinstance(start_ms, int) else None,
+                        end_ms=end_ms if isinstance(end_ms, int) else None,
+                    )
+                )
+        words.append(
+            PronunciationWord(
+                text=word_text,
+                score=float(word_score),
+                phones=phones,
+            )
+        )
+    return words

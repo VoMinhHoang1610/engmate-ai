@@ -7,6 +7,7 @@ from typing import Annotated, Any, TypeVar
 from fastapi import (
     APIRouter,
     Depends,
+    Form,
     HTTPException,
     Query,
     Request,
@@ -15,7 +16,14 @@ from fastapi import (
 )
 
 from app.api.chat_routes import Auth
-from app.schemas.speech import SpeechLanguage, SpeechVoice, STTResponse, TTSRequest
+from app.schemas.speech import (
+    PronunciationLanguage,
+    PronunciationResponse,
+    SpeechLanguage,
+    SpeechVoice,
+    STTResponse,
+    TTSRequest,
+)
 from app.services.speech import MAX_AUDIO, SpeechService
 
 router = APIRouter(prefix="/api/speech", tags=["speech"])
@@ -117,6 +125,34 @@ async def stt(
         content = await file.read(MAX_AUDIO + 1)
         return await connected_job(
             request, service.transcribe(content, file.content_type or "", language)
+        )
+    finally:
+        await file.close()
+
+
+@router.post("/pronunciation", response_model=PronunciationResponse)
+async def pronunciation(
+    file: UploadFile,
+    text: Annotated[str, Form(min_length=1, max_length=500)],
+    service: BoundedSpeech,
+    request: Request,
+    language: Annotated[PronunciationLanguage, Form()] = "en-US",
+    strictness: Annotated[float, Form(ge=0.0, le=1.0)] = 0.3,
+    denoise: Annotated[bool, Form()] = False,
+) -> PronunciationResponse:
+    """Score pronunciation of recorded speech against reference text via Blaze."""
+    try:
+        content = await file.read(MAX_AUDIO + 1)
+        return await connected_job(
+            request,
+            service.score_pronunciation(
+                content,
+                file.content_type or "",
+                text,
+                language=language,
+                strictness=strictness,
+                denoise=denoise,
+            ),
         )
     finally:
         await file.close()

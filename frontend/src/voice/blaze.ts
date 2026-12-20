@@ -22,11 +22,62 @@ interface BlazeVoiceOptions {
 
 const SAMPLE_RATE = 16000;
 const FRAME_MS = 100;
-const START_FRAMES = 2;
-const SILENCE_FRAMES = 9;
+const START_FRAMES = 3;
+const SILENCE_FRAMES = 8;
 const MAX_FRAMES = 300;
 const PRE_ROLL_FRAMES = 3;
-const RMS_THRESHOLD = 0.018;
+const RMS_THRESHOLD = 0.026;
+const HIGHPASS_HZ = 150;
+const LOWPASS_HZ = 3800;
+const MIN_ZCR = 0.015;
+const MAX_ZCR = 0.34;
+const TAIL_OPEN_SECONDS = 1.8; // Re-open mic during roughly the last ~5 spoken words.
+const INITIAL_NOISE_FLOOR = 0.008;
+const MIN_NOISE_FLOOR = 0.005;
+const MAX_NOISE_FLOOR = 0.09;
+const NOISE_ALPHA = 0.08;
+const NOISE_MULTIPLIER = 3.0;
+
+function zeroCrossingRate(frame: Int16Array): number {
+  let crossings = 0;
+  for (let i = 1; i < frame.length; i++) {
+    const prev = frame[i - 1];
+    const curr = frame[i];
+    if ((prev >= 0 && curr < 0) || (prev < 0 && curr >= 0)) crossings++;
+  }
+  return crossings / frame.length;
+}
+
+async function sttFailure(response: Response, signal: AbortSignal): Promise<Error> {
+  let detail: unknown;
+  try {
+    const body = await readJSON<{ detail?: unknown }>(response, signal, 2000);
+    detail = body?.detail;
+  } catch (error) {
+    if (signal.aborted) throw error;
+  }
+  const details: Record<number, string> = {
+    401: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.',
+    403: 'Địa chỉ ứng dụng chưa được backend cho phép gửi âm thanh.',
+    413: 'Bản ghi quá lớn. Hãy nói một đoạn ngắn hơn.',
+    422: 'Không nhận được bản ghi hợp lệ. Hãy nói lại vào micro.',
+    429: 'Dịch vụ đang xử lý một lượt âm thanh khác. Hãy chờ rồi thử lại.',
+    503: 'Blaze chưa chuyển được lời nói thành chữ vì dịch vụ đang tạm thời chưa sẵn sàng.',
+    504: 'Blaze phản hồi quá lâu. Hãy nói lại hoặc nhập tin nhắn.',
+  };
+  if (detail === 'Blaze STT authorization rejected.')
+    return new Error('Blaze từ chối xác thực nhận giọng. Hãy kiểm tra API key và quyền STT.');
+  if (detail === 'Blaze STT payment required.')
+    return new Error('Blaze yêu cầu thanh toán để nhận giọng. Hãy kiểm tra tài khoản Blaze.');
+  if (detail === 'Blaze speech quota or rate limit reached.')
+    return new Error('Blaze đã chạm giới hạn lượt hoặc credit. Hãy kiểm tra hạn mức Blaze.');
+  if (detail === 'Blaze speech is not configured.')
+    return new Error('Backend chưa có khóa Blaze để nhận giọng.');
+  return new Error(
+    details[response.status] ??
+      'Blaze chưa chuyển được lời nói thành chữ. Hãy thử lại hoặc nhập tin nhắn.',
+  );
+}
 
 function wav(frames: Int16Array[]): Blob {
   const length = frames.reduce((total, frame) => total + frame.length, 0);
@@ -61,6 +112,8 @@ export class BlazeVoiceSession {
   private context: AudioContext | null = null;
   private stopInputMeter: (() => void) | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
+  private filter: BiquadFilterNode | null = null;
+  private lowpass: BiquadFilterNode | null = null;
   private capture: AudioWorkletNode | null = null;
   private microphone: MediaStream | null = null;
   private controller: AbortController | null = null;
@@ -76,9 +129,12 @@ export class BlazeVoiceSession {
   private frames: Int16Array[] = [];
   private voiced = 0;
   private silence = 0;
+  private noiseFloor = INITIAL_NOISE_FLOOR;
   private lastVoicedAt = 0;
   private trace: VoiceLatencyTrace | null = null;
   private recognition: RealtimeSTT | null = null;
+  private activeAudio: HTMLAudioElement | null = null;
+  private queuedChunks = 0;
   private delivery: { id: number; heard: number } | null = null;
 
   private recordPlayback(delivery: { id: number; heard: number }): Promise<void> {
@@ -87,9 +143,9 @@ export class BlazeVoiceSession {
     });
   }
   private state: VoiceState = 'idle';
-  private readonly speaker: string;
-  private readonly speechLanguage: 'en' | 'vi';
-  private readonly gender: VoiceGender | null;
+  private speaker: string;
+  private speechLanguage: 'en' | 'vi';
+  private gender: VoiceGender | null;
 
   constructor(
     private readonly identity: number,
@@ -150,16 +206,28 @@ export class BlazeVoiceSession {
           this.events.level?.(this.muted ? 0 : level, 'input'),
         );
       this.capture = new AudioWorkletNode(context, 'engmate-pcm');
-      this.source.connect(this.capture);
+      if (typeof context.createBiquadFilter === 'function') {
+        const highpass = context.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.value = HIGHPASS_HZ;
+        highpass.Q.value = 0.707;
+        const lowpass = context.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = LOWPASS_HZ;
+        lowpass.Q.value = 0.707;
+        this.filter = highpass;
+        this.lowpass = lowpass;
+        this.source.connect(highpass);
+        highpass.connect(lowpass);
+        lowpass.connect(this.capture);
+      } else {
+        this.source.connect(this.capture);
+      }
       this.capture.connect(context.destination);
       this.capture.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
         if (this.ended || generation !== this.generation || this.muted) return;
         this.receive(new Int16Array(event.data));
       };
-      this.timer = setTimeout(
-        () => void this.fail('Phiên thoại đã đủ 10 phút. Hãy bắt đầu phiên mới.'),
-        600_000,
-      );
       this.status('listening');
       if (this.options.opening) {
         const opening = new AbortController();
@@ -195,12 +263,35 @@ export class BlazeVoiceSession {
     }
   }
 
+  private isBlockedByAssistantSpeech(): boolean {
+    if (this.state !== 'assistant_speaking' || !this.activeAudio) return false;
+    const { duration, currentTime } = this.activeAudio;
+    if (!Number.isFinite(duration) || duration <= 0) return false;
+    if (this.queuedChunks > 1) return true;
+    return duration - currentTime > TAIL_OPEN_SECONDS;
+  }
+
   private receive(frame: Int16Array): void {
     if (frame.length !== (SAMPLE_RATE * FRAME_MS) / 1000) return;
+    if (!this.frames.length && this.isBlockedByAssistantSpeech()) {
+      this.voiced = 0;
+      this.preRoll = [];
+      return;
+    }
     const rms = Math.sqrt(
       frame.reduce((sum, sample) => sum + (sample / 32768) ** 2, 0) / frame.length,
     );
-    const speaking = rms >= RMS_THRESHOLD;
+    const zcr = zeroCrossingRate(frame);
+    const speechBand = zcr >= MIN_ZCR && zcr <= MAX_ZCR;
+    const threshold = Math.max(RMS_THRESHOLD, this.noiseFloor * NOISE_MULTIPLIER);
+    const speaking = rms >= threshold && speechBand;
+    if (!speaking || (this.frames.length > 0 && rms < Math.max(0.04, this.noiseFloor * 1.8))) {
+      const alpha = speaking ? NOISE_ALPHA * 0.5 : NOISE_ALPHA;
+      this.noiseFloor = Math.min(
+        MAX_NOISE_FLOOR,
+        Math.max(MIN_NOISE_FLOOR, this.noiseFloor * (1 - alpha) + rms * alpha),
+      );
+    }
     if (speaking) this.lastVoicedAt = performance.now();
     if (!this.frames.length) {
       this.preRoll.push(frame);
@@ -235,12 +326,38 @@ export class BlazeVoiceSession {
     if (this.ended) return;
     this.silence = speaking ? 0 : this.silence + 1;
     if (this.silence < SILENCE_FRAMES && this.frames.length < MAX_FRAMES) return;
+    this.flushCapturedTurn(this.silence >= SILENCE_FRAMES ? 'silence' : 'max_duration');
+  }
+
+  /** Switch the voice for subsequent replies without interrupting the current sentence. */
+  setVoice(
+    voiceId: string,
+    options?: {
+      voiceLanguage?: 'en' | 'vi';
+      voiceGender?: VoiceGender | null;
+    },
+  ): void {
+    this.speaker = voiceId;
+    this.speechLanguage =
+      options?.voiceLanguage ??
+      (/^(HN|SG)-/.test(voiceId) ? 'vi' : /^(UK|US)-/.test(voiceId) ? 'en' : this.speechLanguage);
+    this.gender = voiceGender(voiceId, options?.voiceGender);
+  }
+
+  /** Allow the learner to finalize the active spoken turn immediately in noisy places. */
+  commitTurn(): boolean {
+    if (this.ended || !this.frames.length) return false;
+    this.flushCapturedTurn('silence');
+    return true;
+  }
+
+  private flushCapturedTurn(reason: 'silence' | 'max_duration'): void {
     const frames = this.frames;
     const recognition = this.recognition;
     this.recognition = null;
     const trace = new VoiceLatencyTrace(
       this.lastVoicedAt,
-      this.silence >= SILENCE_FRAMES ? 'silence' : 'max_duration',
+      reason,
       this.options.sttMode ?? 'batch',
       recognition?.traceId,
     );
@@ -306,7 +423,14 @@ export class BlazeVoiceSession {
           if (!live() || (error instanceof DOMException && error.name === 'AbortError')) return;
           // Realtime STT is an optimization, not a dependency. Re-transcribe the
           // captured PCM with the batch endpoint before ending the turn.
-          transcript = await this.transcribe(recording, controller.signal, trace);
+          try {
+            transcript = await this.transcribe(recording, controller.signal, trace);
+          } catch (batchError) {
+            if (!live()) return;
+            if (error instanceof Error && batchError instanceof Error)
+              throw new Error(`${batchError.message} Nhận giọng trực tiếp: ${error.message}`);
+            throw batchError;
+          }
         }
       } else {
         transcript = await this.transcribe(recording, controller.signal, trace);
@@ -382,7 +506,7 @@ export class BlazeVoiceSession {
             if (chunks.length) trace.mark('first_phrase');
             // Start paid TTS preparation before React re-renders the growing caption.
             queue.push(chunks);
-            this.events.transcript('assistant', text);
+            this.events.transcript('assistant', text.replace(/\s*\[END_CALL\]\s*$/i, ''));
           }
         },
         trace.id,
@@ -403,7 +527,9 @@ export class BlazeVoiceSession {
         throw new Error(
           'Gemini chưa hoàn tất câu trả lời. Hãy kiểm tra hội thoại trước khi thử lại.',
         );
-      this.events.transcript('assistant', result.reply.content);
+      const shouldEndCall = /\[END_CALL\]/i.test(result.reply.content);
+      const visibleReply = result.reply.content.replace(/\s*\[END_CALL\]\s*/gi, '').trim();
+      this.events.transcript('assistant', visibleReply);
       delivery.id = result.reply.message_id;
       this.delivery = delivery;
       this.events.sync();
@@ -418,6 +544,10 @@ export class BlazeVoiceSession {
         if (!live()) return;
         this.delivery = null;
         trace.finish('completed');
+        if (shouldEndCall && this.events.endCall) {
+          this.events.endCall();
+          return;
+        }
         this.status('listening');
       }
     } catch (error) {
@@ -456,10 +586,7 @@ export class BlazeVoiceSession {
       { method: 'POST', body: form, signal },
     );
     if (signal.aborted) throw new DOMException('Speech turn cancelled', 'AbortError');
-    if (!response.ok)
-      throw new Error(
-        'Blaze chưa chuyển được lời nói thành chữ. Kiểm tra dịch vụ giọng nói và thử lại.',
-      );
+    if (!response.ok) throw await sttFailure(response, signal);
     const data: unknown = await readJSON(response, signal);
     if (!data || typeof data !== 'object' || !('text' in data) || typeof data.text !== 'string')
       throw new Error('Bản chép lời Blaze không hợp lệ.');
@@ -503,6 +630,8 @@ export class BlazeVoiceSession {
     // Keep one speaker/model language for the whole call, including bilingual phrases.
     // Content detection used to switch to a different person between streamed chunks.
     trace?.mark('tts_requested');
+    this.queuedChunks++;
+    let queued = true;
     const timeout = new AbortController();
     const deadline = setTimeout(() => timeout.abort(), 95000);
     try {
@@ -520,7 +649,11 @@ export class BlazeVoiceSession {
           }),
         },
       );
-      if (signal.aborted) return null;
+      if (signal.aborted) {
+        this.queuedChunks = Math.max(0, this.queuedChunks - 1);
+        queued = false;
+        return null;
+      }
       trace?.mark('tts_headers');
       if (!response.ok)
         throw new Error(
@@ -533,7 +666,11 @@ export class BlazeVoiceSession {
       try {
         while (true) {
           const part = await reader.read();
-          if (signal.aborted) return null;
+          if (signal.aborted) {
+            this.queuedChunks = Math.max(0, this.queuedChunks - 1);
+            queued = false;
+            return null;
+          }
           if (part.done) break;
           if (part.value.length) trace?.mark('tts_first_byte');
           bytes += part.value.length;
@@ -545,13 +682,19 @@ export class BlazeVoiceSession {
         reader.releaseLock();
       }
       const blob = new Blob(parts, { type: response.headers.get('Content-Type') ?? '' });
-      if (signal.aborted) return null;
+      if (signal.aborted) {
+        this.queuedChunks = Math.max(0, this.queuedChunks - 1);
+        queued = false;
+        return null;
+      }
       if (!blob.size || !blob.type.startsWith('audio/'))
         throw new Error('Âm thanh Blaze không hợp lệ.');
       trace?.mark('audio_ready');
+      queued = false;
       return blob;
     } finally {
       clearTimeout(deadline);
+      if (queued) this.queuedChunks = Math.max(0, this.queuedChunks - 1);
     }
   }
 
@@ -563,6 +706,7 @@ export class BlazeVoiceSession {
     if (signal.aborted) return;
     const url = URL.createObjectURL(blob);
     const player = new Audio(url);
+    this.activeAudio = player;
     let stopMeter: (() => void) | undefined;
     let visualSource: MediaElementAudioSourceNode | undefined;
     if (this.events.level && this.context?.createMediaElementSource) {
@@ -618,6 +762,8 @@ export class BlazeVoiceSession {
         }
       });
     } finally {
+      if (this.activeAudio === player) this.activeAudio = null;
+      this.queuedChunks = Math.max(0, this.queuedChunks - 1);
       stopMeter?.();
       visualSource?.disconnect();
       player.pause();
@@ -649,8 +795,10 @@ export class BlazeVoiceSession {
     this.capture?.port.close();
     this.stopInputMeter?.();
     this.stopInputMeter = null;
+    this.filter?.disconnect();
+    this.lowpass?.disconnect();
     this.source?.disconnect();
-    this.capture = this.source = null;
+    this.filter = this.lowpass = this.capture = this.source = null;
     this.microphone?.getTracks().forEach((track) => {
       track.onended = null;
       track.stop();

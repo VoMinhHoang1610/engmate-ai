@@ -13,8 +13,8 @@ from fastapi import HTTPException
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import func, select
 
-from app.core.prompts import read_prompt
-from app.db.database import Record
+from app.core.prompts import read_prompt, tutor_coaching
+from app.db.database import Database, Record
 from app.db.repository import Repository
 from app.llm.base import ContextMessage, LLMClient
 from app.schemas.ai import Level
@@ -28,9 +28,10 @@ from app.services.common import (
     require_open,
     start_session,
 )
+from app.services.memory import LearnerMemoryService
 from app.services.voice_identity import voice_instructions
 
-PROMPT_VERSION = "persona.v6"
+PROMPT_VERSION = "persona.v9"
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / f"{PROMPT_VERSION}.txt"
 TEXT_CONTEXT_MESSAGES = 20
 VOICE_CONTEXT_MESSAGES = 12
@@ -52,6 +53,41 @@ class PendingTurn:
 
 class ConversationService(PersistenceService):
     """Store roleplay context and prevent duplicate or overlapping turns."""
+
+    def __init__(
+        self, database: Database, memory: LearnerMemoryService | None = None
+    ) -> None:
+        """Reuse one memory service per database settings unless injected."""
+        super().__init__(database)
+        self.memory = (
+            memory
+            if memory is not None
+            else LearnerMemoryService(database.settings.memory_storage_dir)
+        )
+        self._memory_tasks: set[asyncio.Task[bool]] = set()
+
+    def schedule_memory_update(
+        self,
+        user_id: int,
+        user_message: str,
+        assistant_reply: str,
+        client: LLMClient,
+    ) -> None:
+        """Extract durable learner facts in the background without adding latency."""
+        if self.db.settings.llm_provider == "mock":
+            return
+        if len(user_message.strip()) < 6 or len(assistant_reply.strip()) < 6:
+            return
+        try:
+            task = asyncio.create_task(
+                self.memory.extract_and_merge(
+                    user_id, user_message, assistant_reply, client
+                )
+            )
+        except RuntimeError:
+            return
+        self._memory_tasks.add(task)
+        task.add_done_callback(self._memory_tasks.discard)
 
     def context(
         self,
@@ -132,7 +168,10 @@ class ConversationService(PersistenceService):
 
                 prompt += learning_context(repo, user_id, identity)
             return (
-                prompt + f"\nLearner level: {conversation['CefrLevel']}",
+                prompt
+                + tutor_coaching()
+                + self.memory.prompt_block(user_id)
+                + f"\nLearner level: {conversation['CefrLevel']}",
                 self.context(repo, identity, voice=True),
             )
 
@@ -417,6 +456,8 @@ class ConversationService(PersistenceService):
                 prompt += learning_context(repo, user_id, identity, data.message)
             if data.voice:
                 prompt += voice_instructions(data.voice_gender)
+            prompt += tutor_coaching(speech_transcript=data.voice)
+            prompt += self.memory.prompt_block(user_id)
             level = cast(Level, conversation["CefrLevel"])
             return PendingTurn(message, assistant, evaluation, prompt, level, history)
 
@@ -503,7 +544,7 @@ class ConversationService(PersistenceService):
                 504 if isinstance(error, TimeoutError) else 502,
                 "AI reply is temporarily unavailable.",
             ) from None
-        return await run_in_threadpool(
+        result = await run_in_threadpool(
             self.finalize,
             user_id,
             turn,
@@ -511,6 +552,8 @@ class ConversationService(PersistenceService):
             reply,
             int((perf_counter() - started) * 1000),
         )
+        self.schedule_memory_update(user_id, data.message, reply, client)
+        return result
 
     async def stream_turn(
         self, user_id: int, turn: PendingTurn | Record, client: LLMClient
@@ -549,6 +592,9 @@ class ConversationService(PersistenceService):
                 int((perf_counter() - started) * 1000),
             )
             finalized = True
+            self.schedule_memory_update(
+                user_id, turn.message["Content"], output, client
+            )
             yield {"type": "done", "response_id": response_id, "turn": result}
         except (asyncio.CancelledError, GeneratorExit):
             raise

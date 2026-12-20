@@ -9,6 +9,7 @@ import {
 import { Logo } from './components/Logo';
 import { LinhThu } from './components/LinhThu';
 import { BieuTuong } from './components/BieuTuong';
+import { GalaxyBackdrop } from './components/GalaxyBackdrop';
 import './auth-restored.css';
 import { readReducedMotion } from './settings/motion';
 import { Eye, EyeOff } from 'lucide-react';
@@ -26,10 +27,8 @@ function skipIntro() {
 
 export function AuthForm({
   initialRegister = false,
-  onOpenLanding,
 }: {
   initialRegister?: boolean;
-  onOpenLanding?: () => void;
 } = {}) {
   const [register, setRegister] = useState(initialRegister);
   const [identifier, setIdentifier] = useState('');
@@ -42,7 +41,7 @@ export function AuthForm({
   const [busy, setBusy] = useState(false);
   const [googleLink, setGoogleLink] = useState<GoogleLinkRequired | null>(null);
   const [intro, setIntro] = useState<'jump' | 'greet' | 'morph' | 'ready'>(() =>
-    skipIntro() || onOpenLanding ? 'ready' : 'jump',
+    skipIntro() ? 'ready' : 'jump',
   );
   const [direction, setDirection] = useState('forward');
   const lock = useRef(false);
@@ -52,7 +51,7 @@ export function AuthForm({
   }, [initialRegister]);
 
   useEffect(() => {
-    if (skipIntro() || onOpenLanding) return;
+    if (skipIntro()) return;
     const finish = () => {
       setIntro('ready');
       try {
@@ -78,7 +77,7 @@ export function AuthForm({
       timers.forEach(clearTimeout);
       media?.removeEventListener('change', stop);
     };
-  }, [onOpenLanding]);
+  }, []);
 
   function changeMode(next: boolean) {
     if (busy || intro !== 'ready' || next === register) return;
@@ -164,25 +163,11 @@ export function AuthForm({
     <div
       className={`auth-page tutor-auth auth-minimal auth-mode-${register ? 'dang-ky' : 'dang-nhap'}${register ? ' is-register' : ''} auth-intro-${intro}`}
     >
+      <GalaxyBackdrop />
       <header className="auth-header">
-        <a
-          className="auth-brand"
-          href="#dang-nhap"
-          aria-label="EngMate AI"
-          onClick={(e) => {
-            if (onOpenLanding) {
-              e.preventDefault();
-              onOpenLanding();
-            }
-          }}
-        >
+        <a className="auth-brand" href="#dang-nhap" aria-label="EngMate AI">
           <Logo />
         </a>
-        {onOpenLanding && (
-          <button type="button" className="auth-back-landing-btn" onClick={onOpenLanding}>
-            <span>← Trang chủ</span>
-          </button>
-        )}
       </header>
 
       <main id="noi-dung" className="auth-main" tabIndex={-1}>
@@ -204,7 +189,6 @@ export function AuthForm({
           inert={intro !== 'ready' || undefined}
         >
           <div className="auth-slide-wave" aria-hidden="true" />
-
           <section className="auth-form-pane" aria-labelledby="auth-title">
             <div className="auth-switcher">
               <div key={String(register)} className={`auth-switch-content scene-${direction}`}>
@@ -436,19 +420,20 @@ export function AuthForm({
             </div>
           </section>
           <aside className="auth-slide-pane" aria-label="Chuyển chế độ tài khoản">
-            <div className="auth-slide-orbit" aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </div>
             <div
               className="auth-slide-face face-welcome"
               aria-hidden={register}
               inert={register || undefined}
             >
-              <LinhThu size={132} camXuc="welcome" />
+              <span className="auth-studio-pill">ENGMATE STUDIO · BLAZE AI</span>
+              <LinhThu size={144} camXuc="welcome" />
               <h2>Chào bạn, mình là Mate!</h2>
-              <p>Thầy Mate đồng hành cùng bạn, từ lời chào đầu tiên.</p>
+              <p>Luyện nói 2 chiều, chấm phát âm từng âm vị và học theo lộ trình TOEIC.</p>
+              <div className="auth-bento-highlights" aria-hidden="true">
+                <span>Chấm phát âm US/UK</span>
+                <span>Đối thoại 2 chiều</span>
+                <span>100 bài TOEIC</span>
+              </div>
               <button
                 type="button"
                 className="auth-slide-cta"
@@ -463,9 +448,14 @@ export function AuthForm({
               aria-hidden={!register}
               inert={!register || undefined}
             >
-              <LinhThu size={132} camXuc="celebrating" />
+              <span className="auth-studio-pill">ENGMATE STUDIO · BLAZE AI</span>
+              <LinhThu size={144} camXuc="celebrating" />
               <h2>Chào mừng bạn trở lại!</h2>
               <p>Cùng Mate tiếp tục hành trình tiếng Anh.</p>
+              <div className="auth-bento-highlights" aria-hidden="true">
+                <span>Lưu tiến độ cá nhân</span>
+                <span>Lịch sử hội thoại</span>
+              </div>
               <button
                 type="button"
                 className="auth-slide-cta"

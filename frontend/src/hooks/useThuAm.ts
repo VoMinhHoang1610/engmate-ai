@@ -3,11 +3,17 @@ import { chepLoi, dungDoc } from '../speech/audio';
 
 type TrangThai = 'idle' | 'requesting' | 'recording' | 'stopping' | 'transcribing';
 
-/** Record locally, release the microphone, then transcribe through the backend. */
+export interface UseThuAmOptions {
+  processor?: (blob: Blob, signal: AbortSignal) => Promise<void>;
+  processingStatus?: string;
+}
+
+/** Record locally, release the microphone, then transcribe or score through the backend. */
 export function useThuAm(
   onText: (text: string) => void,
   onError: (message: string) => void,
   language: 'en' | 'vi' = 'en',
+  options: UseThuAmOptions = {},
 ) {
   const [state, setState] = useState<TrangThai>('idle');
   const [audio, setAudio] = useState('');
@@ -44,8 +50,12 @@ export function useThuAm(
     setState('transcribing');
     const timer = window.setTimeout(() => request.abort(), 40_000);
     try {
-      const text = await chepLoi(blob, request.signal, language);
-      if (mounted.current && !request.signal.aborted) onText(text.slice(0, 2000));
+      if (options.processor) {
+        await options.processor(blob, request.signal);
+      } else {
+        const text = await chepLoi(blob, request.signal, language);
+        if (mounted.current && !request.signal.aborted) onText(text.slice(0, 2000));
+      }
     } catch (error) {
       if (mounted.current && controller.current === request)
         onError(
@@ -142,7 +152,7 @@ export function useThuAm(
       : state === 'stopping'
         ? 'Đang hoàn tất bản ghi...'
         : state === 'transcribing'
-          ? 'Đang chép lời nói...'
+          ? (options.processingStatus ?? 'Đang chép lời nói...')
           : recording
             ? 'Đang ghi âm... Nhấn để dừng'
             : 'Nhấn micro để bắt đầu';

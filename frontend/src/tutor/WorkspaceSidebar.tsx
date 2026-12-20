@@ -1,284 +1,265 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { ChevronDown, Flame, Home } from 'lucide-react';
 import { BieuTuong } from '../components/BieuTuong';
 import { Logo } from '../components/Logo';
-import { ThemeToggle } from '../components/ThemeToggle';
+import { learnSubItems } from '../navigation/navConfig';
 import type { Account } from '../types';
-import { tutorTabs, type TutorView } from './curriculum';
+import type { TutorView } from './curriculum';
+import styles from './WorkspaceSidebar.module.css';
 
 interface Props {
   account: Account;
   displayName?: string;
   avatar?: string;
   view: TutorView;
+  streakDays?: number;
   disabled: boolean;
   busy: boolean;
   onNavigate: (view: TutorView) => void;
   onNew: () => void;
   onHistory: () => void;
   onLogout: () => Promise<void>;
-  onOpenLanding?: () => void;
 }
 
-const icons: Partial<Record<TutorView, string>> = {
-  mate: 'chat',
-  roadmap: 'compass',
-  lesson: 'book',
-  pronunciation: 'mic',
-  vocabulary: 'layers',
-  progress: 'grid',
-};
-const mobileQuery = '(max-width: 767px)';
-const tones: Partial<Record<TutorView, string>> = {
-  mate: 'blue',
-  roadmap: 'violet',
-  lesson: 'blue',
-  pronunciation: 'teal',
-  vocabulary: 'amber',
-  progress: 'teal',
-};
-
-/** Desktop width changes only through the menu button; mobile uses a modal drawer. */
+/** Desktop collapsible sidebar grouped by learner goals with sliding active background. */
 export function WorkspaceSidebar(props: Props) {
-  const { account, displayName, avatar, view, disabled, busy } = props;
-  const [mobile, setMobile] = useState(
-    () => window.matchMedia?.(mobileQuery).matches ?? window.innerWidth <= 767,
-  );
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [pinned, setPinned] = useState(true);
-  const sidebar = useRef<HTMLElement>(null);
-  const menuTrigger = useRef<HTMLButtonElement>(null);
-  const identity = useId();
-  const expanded = mobile ? mobileOpen : pinned;
+  const { account, displayName, avatar, view, streakDays = 0, disabled, busy } = props;
+  const [hovered, setHovered] = useState(false);
+  const [learnOpen, setLearnOpen] = useState(true);
+  const expanded = hovered;
+  const navRef = useRef<HTMLElement>(null);
+  const itemRefs = useRef<Partial<Record<TutorView, HTMLButtonElement | null>>>({});
+  const [indicator, setIndicator] = useState<{ top: number; height: number; visible: boolean }>({
+    top: 0,
+    height: 46,
+    visible: false,
+  });
+
   const name = displayName || account.username;
-  const active = view === 'course' ? 'lesson' : view === 'setup' ? 'roadmap' : view;
+  const active: TutorView =
+    view === 'course'
+      ? 'lesson'
+      : view === 'setup'
+        ? 'roadmap'
+        : view === 'summary'
+          ? 'progress'
+          : view;
+  const isLearnActive =
+    active === 'roadmap' ||
+    active === 'lesson' ||
+    active === 'pronunciation' ||
+    active === 'vocabulary';
+  const learnMenuOpen = learnOpen || isLearnActive;
 
-  useEffect(() => {
-    const media = window.matchMedia?.(mobileQuery);
-    if (!media) return;
-    const resize = () => {
-      setMobile(media.matches);
-      if (!media.matches) setMobileOpen(false);
-    };
-    media.addEventListener?.('change', resize);
-    return () => media.removeEventListener?.('change', resize);
-  }, []);
-
-  useEffect(() => {
-    if (!mobile || !mobileOpen) return;
-    const restore = menuTrigger.current;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const controls = () =>
-      Array.from(
-        sidebar.current?.querySelectorAll<HTMLElement>(
-          'button:not(:disabled), a[href], [tabindex="0"]',
-        ) ?? [],
-      );
-    controls()[0]?.focus();
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        setMobileOpen(false);
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const target = itemRefs.current[active];
+      const nav = navRef.current;
+      if (!target || !nav || target.offsetHeight === 0) {
+        setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
         return;
       }
-      if (event.key !== 'Tab') return;
-      const items = controls();
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (!first || !last) return;
-      if (!sidebar.current?.contains(document.activeElement)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      const navRect = nav.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      setIndicator({
+        top: targetRect.top - navRect.top,
+        height: targetRect.height,
+        visible: true,
+      });
     };
-    document.addEventListener('keydown', keydown);
-    return () => {
-      document.removeEventListener('keydown', keydown);
-      document.body.style.overflow = previousOverflow;
-      restore?.focus();
-    };
-  }, [mobile, mobileOpen]);
-
-  function run(action: () => void) {
-    setMobileOpen(false);
-    action();
-  }
+    updateIndicator();
+    const timer = window.setTimeout(updateIndicator, 490);
+    return () => window.clearTimeout(timer);
+  }, [active, expanded, learnMenuOpen]);
 
   return (
-    <>
-      {mobile && (
-        <div className="workspace-mobile-bar">
-          <Logo />
+    <aside
+      className={`${styles.sidebar} ${expanded ? styles.sidebarExpanded : styles.sidebarCollapsed}`}
+      data-expanded={expanded}
+      aria-label="Thanh bên học tập"
+      onMouseEnter={() => {
+        if (!disabled) setHovered(true);
+      }}
+      onMouseLeave={() => setHovered(false)}
+    >
+      <div className={styles.inner}>
+        <div className={styles.top}>
           <button
-            ref={menuTrigger}
+            className={styles.brandBtn}
             type="button"
-            className="workspace-mobile-toggle"
-            aria-label="Mở menu điều hướng"
-            aria-controls={identity}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((old) => !old)}
+            aria-label="EngMate AI"
+            title="EngMate AI · Trang chủ"
+            disabled={disabled}
+            onClick={() => props.onNavigate('dashboard')}
           >
-            <BieuTuong ten="menu" />
+            <Logo compact />
+            <span className={styles.label}>EngMate AI</span>
           </button>
         </div>
-      )}
-      {mobile && mobileOpen && (
+
         <button
-          className="workspace-sidebar-scrim"
+          className={styles.newChatBtn}
           type="button"
-          aria-label="Đóng menu điều hướng"
-          tabIndex={-1}
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
-      <aside
-        id={identity}
-        ref={sidebar}
-        className="workspace-sidebar"
-        data-expanded={expanded}
-        data-pinned={pinned}
-        data-mobile-open={mobileOpen}
-        role={mobile && mobileOpen ? 'dialog' : undefined}
-        aria-modal={mobile && mobileOpen ? true : undefined}
-        aria-label={mobile && mobileOpen ? 'Menu học tập' : 'Thanh bên học tập'}
-        aria-hidden={mobile && !mobileOpen ? true : undefined}
-        inert={mobile && !mobileOpen}
-      >
-        <div className="workspace-sidebar-inner">
-          <div className="workspace-sidebar-top">
-            <button
-              className="workspace-sidebar-brand"
-              type="button"
-              aria-label={
-                !mobile && !pinned ? 'Mở rộng thanh bên' : 'EngMate AI · Trang giới thiệu'
-              }
-              aria-expanded={!mobile && !pinned ? false : undefined}
-              title={!mobile && !pinned ? 'Mở rộng thanh bên' : 'EngMate AI'}
-              disabled={disabled}
-              onClick={() => {
-                if (!mobile && !pinned) setPinned(true);
-                else
-                  run(() =>
-                    props.onOpenLanding ? props.onOpenLanding() : props.onNavigate('mate'),
-                  );
-              }}
-            >
-              <Logo compact />
-              <span className="workspace-nav-label">EngMate AI</span>
-            </button>
-            {mobile ? (
-              <button
-                type="button"
-                className="workspace-sidebar-close"
-                aria-label="Đóng thanh bên"
-                onClick={() => setMobileOpen(false)}
-              >
-                <BieuTuong ten="close" />
-              </button>
-            ) : pinned ? (
-              <button
-                type="button"
-                className="workspace-sidebar-toggle"
-                aria-label={pinned ? 'Thu gọn thanh bên' : 'Mở rộng thanh bên'}
-                aria-expanded={pinned}
-                onClick={() => setPinned((old) => !old)}
-              >
-                <BieuTuong ten="menu" size={17} />
-              </button>
-            ) : null}
-          </div>
+          disabled={disabled}
+          aria-label="Hội thoại mới"
+          data-tooltip="Hội thoại mới"
+          title="Hội thoại mới"
+          onClick={props.onNew}
+        >
+          <BieuTuong ten="plus" size={18} />
+          <span className={styles.label}>Hội thoại mới</span>
+        </button>
+
+        <nav ref={navRef} className={styles.nav} aria-label="Điều hướng học tập">
+          <span
+            className={styles.slidingIndicator}
+            aria-hidden="true"
+            style={{
+              transform: `translateY(${indicator.top}px)`,
+              height: `${indicator.height}px`,
+              opacity: indicator.visible ? 1 : 0,
+            }}
+          />
+
           <button
-            className="workspace-nav-item workspace-sidebar-new"
+            ref={(el) => {
+              itemRefs.current.dashboard = el;
+            }}
             type="button"
+            className={`${styles.navItem} ${active === 'dashboard' ? styles.navItemActive : ''}`}
+            aria-label="Trang chủ"
+            data-tooltip="Trang chủ"
+            title="Trang chủ"
+            aria-current={active === 'dashboard' ? 'page' : undefined}
             disabled={disabled}
-            aria-label="Hội thoại mới"
-            title="Hội thoại mới"
-            onClick={() => run(props.onNew)}
+            onClick={() => props.onNavigate('dashboard')}
           >
-            <BieuTuong ten="plus" />
-            <span className="workspace-nav-label">Hội thoại mới</span>
+            <Home size={19} aria-hidden="true" />
+            <span className={styles.label}>Trang chủ</span>
           </button>
-          <nav aria-label="Điều hướng học tập">
-            {tutorTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className="workspace-nav-item"
-                data-tone={tones[tab.id]}
-                aria-label={tab.label}
-                title={tab.label}
-                aria-current={active === tab.id ? 'page' : undefined}
-                disabled={disabled}
-                onClick={() => run(() => props.onNavigate(tab.id))}
-              >
-                <BieuTuong ten={icons[tab.id] ?? 'book'} />
-                <span className="workspace-nav-label">{tab.label}</span>
-              </button>
-            ))}
-          </nav>
+
           <button
-            className="workspace-nav-item workspace-sidebar-history"
+            ref={(el) => {
+              itemRefs.current.mate = el;
+            }}
             type="button"
+            className={`${styles.navItem} ${styles.aiNavItem} ${active === 'mate' ? styles.navItemActive : ''}`}
+            aria-label="Cùng Mate"
+            data-tooltip="Trò chuyện AI"
+            title="Trò chuyện AI · Cùng Mate"
+            aria-current={active === 'mate' ? 'page' : undefined}
             disabled={disabled}
-            data-workspace-history
-            aria-label="Mở lịch sử hội thoại"
-            title="Lịch sử hội thoại"
-            onClick={() => run(props.onHistory)}
+            onClick={() => props.onNavigate('mate')}
           >
-            <BieuTuong ten="clock" />
-            <span className="workspace-nav-label">Lịch sử hội thoại</span>
+            <span className={styles.aiPulse}>
+              <BieuTuong ten="chat" size={19} />
+            </span>
+            <span className={styles.label}>Trò chuyện AI</span>
           </button>
-          <div className="workspace-sidebar-footer">
+
+          <div className={styles.groupWrap}>
             <button
-              className="workspace-nav-item workspace-sidebar-profile"
               type="button"
-              aria-label="Hồ sơ học tập"
-              title={`Hồ sơ học tập · ${name}`}
-              aria-current={view === 'profile' ? 'page' : undefined}
+              className={styles.groupBtn}
+              aria-expanded={learnMenuOpen}
               disabled={disabled}
-              onClick={() => run(() => props.onNavigate('profile'))}
+              data-tooltip="Học & Luyện"
+              title="Học & Luyện"
+              onClick={() => setLearnOpen((open) => !open)}
             >
-              <span className="workspace-sidebar-avatar" aria-hidden="true">
-                {avatar ? <img src={avatar} alt="" /> : name.slice(0, 1).toUpperCase()}
+              <span className={styles.groupLeft}>
+                <BieuTuong ten="book" size={15} />
+                <span className={styles.label}>Học &amp; Luyện</span>
               </span>
-              <span className="workspace-nav-label">
-                <strong>{name}</strong>
-                <small>Hồ sơ học tập</small>
-              </span>
+              <ChevronDown
+                size={15}
+                className={`${styles.chevron} ${learnMenuOpen ? styles.chevronOpen : ''}`}
+                aria-hidden="true"
+              />
             </button>
-            <button
-              className="workspace-nav-item"
-              type="button"
-              aria-label="Cài đặt"
-              title="Cài đặt"
-              aria-current={view === 'settings' ? 'page' : undefined}
-              disabled={disabled}
-              onClick={() => run(() => props.onNavigate('settings'))}
-            >
-              <BieuTuong ten="settings" />
-              <span className="workspace-nav-label">Cài đặt</span>
-            </button>
-            <ThemeToggle navigation />
-            <button
-              className="workspace-nav-item workspace-sidebar-logout"
-              type="button"
-              aria-label="Đăng xuất"
-              title="Đăng xuất"
-              disabled={disabled || busy}
-              onClick={() => run(() => void props.onLogout())}
-            >
-              <BieuTuong ten="logout" />
-              <span className="workspace-nav-label">Đăng xuất</span>
-            </button>
+
+            <div className={`${styles.subMenu} ${learnMenuOpen ? styles.subMenuOpen : ''}`}>
+              {learnSubItems.map((item, index) => (
+                <button
+                  key={item.id}
+                  ref={(el) => {
+                    itemRefs.current[item.id] = el;
+                  }}
+                  type="button"
+                  className={`${styles.navItem} ${styles.subMenuItem} ${active === item.id ? styles.navItemActive : ''}`}
+                  style={{ '--stagger': index } as CSSProperties}
+                  aria-label={item.label}
+                  data-tooltip={item.label}
+                  title={item.label}
+                  aria-current={active === item.id ? 'page' : undefined}
+                  disabled={disabled}
+                  onClick={() => props.onNavigate(item.id)}
+                >
+                  <BieuTuong ten={item.icon} size={19} />
+                  <span className={styles.label}>{item.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
+
+          <button
+            ref={(el) => {
+              itemRefs.current.progress = el;
+            }}
+            type="button"
+            className={`${styles.navItem} ${active === 'progress' ? styles.navItemActive : ''}`}
+            aria-label="Tiến độ"
+            data-tooltip="Tiến độ"
+            title="Tiến độ"
+            aria-current={active === 'progress' ? 'page' : undefined}
+            disabled={disabled}
+            onClick={() => props.onNavigate('progress')}
+          >
+            <BieuTuong ten="grid" size={19} />
+            <span className={styles.label}>Tiến độ</span>
+            {streakDays > 0 && (
+              <span className={styles.streakPill}>
+                <Flame size={12} aria-hidden="true" />
+                {streakDays}
+              </span>
+            )}
+          </button>
+        </nav>
+
+        <div className={styles.footer}>
+          <button
+            className={`${styles.navItem} ${active === 'profile' ? styles.navItemActive : ''}`}
+            type="button"
+            aria-label="Hồ sơ học tập"
+            data-tooltip={name}
+            title={`Hồ sơ học tập · ${name}`}
+            aria-current={view === 'profile' ? 'page' : undefined}
+            disabled={disabled}
+            onClick={() => props.onNavigate('profile')}
+          >
+            <span className={styles.avatar} aria-hidden="true">
+              {avatar ? <img src={avatar} alt="" /> : name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className={`${styles.label} ${styles.profileText}`}>
+              <strong>{name}</strong>
+              <small>Cá nhân</small>
+            </span>
+          </button>
+
+          <button
+            className={`${styles.navItem} ${styles.logoutBtn}`}
+            type="button"
+            aria-label="Đăng xuất"
+            data-tooltip="Đăng xuất"
+            title="Đăng xuất"
+            disabled={disabled || busy}
+            onClick={() => void props.onLogout()}
+          >
+            <BieuTuong ten="logout" size={19} />
+            <span className={styles.label}>Đăng xuất</span>
+          </button>
         </div>
-      </aside>
-    </>
+      </div>
+    </aside>
   );
 }

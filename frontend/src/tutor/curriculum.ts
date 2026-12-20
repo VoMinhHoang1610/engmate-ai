@@ -94,6 +94,7 @@ export const lessons = [
 
 export type Lesson = (typeof lessons)[number];
 export type TutorView =
+  | 'dashboard'
   | 'course'
   | 'mate'
   | 'roadmap'
@@ -106,6 +107,7 @@ export type TutorView =
   | 'profile'
   | 'settings';
 export const tutorTabs: { id: TutorView; label: string }[] = [
+  { id: 'dashboard', label: 'Trang chủ' },
   { id: 'mate', label: 'Cùng Mate' },
   { id: 'roadmap', label: 'Lộ trình' },
   { id: 'lesson', label: 'Bài học' },

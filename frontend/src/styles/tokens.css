@@ -1,0 +1,90 @@
+/* Sky Blue Premium — Unified Design System Tokens (Dark Mode Navy Default) */
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  /* Backgrounds */
+  --sb-bg-primary: #1c2d46;
+  --sb-bg-sidebar: #17263d;
+  --sb-bg-card: #263b57;
+  --sb-bg-card-hover: #304b6b;
+  --sb-bg-elevated: #20334e;
+
+  /* Sky Blue Brand Palette */
+  --sb-primary: #55b8f5;
+  --sb-primary-hover: #75c7fa;
+  --sb-secondary: #8bd2ff;
+  --sb-accent: #d5f0ff;
+  --sb-primary-soft: rgba(85, 184, 245, 0.14);
+  --sb-primary-line: rgba(85, 184, 245, 0.36);
+
+  /* Typography */
+  --sb-text-primary: #f3f8ff;
+  --sb-text-secondary: #b5c5d8;
+
+  /* Borders */
+  --sb-border: #3b526e;
+  --sb-border-subtle: rgba(59, 82, 110, 0.6);
+
+  /* Semantic */
+  --sb-success: #4dd6ac;
+  --sb-success-soft: rgba(77, 214, 172, 0.14);
+  --sb-warning: #ffc66d;
+  --sb-warning-soft: rgba(255, 198, 109, 0.14);
+  --sb-error: #ff8585;
+  --sb-error-soft: rgba(255, 133, 133, 0.14);
+
+  /* Radius & Elevation */
+  --sb-radius-card: 16px;
+  --sb-radius-control: 12px;
+  --sb-radius-pill: 999px;
+  --sb-shadow-card: 0 8px 24px rgba(9, 18, 34, 0.24);
+
+  /* Compatibility mappings for existing components */
+  --workspace-bg: var(--sb-bg-primary);
+  --workspace-sidebar: var(--sb-bg-sidebar);
+  --workspace-soft: var(--sb-bg-card);
+  --workspace-hover: var(--sb-bg-card-hover);
+  --workspace-primary: var(--sb-primary);
+  --workspace-primary-hover: var(--sb-primary-hover);
+  --workspace-on-primary: #0d1c30;
+  --workspace-focus: var(--sb-secondary);
+  --workspace-blue: var(--sb-primary);
+  --workspace-blue-soft: var(--sb-primary-soft);
+  --workspace-blue-line: var(--sb-primary-line);
+  --workspace-teal: var(--sb-success);
+  --workspace-teal-soft: var(--sb-success-soft);
+  --workspace-teal-line: rgba(77, 214, 172, 0.35);
+  --workspace-violet: var(--sb-secondary);
+  --workspace-violet-soft: rgba(139, 210, 255, 0.14);
+  --workspace-violet-line: rgba(139, 210, 255, 0.35);
+  --workspace-amber: var(--sb-warning);
+  --workspace-amber-soft: var(--sb-warning-soft);
+  --workspace-amber-line: rgba(255, 198, 109, 0.35);
+  --workspace-text: var(--sb-text-primary);
+  --workspace-muted: var(--sb-text-secondary);
+  --workspace-line: var(--sb-border);
+
+  --text: var(--sb-text-primary);
+  --muted: var(--sb-text-secondary);
+  --brand: var(--sb-primary);
+  --accent: var(--sb-primary);
+  --brand-soft: var(--sb-primary-soft);
+  --surface: var(--sb-bg-card);
+  --surface-soft: var(--sb-bg-elevated);
+  --panel: var(--sb-bg-card);
+  --border: var(--sb-border);
+  --line: var(--sb-border);
+  --cyan: var(--sb-primary);
+  --violet: var(--sb-secondary);
+  --ink: #0d1c30;
+  --success: var(--sb-success);
+  --danger: var(--sb-error);
+
+  color-scheme: dark;
+  font-family:
+    'Inter',
+    'Manrope',
+    system-ui,
+    -apple-system,
+    sans-serif;
+}

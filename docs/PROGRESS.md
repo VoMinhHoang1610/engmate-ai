@@ -1,5 +1,52 @@
 # Nhật ký tiến trình EngMate-AI
 
+## 2026-12-19 — Redesign toàn diện giao diện SKY BLUE PREMIUM (Dark Mode Navy)
+
+- **Design System (`tokens.css`, `index.html`, `main.tsx`, `theme.ts`)**: Áp dụng bảng màu thống nhất Dark Mode Navy (`#1C2D46` nền chính, `#17263D` sidebar, `#263B57` card, `#304B6B` hover, `#55B8F5` Sky Blue, `#F3F8FF` / `#B5C5D8` chữ, `#3B526E` viền, `#4DD6AC` / `#FFC66D` / `#FF8585` ngữ nghĩa) và bộ font `Inter` / `Manrope`. Loại bỏ chế độ chuyển sáng/tối và dọn sạch `ThemeToggle.tsx` / `ThemeToggle.test.tsx`.
+- **Dashboard (`DashboardView.tsx` & `DashboardView.module.css`)**: Đặt `dashboard` (`Trang chủ`) làm màn hình mặc định sau đăng nhập (không có ô nhập chat trên Dashboard), gồm lời chào + trình độ, Hero giới thiệu Mate 3D trắng–xanh da trời (`LinhThu.tsx`, `MateOrb.tsx`) + CTA **"Trò chuyện cùng Mate"**, 4 thẻ chức năng (`Lộ trình CEFR`, `Bài học`, `Phát âm`, `Từ vựng`) và khu vực tiến độ + mục tiêu hằng ngày.
+- **Điều hướng & Responsive (`WorkspaceSidebar.tsx`, `WorkspaceTopbar.tsx`, `MobileBottomNav.tsx`)**: Thêm mục `Trang chủ` trên sidebar desktop (248px, thu gọn còn icon) và thanh điều hướng dưới 5 mục trên mobile; đồng bộ toàn bộ CSS Modules với token Sky Blue Premium.
+- **Từ vựng & Lịch sử (`VocabularyView.tsx`, `TutorWorkspace.tsx`, `workspace.css`)**: Thêm màn hình Flashcard lật mặt tương tác kèm tìm kiếm, lọc (`Tất cả`, `Cần ôn`, `Đã học`), phát âm mẫu và chuyển đổi chế độ danh sách; bổ sung thanh tìm kiếm và bộ lọc trạng thái (`Tất cả`, `Đang mở`, `Đã kết thúc`) trong ngăn kéo Lịch sử.
+- **Đồng bộ toàn hệ thống (`mate-listens.css`, `voice-first.css`, `auth-restored.css`, `landing.css`, `SkyUI.tsx`)**: Đồng nhất bảng màu Dark Mode Navy cho Trang giới thiệu, Đăng nhập/Đăng ký, AI Chat, Lộ trình, Bài học, Phát âm, Tiến độ, Hồ sơ và Cài đặt.
+- **Kiểm chứng**: `format-frontend` (`prettier --check`), `lint-frontend` (`eslint --max-warnings 0`, `tsc --noEmit`), `build` (`vite build`) và `test-frontend` (**35/35 file, 410/410 tests passed**) đều đạt.
+
+## 2026-12-19 — Chuyển Mate sang vai trò Bạn đồng hành & Khử nhiễu đầu vào
+
+- Chuyển persona AI từ giáo viên/gia sư sang **bạn đồng hành luyện nói** (`persona.v8.txt`, `conversations.py`, `tutor-coaching.v1.txt`): xưng `mình – bạn`, phản hồi nội dung câu chuyện trước rồi gợi ý nhẹ cách diễn đạt tự nhiên hơn, không tự ý giảng bài dài dòng.
+- Cập nhật câu chữ & gợi ý khởi đầu sang tông bạn bè trong `LandingPage.tsx`, `TutorWorkspace.tsx` (thêm gợi ý *Tám chuyện 3 phút*, *Nhờ Mate nghe phát âm*, *Luyện theo lộ trình*), và `VoiceSettings.tsx`.
+- Bổ sung bộ lọc `highpass` (`110 Hz`), ngưỡng thích ứng theo tiếng ồn nền (`Adaptive Noise Floor`), nút **"Gửi ngay"** (`commitTurn()`) trong `blaze.ts`/`VoiceChat.tsx` và bật mặc định `denoise=true` cho chấm điểm phát âm (`audio.ts`).
+- Cải thiện điều hướng: `MobileBottomNav` chỉ mount trên `<767px`, thêm `aria-label` rõ cho breadcrumb và `levelPill` trên `WorkspaceTopbar`.
+- Kiểm chứng: Backend `ruff`/`black`/`mypy` pass (92 files); Frontend `eslint`/`tsc`/`prettier` pass, `App.test.tsx` + `LandingPage.test.tsx` + `VoiceSettings.test.tsx` (**69/69 passed**), `blaze.test.ts` + `VoiceChat.test.tsx` + `audio.test.ts` (**92/92 passed**).
+
+## 2026-12-17 — Thiết kế lại toàn bộ giao diện và linh vật Mate
+
+- Thiết kế lại linh vật Mate bằng SVG có chiều sâu và chuyển động mượt (`LinhThu.tsx` với 6 cảm xúc, `MateOrb.tsx` + `mate-orb.css` với vòng sóng âm phản hồi theo âm lượng thoại trực tiếp).
+- Thiết kế lại `LandingPage.tsx` và `landing.css` theo phong cách **Bold Minimalism + Bento Grid** (nền sáng `#F7F8FA`, font `Fraunces` + `Plus Jakarta Sans`, hero 2 cột với sân khấu Mate + thẻ chấm phát âm Blaze AI, Bento Grid 4 ô trực quan, quy trình 4 bước và FAQ).
+- Đồng bộ bảng màu phẳng hiện đại (`#F7F8FA` / `#FFFFFF` / `#2563EB` / `#0D9488` ở chế độ sáng; `#0B1120` / `#111827` ở chế độ tối) cho trang đăng nhập/đăng ký (`auth-restored.css`) và toàn bộ không gian học tập bên trong (`mate-listens.css`, `tutor.css`).
+- Kiểm chứng: `format-frontend`, `lint-frontend` (`eslint --max-warnings 0`, `tsc --noEmit`, `prettier --check`), `test-frontend` (**36 files / 415 tests passed**) và `vite build` đều qua.
+
+## 2026-11-28 — Ngữ cảnh hỏi lại và luyện phát âm cho Mate
+
+- Dùng chung hướng dẫn dạy 1-1 cho Cùng Mate, bài học có hướng dẫn và phòng TOEIC. Các lượt Blaze gửi bản chép lời có chỉ dẫn riêng để Mate xác nhận phần nghe chưa rõ, tránh tính nhầm lỗi chép lời thành lỗi của học viên và hướng dẫn luyện từng âm hoặc trọng âm.
+- Thêm `persona.v7.txt` và `tutor-coaching.v1.txt`. Phản hồi về âm thực tế cần kết quả đo từ bài Phát âm. Kiểm thử backend có 210 bài qua và 1 bài tích hợp bỏ qua do thiếu `MYSQL_TEST_URL`.
+
+## 2026-11-28 — Làm lại phòng luyện TOEIC 1-1 cùng Mate
+
+- Thay màn thiết lập bằng thẻ chế độ, nút chọn trình độ và thanh điểm mục tiêu. Màn học tách hội thoại và bảng ghi chú, thêm trả lời nhanh, chỉ báo đang đọc và xác nhận khi đổi chế độ.
+- Đổi tên giáo viên trong giao diện và prompt thành Mate, giữ cấu trúc yêu cầu và dữ liệu lịch sử của API TOEIC.
+- Bổ sung 6 bài kiểm thử phòng TOEIC. ESLint, TypeScript và 415 bài kiểm thử frontend đã qua. Pytest giáo trình TOEIC có 2 bài qua và 6 bài tích hợp cần `MYSQL_TEST_URL`.
+
+## 2026-11-28 — Khôi phục thoại Blaze khi chạy frontend ở cổng 5173
+
+- Bổ sung `localhost:5173` và `127.0.0.1:5173` vào danh sách nguồn local trong `.env`, `.env.example` và cấu hình mặc định của backend. Đã tái hiện STT trả 403 trước khi sửa và xác nhận nguồn ngoài danh sách tiếp tục bị từ chối.
+- Kiểm thử 78 ca backend và 74 ca frontend. Chromium dùng mẫu lời nói qua micro giả lập đã nhận bản chép lời cuối từ Blaze realtime, nhận phản hồi Gemini và phát hết một đoạn âm thanh Blaze TTS.
+
+## 2026-11-28 — Tích hợp chấm điểm phát âm Blaze AI
+
+- Đã tích hợp API `POST /v1/audio/pronunciation_scores` (`blaze-pronunciation-1`) của Blaze vào mục **Phát âm** trong ứng dụng chính (`TutorWorkspace`).
+- Backend: thêm cấu hình `BLAZE_PRONUNCIATION_MODEL` trong `config.py`/`.env.example`, schema `PronunciationResponse`/`PronunciationWord`/`PronunciationPhone` trong `schemas/speech.py`, hàm `SpeechService.score_pronunciation` (kèm helper `validate_audio_upload`) trong `services/speech.py`, và route `POST /api/speech/pronunciation` trong `api/speech_routes.py`.
+- Frontend: thêm `chamDiemPhatAm` trong `speech/audio.ts`, mở rộng `useThuAm` hỗ trợ custom processor, và cập nhật tab **Phát âm** trong `TutorWorkspace.tsx` + `tutor.css` để chọn giọng chuẩn (`en-US`/`en-GB`), hiển thị điểm tổng, từng từ tô màu theo điểm, chi tiết âm vị (`phones`), `recognized_phones`, `feedback` và phát lại bản ghi.
+- Kiểm thử: `backend/tests/unit/test_speech.py` (34 passed), `ruff`/`black`/`mypy` pass; `frontend` ESLint + `tsc --noEmit` + `audio.test.ts` (34 passed). Chưa nghiệm thu thu âm micro thật với API Blaze live từ trình duyệt.
+
 ## 2026-10-30 — Xác nhận mật khẩu trước khi liên kết Google
 
 - Người dùng đã đồng ý cụ thể thêm chức năng liên kết Google với tài khoản hiện có và cấp phiên sau khi xác nhận mật khẩu EngMate; triển khai theo xác nhận này.

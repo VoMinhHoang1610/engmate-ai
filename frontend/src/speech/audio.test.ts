@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  chamDiemPhatAm,
   chepLoi,
   chuanBiAmThanh,
   docTiengAnh,
@@ -94,6 +95,34 @@ describe('Blaze speech in the browser', () => {
     vi.stubGlobal('fetch', request);
     expect(await chepLoi(new Blob(['voice']), new AbortController().signal, 'vi')).toBe('Xin chào');
     expect(request).toHaveBeenCalledWith('/api/speech/stt?language=vi', expect.any(Object));
+  });
+  it('uploads audio and reference text for Blaze pronunciation scoring', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        retake: false,
+        score: 86.5,
+        language: 'en-GB',
+        recognized_phones: 'h ə l oʊ',
+        feedback: ['Good stress!'],
+        words: [{ text: 'hello', score: 86.5, phones: [] }],
+        provider: 'blaze',
+      }),
+    });
+    vi.stubGlobal('fetch', request);
+    const result = await chamDiemPhatAm(
+      new Blob(['voice'], { type: 'audio/webm' }),
+      'hello',
+      new AbortController().signal,
+      { language: 'en-GB' },
+    );
+    expect(result.score).toBe(86.5);
+    expect(result.words[0].text).toBe('hello');
+    expect(request).toHaveBeenCalledWith('/api/speech/pronunciation', expect.any(Object));
+    const form = request.mock.calls[0][1].body as FormData;
+    expect(form.get('text')).toBe('hello');
+    expect(form.get('language')).toBe('en-GB');
   });
   function nativeSpeech() {
     class Utterance {

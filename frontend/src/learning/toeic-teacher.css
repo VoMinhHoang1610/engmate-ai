@@ -1,0 +1,565 @@
+.toeic-teacher-room {
+  color: var(--text);
+}
+
+.toeic-teacher-heading {
+  margin-bottom: 20px;
+}
+
+.toeic-teacher-heading h1 {
+  margin: 4px 0 0;
+  font-size: 1.625rem;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+.toeic-teacher-room label {
+  margin-bottom: 0;
+}
+
+.toeic-teacher-room :is(button, select, summary) {
+  min-height: 44px;
+}
+
+.toeic-teacher-room :is(button, input, select, textarea, summary, [tabindex]):focus-visible,
+.toeic-teacher-option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.toeic-teacher-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.toeic-teacher-back svg {
+  rotate: 180deg;
+}
+
+.toeic-teacher-form {
+  display: grid;
+  gap: 22px;
+}
+
+.toeic-teacher-form > .tutor-button {
+  justify-self: start;
+}
+
+.toeic-teacher-mode-groups,
+.toeic-teacher-settings {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.toeic-teacher-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.toeic-teacher-group legend,
+.toeic-teacher-field,
+.toeic-teacher-score label {
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.toeic-teacher-group legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.toeic-teacher-mode-list {
+  display: grid;
+  gap: 8px;
+}
+
+.toeic-teacher-option {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.toeic-teacher-option span {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  line-height: 1.35;
+  font-size: 0.875rem;
+  transition:
+    transform 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.toeic-teacher-option input:checked + span,
+.toeic-teacher-option:hover span {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.toeic-teacher-option input:checked + span {
+  background: var(--brand-soft);
+  font-weight: 650;
+}
+
+.toeic-teacher-settings {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.toeic-teacher-field,
+.toeic-teacher-score {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.toeic-teacher-room :is(input[type='text'], input:not([type]), select, textarea) {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.toeic-teacher-room input {
+  accent-color: var(--accent);
+}
+
+.toeic-teacher-levels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.toeic-teacher-levels .toeic-teacher-option span {
+  justify-content: center;
+  padding-inline: 5px;
+  text-align: center;
+}
+
+.toeic-teacher-score {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.toeic-teacher-score output {
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.toeic-teacher-score input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+}
+
+.toeic-teacher-checkbox {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.toeic-teacher-room[data-started='true'] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  block-size: max(36rem, calc(100dvh - 154px));
+}
+
+.toeic-teacher-room[data-started='true'] .toeic-teacher-heading {
+  margin-bottom: 0;
+}
+
+.toeic-teacher-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.toeic-teacher-mode-select {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.toeic-teacher-mode-select select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.toeic-teacher-session-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.toeic-teacher-end {
+  margin-inline-start: auto;
+}
+
+.toeic-teacher-workspace {
+  display: grid;
+  grid-template: 'notes' auto 'chat' minmax(0, 1fr) / minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+
+.toeic-teacher-conversation,
+.toeic-teacher-notes {
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.toeic-teacher-conversation {
+  grid-area: chat;
+  display: flex;
+  flex-direction: column;
+}
+
+.toeic-teacher-conversation h2,
+.toeic-teacher-notes > summary {
+  padding: 11px 14px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.toeic-teacher-conversation h2,
+.toeic-teacher-notes[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.toeic-teacher-transcript {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  overflow: auto;
+  padding: 14px;
+  scrollbar-color: var(--border) var(--panel);
+}
+
+.toeic-teacher-message {
+  min-width: 0;
+  max-width: min(100%, 64ch);
+  overflow-wrap: anywhere;
+  animation: toeic-teacher-enter 200ms ease-out both;
+}
+
+.toeic-teacher-message strong {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.toeic-teacher-student {
+  align-self: flex-end;
+}
+
+.toeic-teacher-student strong {
+  display: block;
+  text-align: end;
+}
+
+.toeic-teacher-bubble {
+  padding: 10px 12px;
+  margin: 4px 0 0;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.toeic-teacher-student .toeic-teacher-bubble {
+  background: var(--brand-soft);
+}
+
+.toeic-teacher-playback {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toeic-teacher-wave,
+.toeic-teacher-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+}
+
+.toeic-teacher-wave i {
+  width: 3px;
+  height: 15px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: toeic-teacher-pulse 760ms ease-in-out infinite alternate;
+}
+
+.toeic-teacher-wave i:nth-child(2),
+.toeic-teacher-dots i:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.toeic-teacher-wave i:nth-child(3),
+.toeic-teacher-dots i:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.toeic-teacher-wave i:nth-child(4) {
+  animation-delay: 360ms;
+}
+
+.toeic-teacher-typing {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+}
+
+.toeic-teacher-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: toeic-teacher-blink 700ms ease-in-out infinite alternate;
+}
+
+.toeic-teacher-notes {
+  grid-area: notes;
+  overflow: auto;
+  max-height: clamp(110px, 24dvh, 210px);
+  scrollbar-color: var(--border) var(--panel);
+}
+
+.toeic-teacher-notes summary {
+  cursor: pointer;
+}
+
+.toeic-teacher-notes-body {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+}
+
+.toeic-teacher-note {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  animation: toeic-teacher-highlight 600ms ease-out;
+}
+
+.toeic-teacher-note-text,
+.toeic-teacher-empty-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.toeic-teacher-note-text {
+  font-size: 1rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.toeic-teacher-note-text .learning-error {
+  font: inherit;
+  font-weight: 650;
+}
+
+.toeic-teacher-note-correction {
+  /* The workspace uses an amber success token for rewards. Keep corrections green. */
+  color: hsl(from var(--success) 149deg 55% l);
+  font-weight: 650;
+}
+
+.toeic-teacher-empty-note,
+.toeic-teacher-earlier-notes {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.toeic-teacher-earlier-notes summary {
+  padding-block: 11px;
+}
+
+.toeic-teacher-earlier-notes .toeic-teacher-note-text {
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.toeic-teacher-room > .learning-error {
+  margin: 0;
+}
+
+.toeic-teacher-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.toeic-teacher-quick .toeic-teacher-prompt {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: start;
+}
+
+.toeic-teacher-quick .toeic-teacher-prompt:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.toeic-teacher-room :is(button, select, textarea):disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.toeic-teacher-composer {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.toeic-teacher-composer textarea {
+  flex: 1;
+  resize: vertical;
+}
+
+.toeic-teacher-composer .tutor-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (min-width: 960px) {
+  .toeic-teacher-workspace {
+    grid-template: 'chat notes' minmax(0, 1fr) / minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+
+  .toeic-teacher-notes {
+    max-height: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .toeic-teacher-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toeic-teacher-room[data-started='true'] {
+    block-size: max(41rem, calc(100dvh - 150px));
+  }
+
+  .toeic-teacher-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+  }
+
+  .toeic-teacher-end {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .toeic-teacher-quick {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding: 4px;
+    margin-inline: -4px;
+  }
+
+  .toeic-teacher-quick .toeic-teacher-prompt {
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .toeic-teacher-mode-groups,
+  .toeic-teacher-settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toeic-teacher-mode-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@keyframes toeic-teacher-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toeic-teacher-pulse {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes toeic-teacher-blink {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes toeic-teacher-highlight {
+  from {
+    border-color: var(--accent);
+  }
+  to {
+    border-color: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toeic-teacher-room *,
+  .toeic-teacher-room *::before,
+  .toeic-teacher-room *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

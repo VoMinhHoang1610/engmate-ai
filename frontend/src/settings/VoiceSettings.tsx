@@ -12,7 +12,7 @@ type Preview = { language: Language; status: 'loading' | 'playing' } | null;
 
 const LANGUAGE_LABELS = { en: 'tiếng Anh', vi: 'tiếng Việt' } as const;
 const SAMPLES = {
-  en: "Hello! I'm Mate, your English teacher. Let's practise speaking together.",
+  en: "Hello! I'm Mate, your English study buddy. Let's chat and practise together.",
   vi: 'Xin chào! Mình là {name}. Hôm nay, chúng ta cùng luyện nói tiếng Anh nhé.',
 } as const;
 

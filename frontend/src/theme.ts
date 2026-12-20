@@ -2,13 +2,7 @@ export type Theme = 'light' | 'dark';
 const themeListeners = new Set<() => void>();
 
 export function readTheme(): Theme {
-  try {
-    const saved = localStorage.getItem('engmate-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    /* Storage is optional, including private browsing. */
-  }
-  return 'light';
+  return 'dark';
 }
 
 export function readAppliedTheme(): Theme {
@@ -25,10 +19,9 @@ export function subscribeTheme(listener: () => void) {
 }
 
 export function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme;
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+  const resolved: Theme = theme === 'dark' ? 'dark' : 'dark';
+  document.documentElement.dataset.theme = resolved;
+  document.documentElement.style.colorScheme = resolved;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1C2D46');
   themeListeners.forEach((listener) => listener());
 }

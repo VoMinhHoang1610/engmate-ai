@@ -9,10 +9,9 @@ PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "voice-identity.
 
 
 def voice_instructions(gender: Literal["male", "female"] | None) -> str:
-    """Use neutral wording if the catalog does not identify the voice's gender."""
-    pronoun = {"male": "thầy", "female": "cô"}.get(gender or "", "mình")
+    """Keep Mate's friendly companion identity consistent regardless of voice gender."""
     return read_prompt(PROMPT_PATH).format(
         gender=gender or "not labeled by gender",
-        name="Mate" if gender is None else f"{pronoun} Mate",
-        pronoun=pronoun,
+        name="Mate",
+        pronoun="mình",
     )

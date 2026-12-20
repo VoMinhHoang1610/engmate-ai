@@ -1,18 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Chat } from '../Chat';
 import { BieuTuong } from '../components/BieuTuong';
-import { docVanBan, dungDoc } from '../speech/audio';
+import {
+  chamDiemPhatAm,
+  docVanBan,
+  dungDoc,
+  type PronunciationLanguage,
+  type PronunciationScore,
+} from '../speech/audio';
 import { activateSpeechPreferences } from '../speech/preferences';
 import { useThuAm } from '../hooks/useThuAm';
 import type { Account, Capabilities, Conversation } from '../types';
 import { lessons, localDay, readLearning, tutorTabs, type TutorView } from './curriculum';
-import { BookOpen, Mic, ArrowRight, Check } from 'lucide-react';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
+import { GalaxyBackdrop } from '../components/GalaxyBackdrop';
+import { DashboardView } from './DashboardView';
+import { LessonsHubView } from './LessonsHubView';
+import { VocabularyView } from './VocabularyView';
+import { WorkspaceTopbar } from '../navigation/WorkspaceTopbar';
+import { MobileBottomNav } from '../navigation/MobileBottomNav';
+import { computeStreakDays } from '../navigation/navConfig';
 import { ProfilePage } from '../profile/ProfilePage';
 import { SettingsPage } from '../settings/SettingsPage';
 import { levels, useAccountProfile } from '../profile/api';
 import { RoadmapPage } from '../learning/RoadmapPage';
-import { LessonsPage, ProgressPage } from '../learning/LearningPages';
+import { ProgressPage } from '../learning/LearningPages';
 import { LearningAccountSummary } from '../learning/LearningAccountSummary';
 import { LessonGuide } from '../learning/LessonGuide';
 import { getLearningProgress } from '../learning/api';
@@ -36,7 +48,6 @@ interface Props {
   onLoadMore: () => void;
   onRetry: () => void;
   onLogout: () => Promise<void>;
-  onOpenLanding?: () => void;
 }
 
 export function TutorWorkspace(props: Props) {
@@ -48,7 +59,8 @@ export function TutorWorkspace(props: Props) {
       activateSpeechPreferences(null);
     };
   }, [account.username]);
-  const [view, setView] = useState<TutorView>('mate');
+  const [view, setView] = useState<TutorView>('dashboard');
+  const [viewHistory, setViewHistory] = useState<TutorView[]>([]);
   const mainPane = useRef<HTMLElement | null>(null);
   useEffect(() => {
     document.documentElement.scrollTop = 0;
@@ -71,6 +83,23 @@ export function TutorWorkspace(props: Props) {
   const courseSync = useRef<AbortController | null>(null);
   useEffect(() => () => courseSync.current?.abort(), []);
   const [learning, setLearning] = useState(() => readLearning(account.username));
+  const [toeicSummary, setToeicSummary] = useState<{ completed: number; total: number }>({
+    completed: 0,
+    total: 100,
+  });
+  useEffect(() => {
+    const controller = new AbortController();
+    void getLearningProgress(controller.signal)
+      .then((prog) => {
+        if (controller.signal.aborted) return;
+        setToeicSummary({
+          completed: prog.lessons.filter((l) => l.completed).length,
+          total: 100,
+        });
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [account.username, view]);
   const personal = useAccountProfile(account.username);
   const profileLevel = personal.profile?.cefr_level;
   const profileMinutes = personal.profile?.daily_goal_minutes;
@@ -98,16 +127,29 @@ export function TutorWorkspace(props: Props) {
       );
   }, [profileLevel, profileMinutes, profileGoal]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'in_progress' | 'closed'>('all');
   const [draft, setDraft] = useState('');
   const [audioBusy, setAudioBusy] = useState(false);
   const [audioError, setAudioError] = useState('');
-  const [transcript, setTranscript] = useState('');
+  const [pronunciationAccent, setPronunciationAccent] = useState<PronunciationLanguage>('en-US');
+  const [pronunciationResult, setPronunciationResult] = useState<PronunciationScore | null>(null);
+  const [selectedWordIndex, setSelectedWordIndex] = useState<number | null>(null);
   const [storageError, setStorageError] = useState(false);
   const audioAbort = useRef<AbortController | null>(null);
   const historyDrawer = useRef<HTMLElement | null>(null);
   const historyTrigger = useRef<HTMLButtonElement | null>(null);
-  const recording = useThuAm(setTranscript, setAudioError, 'en');
   const lesson = lessons.find((l) => l.id === learning.lessonId) ?? lessons[1];
+  const recording = useThuAm(() => undefined, setAudioError, 'en', {
+    processingStatus: 'Đang chấm điểm phát âm...',
+    processor: async (blob, signal) => {
+      const result = await chamDiemPhatAm(blob, lesson.phrase, signal, {
+        language: pronunciationAccent,
+      });
+      setPronunciationResult(result);
+      setSelectedWordIndex(null);
+    },
+  });
   useEffect(() => {
     try {
       localStorage.setItem(`engmate-learning:${account.username}`, JSON.stringify(learning));
@@ -159,7 +201,7 @@ export function TutorWorkspace(props: Props) {
     };
   }, [historyOpen]);
 
-  function navigate(next: TutorView) {
+  function navigate(next: TutorView, recordHistory = true) {
     if (recording.active) return;
     audioAbort.current?.abort();
     setAudioBusy(false);
@@ -168,12 +210,22 @@ export function TutorWorkspace(props: Props) {
       if (active) props.onSelect(active);
     }
     setAudioError('');
-    setTranscript('');
+    setPronunciationResult(null);
+    setSelectedWordIndex(null);
     setCourseVoiceRequest(0);
     setCourseVoiceActive(false);
+    if (recordHistory && next !== view) {
+      setViewHistory((old) => [...old.slice(-11), view]);
+    }
     setView(next);
     if (next === 'lesson') setReviewOnly(false);
     setHistoryOpen(false);
+  }
+  function goBack() {
+    if (recording.active || !viewHistory.length) return;
+    const previous = viewHistory[viewHistory.length - 1];
+    setViewHistory((old) => old.slice(0, -1));
+    navigate(previous, false);
   }
   function studyLesson(item: LearningLesson, conversation: Conversation, progress: LessonProgress) {
     courseSync.current?.abort();
@@ -182,6 +234,7 @@ export function TutorWorkspace(props: Props) {
     setCourseLesson({ lesson: item, conversation, progress });
     setCourseVoiceActive(false);
     setCourseVoiceRequest(1);
+    setViewHistory((old) => [...old.slice(-11), view]);
     setView('course');
   }
   function syncCourse() {
@@ -254,9 +307,9 @@ export function TutorWorkspace(props: Props) {
   }
   const pageHeading = {
     course: [
-      'LỚP HỌC BẰNG GIỌNG NÓI',
-      'Lớp học cùng Mate',
-      'Nghe Mate giảng, trả lời và luyện lại từng bước.',
+      'GÓC LUYỆN NÓI CÙNG MATE',
+      'Cùng Mate luyện tập',
+      'Nghe Mate chia sẻ, trả lời và luyện lại từng bước.',
     ],
     profile: [
       'TÀI KHOẢN CỦA BẠN',
@@ -303,6 +356,7 @@ export function TutorWorkspace(props: Props) {
       'Thêm một bước tiến. Giỏi lắm!',
       'Bạn đã tự xác nhận hoàn thành bài học. Hãy dùng lại điều vừa học trong cuộc sống.',
     ],
+    dashboard: ['', 'Trang chủ', ''],
     mate: ['', 'Nói cùng Mate', ''],
   }[view];
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -311,8 +365,12 @@ export function TutorWorkspace(props: Props) {
     return { day: localDay(date), label: date.toLocaleDateString('vi-VN', { weekday: 'short' }) };
   });
 
+  const streakDays = computeStreakDays(learning.days);
+  const nextLevel = levels[Math.min(levels.indexOf(learning.level) + 1, levels.length - 1)];
+
   return (
     <div className={`tutor-shell workspace-shell tutor-view-${view}`}>
+      <GalaxyBackdrop />
       <a className="skip-link" href="#noi-dung">
         Đến nội dung học
       </a>
@@ -321,6 +379,7 @@ export function TutorWorkspace(props: Props) {
         displayName={personal.profile?.display_name}
         avatar={personal.avatar}
         view={view}
+        streakDays={streakDays}
         disabled={recording.active}
         busy={busy}
         onNavigate={navigate}
@@ -331,43 +390,31 @@ export function TutorWorkspace(props: Props) {
         }}
         onHistory={() => {
           historyTrigger.current = document.querySelector<HTMLButtonElement>(
-            window.matchMedia?.('(max-width: 767px)').matches
-              ? '.workspace-mobile-toggle'
-              : '[data-workspace-history]',
+            '[data-workspace-history]',
           );
           setHistoryOpen(true);
         }}
         onLogout={props.onLogout}
-        onOpenLanding={props.onOpenLanding}
       />
       <div className="workspace-body">
-        <header className="workspace-topbar">
-          <div className="workspace-context">
-            <span>Không gian học tập</span>
-            <strong>
-              {view === 'course'
-                ? 'Lớp học TOEIC'
-                : view === 'setup'
-                  ? 'Mục tiêu học tập'
-                  : view === 'profile'
-                    ? 'Hồ sơ học tập'
-                    : view === 'settings'
-                      ? 'Cài đặt'
-                      : view === 'summary'
-                        ? 'Kết quả buổi học'
-                        : tutorTabs.find((tab) => tab.id === view)?.label}
-            </strong>
-          </div>
-          <button
-            className="tutor-level"
-            onClick={() => navigate('profile')}
-            disabled={recording.active}
-            title="Đổi mục tiêu và trình độ tự chọn"
-          >
-            {learning.level} <span>→</span>{' '}
-            {levels[Math.min(levels.indexOf(learning.level) + 1, levels.length - 1)]}
-          </button>
-        </header>
+        <WorkspaceTopbar
+          view={view}
+          canGoBack={viewHistory.length > 0}
+          disabled={recording.active}
+          level={learning.level}
+          nextLevel={nextLevel}
+          streakDays={streakDays}
+          courseTitle={courseLesson?.lesson.title}
+          lessonTopic={lesson.topic}
+          onBack={goBack}
+          onHistory={() => {
+            historyTrigger.current = document.querySelector<HTMLButtonElement>(
+              '[data-workspace-history]',
+            );
+            setHistoryOpen(true);
+          }}
+          onNavigate={navigate}
+        />
         <main id="noi-dung" className="tutor-main" tabIndex={-1} ref={mainPane}>
           {(!capabilities?.chat || error) && (
             <div className="notice" role="alert">
@@ -393,76 +440,34 @@ export function TutorWorkspace(props: Props) {
                   onClose={props.onClose}
                   initialDraft={draft}
                   onDraftChange={setDraft}
-                  welcome={
-                    <div className="workspace-welcome">
-                      <span className="workspace-welcome-badge">MATE LẮNG NGHE</span>
-                      <h1>Nói cùng Mate</h1>
-                      <p>Một cuộc trò chuyện nhỏ, thêm chút tự tin.</p>
-                      <div className="workspace-starters">
-                        <button
-                          className="workspace-starter"
-                          data-tone="blue"
-                          aria-label="Vào lớp học hôm nay"
-                          onClick={() => navigate('lesson')}
-                        >
-                          <BookOpen size={20} />
-                          <span>
-                            <strong>Học theo lộ trình</strong>
-                            <small>
-                              {courseLesson?.lesson.title ??
-                                '100 bài nhỏ, từ nền tảng đến nâng cao'}
-                            </small>
-                          </span>
-                          <ArrowRight size={16} />
-                        </button>
-                        <button
-                          className="workspace-starter"
-                          data-tone="violet"
-                          aria-label="Luyện phát âm"
-                          onClick={() => navigate('pronunciation')}
-                        >
-                          <Mic size={20} />
-                          <span>
-                            <strong>Luyện phát âm</strong>
-                            <small>Nghe mẫu và luyện lại bằng giọng của bạn</small>
-                          </span>
-                          <BieuTuong ten="arrow" size={16} />
-                        </button>
-                        <button
-                          className="workspace-starter"
-                          data-tone="teal"
-                          aria-label="Xem tiến độ"
-                          onClick={() => navigate('progress')}
-                        >
-                          <BieuTuong ten="trophy" size={20} />
-                          <span>
-                            <strong>Xem tiến độ</strong>
-                            <small>Ôn bài đã học và tiếp tục hành trình</small>
-                          </span>
-                          <BieuTuong ten="arrow" size={16} />
-                        </button>
-                      </div>
-                      <div className="workspace-progress-strip">
-                        <Check size={16} aria-hidden="true" />
-                        <span>
-                          {learning.completed.length > 0
-                            ? `${learning.completed.length} buổi luyện đã hoàn thành`
-                            : 'Bắt đầu một buổi nhỏ hôm nay'}{' '}
-                          · Mục tiêu giao tiếp {learning.minutes} phút/ngày
-                        </span>
-                      </div>
-                    </div>
-                  }
                 />
               </>
             ) : (
               <section className="tutor-page">
-                {!['roadmap', 'lesson', 'setup', 'progress'].includes(view) && (
+                {!['dashboard', 'roadmap', 'lesson', 'setup', 'progress'].includes(view) && (
                   <header className="tutor-page-heading">
                     <span className="eyebrow">{pageHeading[0]}</span>
                     <h1>{pageHeading[1]}</h1>
                     <p>{pageHeading[2]}</p>
                   </header>
+                )}
+                {view === 'dashboard' && (
+                  <DashboardView
+                    displayName={personal.profile?.display_name || account.username}
+                    level={learning.level}
+                    goalTitle={goalTitle}
+                    dailyMinutes={learning.minutes}
+                    completedCount={learning.completed.length}
+                    totalLessons={lessons.length}
+                    toeicCompleted={toeicSummary.completed}
+                    toeicTotal={toeicSummary.total}
+                    rememberedCount={learning.remembered.length}
+                    streakDays={streakDays}
+                    conversationsCount={conversations.length}
+                    currentCourseTitle={courseLesson?.lesson.title}
+                    onNavigate={(next) => navigate(next)}
+                    onStartChat={() => navigate('mate')}
+                  />
                 )}
                 {view === 'profile' &&
                   (personal.loading ? (
@@ -513,15 +518,32 @@ export function TutorWorkspace(props: Props) {
                         </button>
                       </div>
                     )}
-                    <LessonsPage
+                    <LessonsHubView
                       key={String(reviewOnly)}
-                      onStudy={studyLesson}
+                      completedEverydayIds={learning.completed}
                       reviewOnly={reviewOnly}
+                      onToggleEverydayComplete={(lessonId) =>
+                        setLearning((old) => ({
+                          ...old,
+                          completed: old.completed.includes(lessonId)
+                            ? old.completed.filter((id) => id !== lessonId)
+                            : [...old.completed, lessonId],
+                        }))
+                      }
+                      onPracticeEveryday={(item) => {
+                        setDraft(
+                          `Let's practice "${item.topic}" together! Start a casual English role-play using "${item.rule}".`,
+                        );
+                        setLearning((old) => ({ ...old, lessonId: item.id }));
+                        navigate('mate');
+                      }}
+                      onStudyToeic={studyLesson}
                     />
                   </>
                 )}
                 {view === 'progress' && (
                   <ProgressPage
+                    everydayCompletedIds={learning.completed}
                     onStudy={studyLesson}
                     onLessons={(review = false) => {
                       navigate('lesson');
@@ -599,7 +621,9 @@ export function TutorWorkspace(props: Props) {
                       disabled={recording.active || audioBusy}
                       onChange={(event) => {
                         setLearning((old) => ({ ...old, lessonId: event.target.value }));
-                        setTranscript('');
+                        setPronunciationResult(null);
+                        setSelectedWordIndex(null);
+                        recording.clear();
                       }}
                     >
                       {lessons.map((item) => (
@@ -614,31 +638,137 @@ export function TutorWorkspace(props: Props) {
                 {view === 'pronunciation' && (
                   <>
                     <article className="tutor-card phrase-card">
-                      <span className="eyebrow">CÂU LUYỆN TẬP</span>
-                      <h2>{lesson.phrase}</h2>
+                      <div className="phrase-card-head">
+                        <span className="eyebrow">CÂU LUYỆN TẬP</span>
+                        <div className="accent-switch" role="group" aria-label="Chuẩn phát âm">
+                          {(['en-US', 'en-GB'] as const).map((accent) => (
+                            <button
+                              key={accent}
+                              type="button"
+                              className={`tutor-chip ${pronunciationAccent === accent ? 'remembered' : ''}`}
+                              disabled={recording.active}
+                              aria-pressed={pronunciationAccent === accent}
+                              onClick={() => setPronunciationAccent(accent)}
+                            >
+                              {accent === 'en-US' ? 'Anh - Mỹ (US)' : 'Anh - Anh (UK)'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      {pronunciationResult && pronunciationResult.words.length > 0 ? (
+                        <div className="pronunciation-words" lang="en">
+                          {pronunciationResult.words.map((word, index) => {
+                            const tier =
+                              word.score >= 80 ? 'good' : word.score >= 60 ? 'fair' : 'weak';
+                            return (
+                              <button
+                                key={`${word.text}-${index}`}
+                                type="button"
+                                className={`pronunciation-word is-${tier} ${selectedWordIndex === index ? 'is-selected' : ''}`}
+                                onClick={() =>
+                                  setSelectedWordIndex((cur) => (cur === index ? null : index))
+                                }
+                              >
+                                <span>{word.text}</span>
+                                <small>{Math.round(word.score)}</small>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <h2>{lesson.phrase}</h2>
+                      )}
                       <p>{lesson.ipa}</p>
+                      {selectedWordIndex !== null &&
+                        pronunciationResult?.words[selectedWordIndex] && (
+                          <div className="pronunciation-phones-detail" aria-live="polite">
+                            <strong>
+                              Chi tiết âm vị “{pronunciationResult.words[selectedWordIndex].text}”:
+                            </strong>
+                            <div className="phone-pill-row" lang="en">
+                              {pronunciationResult.words[selectedWordIndex].phones.map(
+                                (phone, phoneIndex) => (
+                                  <span
+                                    key={`${phone.phone}-${phoneIndex}`}
+                                    className={`phone-pill ${phone.deleted ? 'is-deleted' : phone.score >= 80 ? 'is-good' : phone.score >= 60 ? 'is-fair' : 'is-weak'}`}
+                                  >
+                                    /{phone.phone}/ ·{' '}
+                                    {phone.deleted ? 'thiếu âm' : Math.round(phone.score)}
+                                  </span>
+                                ),
+                              )}
+                            </div>
+                          </div>
+                        )}
                     </article>
                     <div className="pronunciation-columns">
                       <article className="tutor-card">
-                        <span className="eyebrow">BẠN ĐỌC LẠI</span>
+                        <span className="eyebrow">ĐÁNH GIÁ PHÁT ÂM</span>
                         <BieuTuong ten="mic" size={32} />
-                        <h3>
-                          {recording.active
-                            ? recording.status
-                            : transcript
-                              ? 'Đã nhận bản ghi âm'
-                              : 'Thử một lần, tự tin hơn'}
-                        </h3>
-                        <p>
-                          {transcript ||
-                            'Đọc chậm và rõ. Mate sẽ chép lại lời bạn nói để bạn đối chiếu.'}
-                        </p>
-                        <small>Bản chép lời chưa phải điểm đánh giá phát âm.</small>
+                        {recording.active ? (
+                          <>
+                            <h3>{recording.status}</h3>
+                            <p>Đọc rõ từng từ theo câu mẫu phía trên.</p>
+                          </>
+                        ) : pronunciationResult ? (
+                          pronunciationResult.retake || !pronunciationResult.ok ? (
+                            <>
+                              <h3>Cần đọc lại</h3>
+                              <p>
+                                {pronunciationResult.message ||
+                                  'Âm thanh chưa đủ rõ để chấm điểm. Hãy thử đọc lại gần micro hơn nhé.'}
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <div className="pronunciation-score-badge">
+                                <strong>{Math.round(pronunciationResult.score ?? 0)}</strong>
+                                <span>/ 100 điểm</span>
+                              </div>
+                              <h3>
+                                {(pronunciationResult.score ?? 0) >= 85
+                                  ? 'Phát âm rất tốt!'
+                                  : (pronunciationResult.score ?? 0) >= 65
+                                    ? 'Khá rõ, có thể cải thiện thêm'
+                                    : 'Cần luyện thêm một chút'}
+                              </h3>
+                              {pronunciationResult.recognized_phones && (
+                                <p className="recognized-phones" lang="en">
+                                  Âm nhận diện: /{pronunciationResult.recognized_phones}/
+                                </p>
+                              )}
+                              {recording.audio && (
+                                <audio
+                                  className="pronunciation-playback"
+                                  controls
+                                  src={recording.audio}
+                                  aria-label="Nghe lại bản ghi âm của bạn"
+                                />
+                              )}
+                            </>
+                          )
+                        ) : (
+                          <>
+                            <h3>Thử một lần, tự tin hơn</h3>
+                            <p>
+                              Nhấn “Đọc lại câu này” để Blaze AI chấm điểm phát âm từng từ và từng
+                              âm vị.
+                            </p>
+                          </>
+                        )}
+                        <small>Chạm vào từng từ ở khung trên để xem điểm chi tiết các âm vị.</small>
                       </article>
                       <article className="tutor-card">
-                        <span className="eyebrow violet">MATE HƯỚNG DẪN</span>
+                        <span className="eyebrow violet">MATE GỢI Ý</span>
                         <h2>Âm {lesson.sound}</h2>
                         <p>{lesson.soundTip}</p>
+                        {pronunciationResult && pronunciationResult.feedback.length > 0 && (
+                          <ul className="pronunciation-feedback-list">
+                            {pronunciationResult.feedback.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        )}
                         <span className="cyan">
                           “Không cần hoàn hảo. Mình luyện từng chút một nhé.”
                         </span>
@@ -677,47 +807,29 @@ export function TutorWorkspace(props: Props) {
                   </>
                 )}
                 {view === 'vocabulary' && (
-                  <>
-                    <div className="vocabulary-grid">
-                      {lesson.words.map(([word, ipa, meaning, example]) => {
-                        const key = `${lesson.id}:${word}`;
-                        const remembered = learning.remembered.includes(key);
-                        return (
-                          <article className="tutor-card word-card" key={word}>
-                            <h2>{word}</h2>
-                            <p className="phonetic">{ipa}</p>
-                            <h3>{meaning}</h3>
-                            <p>{example}</p>
-                            <button
-                              className={`tutor-chip ${remembered ? 'remembered' : ''}`}
-                              aria-pressed={remembered}
-                              onClick={() => toggleWord(key)}
-                            >
-                              <BieuTuong ten={remembered ? 'check' : 'plus'} size={14} />
-                              {remembered ? 'Đã nhớ' : 'Đánh dấu đã nhớ'}
-                            </button>
-                          </article>
-                        );
-                      })}
-                    </div>
-                    <div className="tutor-card vocabulary-tip">
-                      <div>
-                        <span className="eyebrow violet">MATE GỢI Ý NHỚ LÂU</span>
-                        <p>Thử dùng một cụm vừa học trong câu chuyện của riêng bạn.</p>
-                      </div>
-                      <button className="tutor-button" onClick={() => startPractice('review')}>
-                        Thực hành với Mate
-                      </button>
-                    </div>
-                    <div className="page-actions">
-                      <button className="tutor-button" onClick={() => navigate('lesson')}>
-                        Xem lại bài giảng
-                      </button>
-                      <button className="tutor-button primary" onClick={complete}>
-                        Hoàn thành buổi học <BieuTuong ten="arrow" size={16} />
-                      </button>
-                    </div>
-                  </>
+                  <VocabularyView
+                    lesson={lesson}
+                    rememberedKeys={learning.remembered}
+                    canSpeak={Boolean(capabilities?.speech)}
+                    onToggleWord={toggleWord}
+                    onSpeak={(text) => {
+                      if (!capabilities?.speech) return;
+                      audioAbort.current?.abort();
+                      const controller = new AbortController();
+                      audioAbort.current = controller;
+                      setAudioError('');
+                      void docVanBan(text, 1, controller.signal).catch((e) => {
+                        if (!controller.signal.aborted) {
+                          setAudioError(
+                            e instanceof Error ? e.message : 'Không phát được âm thanh.',
+                          );
+                        }
+                      });
+                    }}
+                    onStartReview={() => startPractice('review')}
+                    onBackToLesson={() => navigate('lesson')}
+                    onComplete={complete}
+                  />
                 )}
                 {view === 'summary' && (
                   <>
@@ -802,7 +914,7 @@ export function TutorWorkspace(props: Props) {
         </main>
         <footer className="tutor-footer">
           <span>EngMate AI · Mỗi buổi học là một bước tiến</span>
-          <span>Gia sư AI của bạn</span>
+          <span>Bạn đồng hành AI của bạn</span>
         </footer>
       </div>
       {historyOpen && (
@@ -841,33 +953,74 @@ export function TutorWorkspace(props: Props) {
             >
               Hội thoại mới <BieuTuong ten="plus" size={16} />
             </button>
-            <nav aria-label="Danh sách hội thoại">
-              {conversations.map((row) => (
+            <div className="history-controls">
+              <input
+                type="search"
+                className="history-search"
+                value={historyQuery}
+                onChange={(e) => setHistoryQuery(e.target.value)}
+                placeholder="Tìm kiếm hội thoại..."
+                aria-label="Tìm kiếm lịch sử hội thoại"
+              />
+              <div className="history-filters" role="group" aria-label="Lọc trạng thái hội thoại">
                 <button
-                  className={`history-item ${(selected?.conversation_id ?? props.draftIdentity) === row.conversation_id ? 'active' : ''}`}
-                  key={row.conversation_id}
-                  aria-current={
-                    (selected?.conversation_id ?? props.draftIdentity) === row.conversation_id
-                      ? 'page'
-                      : undefined
-                  }
-                  aria-label={`${row.title}, ${new Date(row.created_at).toLocaleDateString('vi-VN')}${row.status !== 'in_progress' ? ', Đã kết thúc' : ''}`}
-                  onClick={() => {
-                    setDraft('');
-                    props.onSelect(row);
-                    navigate('mate');
-                  }}
+                  type="button"
+                  className={`history-filter-chip ${historyFilter === 'all' ? 'active' : ''}`}
+                  onClick={() => setHistoryFilter('all')}
                 >
-                  <BieuTuong ten="chat" size={18} />
-                  <span>
-                    {row.title}
-                    <small>
-                      {new Date(row.created_at).toLocaleDateString('vi-VN')}
-                      {row.status !== 'in_progress' ? ' · Đã kết thúc' : ''}
-                    </small>
-                  </span>
+                  Tất cả
                 </button>
-              ))}
+                <button
+                  type="button"
+                  className={`history-filter-chip ${historyFilter === 'in_progress' ? 'active' : ''}`}
+                  onClick={() => setHistoryFilter('in_progress')}
+                >
+                  Đang mở
+                </button>
+                <button
+                  type="button"
+                  className={`history-filter-chip ${historyFilter === 'closed' ? 'active' : ''}`}
+                  onClick={() => setHistoryFilter('closed')}
+                >
+                  Đã kết thúc
+                </button>
+              </div>
+            </div>
+            <nav aria-label="Danh sách hội thoại">
+              {conversations
+                .filter((row) => {
+                  if (historyFilter === 'in_progress' && row.status !== 'in_progress') return false;
+                  if (historyFilter === 'closed' && row.status === 'in_progress') return false;
+                  const q = historyQuery.trim().toLowerCase();
+                  if (!q) return true;
+                  return row.title.toLowerCase().includes(q);
+                })
+                .map((row) => (
+                  <button
+                    className={`history-item ${(selected?.conversation_id ?? props.draftIdentity) === row.conversation_id ? 'active' : ''}`}
+                    key={row.conversation_id}
+                    aria-current={
+                      (selected?.conversation_id ?? props.draftIdentity) === row.conversation_id
+                        ? 'page'
+                        : undefined
+                    }
+                    aria-label={`${row.title}, ${new Date(row.created_at).toLocaleDateString('vi-VN')}${row.status !== 'in_progress' ? ', Đã kết thúc' : ''}`}
+                    onClick={() => {
+                      setDraft('');
+                      props.onSelect(row);
+                      navigate('mate');
+                    }}
+                  >
+                    <BieuTuong ten="chat" size={18} />
+                    <span>
+                      {row.title}
+                      <small>
+                        {new Date(row.created_at).toLocaleDateString('vi-VN')}
+                        {row.status !== 'in_progress' ? ' · Đã kết thúc' : ''}
+                      </small>
+                    </span>
+                  </button>
+                ))}
               {!conversations.length && <p className="muted">Chưa có hội thoại.</p>}
               {props.more && (
                 <button className="text-button" disabled={busy} onClick={props.onLoadMore}>
@@ -878,6 +1031,22 @@ export function TutorWorkspace(props: Props) {
           </aside>
         </>
       )}
+      <MobileBottomNav
+        view={view}
+        disabled={recording.active}
+        busy={busy}
+        onNavigate={navigate}
+        onNew={() => {
+          props.onNew();
+          setDraft('');
+          navigate('mate');
+        }}
+        onHistory={() => {
+          historyTrigger.current = document.querySelector<HTMLButtonElement>('[data-mobile-more]');
+          setHistoryOpen(true);
+        }}
+        onLogout={props.onLogout}
+      />
     </div>
   );
 }

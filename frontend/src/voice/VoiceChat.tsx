@@ -64,6 +64,11 @@ export function VoiceChat({
     onState?.(state);
   }, [state, onState]);
   const [error, setError] = useState('');
+  useEffect(() => {
+    if (!error || state === 'error') return;
+    const timer = window.setTimeout(() => setError(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [error, state]);
   const [muted, setMuted] = useState(false);
   useEffect(() => {
     onMuted?.(muted);
@@ -157,6 +162,9 @@ export function VoiceChat({
       state: (value) => {
         if (live()) {
           setState(value);
+          if (value === 'processing' || value === 'assistant_speaking' || value === 'idle') {
+            setError('');
+          }
           callbacks.current.onLevel?.(undefined);
           callbacks.current.onActive(value !== 'idle' && value !== 'error');
         }
@@ -171,13 +179,19 @@ export function VoiceChat({
           callbacks.current.onLevel?.(mutedRef.current && channel === 'input' ? 0 : level);
       },
       transcript: (role, text) => {
-        if (live()) setCaption(`${role === 'user' ? 'Bạn' : 'Mate'}: ${text}`);
+        if (live()) {
+          if (text.trim()) setError('');
+          setCaption(`${role === 'user' ? 'Bạn' : 'Mate'}: ${text}`);
+        }
       },
       error: (message) => {
         if (live()) setError(message);
       },
       sync: () => {
         if (live()) callbacks.current.onSync();
+      },
+      endCall: () => {
+        if (live()) void stop();
       },
     };
     if (blaze) {
@@ -293,6 +307,16 @@ export function VoiceChat({
       rememberChoice();
       return;
     }
+    // For Blaze voice, switch seamlessly from the next reply without cutting off current speech.
+    if (blaze && session.current instanceof BlazeVoiceSession) {
+      session.current.setVoice(nextVoice, {
+        voiceLanguage: choice.language,
+        voiceGender: choice.gender,
+      });
+      setVoiceId(nextVoice);
+      rememberChoice();
+      return;
+    }
     if (!identity) return;
     const token = ++epoch.current;
     moving('switching');
@@ -365,11 +389,11 @@ export function VoiceChat({
         {active && (
           <button
             type="button"
-            className="icon-button composer-icon"
+            className={`icon-button composer-icon ${muted ? 'is-muted' : ''}`}
             aria-pressed={muted}
             disabled={Boolean(transition)}
             aria-label={muted ? 'Bật microphone' : 'Tắt microphone'}
-            title={muted ? 'Bật microphone' : 'Tắt microphone'}
+            title={muted ? 'Bật lại microphone' : 'Tắt tạm thời microphone'}
             onClick={() => {
               session.current?.mute(!muted);
               mutedRef.current = !muted;
@@ -380,53 +404,88 @@ export function VoiceChat({
           </button>
         )}
       </div>
-      {(active || transition || state === 'error' || catalogError || error || unavailableVoice) && (
-        <div className="voice-feedback">
-          {(state !== 'idle' || transition) && (
-            <span className="live-state" role="status">
-              {transition === 'switching'
-                ? 'Đang đổi giọng…'
-                : transition === 'stopping'
-                  ? 'Đang kết thúc thoại…'
-                  : transition === 'starting'
-                    ? 'Đang chuẩn bị thoại…'
-                    : labels[state]}
-            </span>
-          )}
-          {catalogError && (
-            <p className="error-text" role="alert">
-              {catalogError}{' '}
-              <button
-                type="button"
-                className="text-button"
-                onClick={() => {
-                  setCatalog(null);
-                  setCatalogError('');
-                  setRetry((n) => n + 1);
-                }}
-              >
-                Tải lại giọng đối thoại
-              </button>
-            </p>
-          )}
-          {unavailableVoice && (
-            <p className="error-text" role="alert">
-              Giọng bạn đã chọn chưa khả dụng trong danh sách hiện tại. Chọn giọng khác trong tùy
-              chọn âm thanh để bắt đầu thoại.
-            </p>
-          )}
-          {active && caption && !onCaption && (
-            <p className="chat-disclaimer" aria-live="polite">
-              {caption}
-            </p>
-          )}
-          {error && (
-            <p className="error-text" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
-      )}
+      {(active || transition || state === 'error' || catalogError || error || unavailableVoice) &&
+        (() => {
+          const showCommitTurn = Boolean(
+            active && state === 'user_speaking' && !muted && !transition && blaze,
+          );
+          const hasVisibleFeedback = Boolean(
+            !onState ||
+            transition ||
+            showCommitTurn ||
+            catalogError ||
+            unavailableVoice ||
+            (active && caption && !onCaption) ||
+            error,
+          );
+          return (
+            <div
+              className="voice-feedback"
+              style={!hasVisibleFeedback ? { display: 'none' } : undefined}
+            >
+              {(state !== 'idle' || transition) && (
+                <span
+                  className={`live-state ${onState && !transition ? 'sr-only' : ''}`}
+                  role="status"
+                >
+                  {transition === 'switching'
+                    ? 'Đang đổi giọng…'
+                    : transition === 'stopping'
+                      ? 'Đang kết thúc thoại…'
+                      : transition === 'starting'
+                        ? 'Đang chuẩn bị thoại…'
+                        : muted
+                          ? 'Đang tắt micro'
+                          : labels[state]}
+                </span>
+              )}
+              {showCommitTurn && (
+                <button
+                  type="button"
+                  className="text-button"
+                  aria-label="Gửi lượt nói ngay"
+                  onClick={() => {
+                    if (session.current instanceof BlazeVoiceSession) session.current.commitTurn();
+                  }}
+                >
+                  Gửi ngay
+                </button>
+              )}
+              {catalogError && (
+                <p className="error-text" role="alert">
+                  {catalogError}{' '}
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      setCatalog(null);
+                      setCatalogError('');
+                      setRetry((n) => n + 1);
+                    }}
+                  >
+                    Tải lại giọng đối thoại
+                  </button>
+                </p>
+              )}
+              {unavailableVoice && (
+                <p className="error-text" role="alert">
+                  Giọng bạn đã chọn chưa khả dụng trong danh sách hiện tại. Chọn giọng khác trong
+                  tùy chọn âm thanh để bắt đầu thoại.
+                </p>
+              )}
+              {active && caption && !onCaption && (
+                <p className="chat-disclaimer" aria-live="polite">
+                  {caption}
+                </p>
+              )}
+              {error && (
+                <p className="error-text" role="alert">
+                  {error}
+                </p>
+              )}
+            </div>
+          );
+        })()}
     </div>
   );
 }

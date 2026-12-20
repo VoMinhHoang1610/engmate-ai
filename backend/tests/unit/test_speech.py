@@ -372,3 +372,96 @@ async def test_voice_route() -> None:
         assert response.status_code == 200
         assert response.json()[0]["id"] == "voice-1"
         assert (await client.get("/api/speech/voices?language=bad")).status_code == 422
+
+
+async def test_pronunciation_score_service_and_route() -> None:
+    """Send multipart audio and reference text to Blaze and map word/phone scores."""
+    seen: list[tuple[str, bytes]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/v1/audio/pronunciation_scores"
+        assert request.headers["authorization"] == "Bearer test-secret"
+        seen.append((request.method, request.content))
+        return httpx.Response(
+            200,
+            json={
+                "ok": True,
+                "retake": False,
+                "score": 82.7,
+                "model": "blaze-pronunciation-1",
+                "language": "en-US",
+                "recognized_phones": "k ə m p j uː ɾ ɚ",
+                "feedback": ["Your /r/ was unclear."],
+                "words": [
+                    {
+                        "text": "computer",
+                        "score": 84.0,
+                        "phones": [
+                            {
+                                "phone": "k",
+                                "score": 100.0,
+                                "deleted": False,
+                                "start_ms": 40,
+                                "end_ms": 80,
+                            }
+                        ],
+                    }
+                ],
+                "usage": {"audio_seconds": 1},
+            },
+        )
+
+    result = await service(handler).score_pronunciation(
+        wav_bytes(), "audio/wav", "computer", language="en-US"
+    )
+    assert result.ok is True
+    assert result.retake is False
+    assert result.score == 82.7
+    assert result.words[0].text == "computer"
+    assert result.words[0].phones[0].phone == "k"
+    assert result.feedback == ["Your /r/ was unclear."]
+    assert len(seen) == 1
+    assert b'name="text"' in seen[0][1]
+    assert b"computer" in seen[0][1]
+
+    app = create_app(Settings())
+    app.dependency_overrides[speech_service] = lambda: service(handler)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await client.post(
+            "/api/speech/pronunciation",
+            files={"file": ("word.wav", wav_bytes(), "audio/wav")},
+            data={"text": "computer", "language": "en-GB"},
+        )
+        assert response.status_code == 200
+        body = response.json()
+        assert body["score"] == 82.7
+        assert body["language"] == "en-GB"
+        assert "usage" not in body
+
+        empty = await client.post(
+            "/api/speech/pronunciation",
+            files={"file": ("word.wav", b"", "audio/wav")},
+            data={"text": "computer"},
+        )
+        assert empty.status_code == 422
+
+
+async def test_pronunciation_score_retake_and_invalid_payload() -> None:
+    """Allow retake responses without a score, but reject malformed payloads."""
+    retake_result = await service(
+        lambda _: httpx.Response(
+            200,
+            json={"ok": False, "retake": True, "message": "Audio too quiet."},
+        )
+    ).score_pronunciation(wav_bytes(), "audio/wav", "hello")
+    assert retake_result.retake is True
+    assert retake_result.score is None
+    assert retake_result.message == "Audio too quiet."
+
+    with pytest.raises(HTTPException) as error:
+        await service(
+            lambda _: httpx.Response(200, json={"ok": True, "retake": False})
+        ).score_pronunciation(wav_bytes(), "audio/wav", "hello")
+    assert error.value.status_code == 502

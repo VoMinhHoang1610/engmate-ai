@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 SpeechLanguage = Literal["en", "vi"]
+PronunciationLanguage = Literal["en-US", "en-GB"]
 
 
 class SpeechVoice(BaseModel):
@@ -31,4 +32,36 @@ class STTResponse(BaseModel):
 
     text: str
     language: SpeechLanguage
+    provider: Literal["blaze"] = "blaze"
+
+
+class PronunciationPhone(BaseModel):
+    """Phoneme-level pronunciation score returned by Blaze."""
+
+    phone: str
+    score: float
+    deleted: bool = False
+    start_ms: int | None = None
+    end_ms: int | None = None
+
+
+class PronunciationWord(BaseModel):
+    """Word-level pronunciation score with nested phonemes."""
+
+    text: str
+    score: float
+    phones: list[PronunciationPhone] = Field(default_factory=list)
+
+
+class PronunciationResponse(BaseModel):
+    """Return bounded pronunciation evaluation without exposing account usage."""
+
+    ok: bool
+    retake: bool = False
+    score: float | None = None
+    language: PronunciationLanguage
+    message: str | None = None
+    recognized_phones: str | None = None
+    feedback: list[str] = Field(default_factory=list)
+    words: list[PronunciationWord] = Field(default_factory=list)
     provider: Literal["blaze"] = "blaze"

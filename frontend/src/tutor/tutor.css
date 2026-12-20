@@ -1,27 +1,26 @@
-/* Figma EngMate tutor journey: shared foundations, responsive layouts, real states. */
+/* Clean studio palette for shared tutor views (pronunciation, lessons, vocabulary, progress). */
 .tutor-shell,
 .tutor-auth {
-  --text: #fafafa;
-  --muted: #a1a1aa;
-  --brand: #8fe3f5;
-  --accent: #8fe3f5;
-  --brand-soft: #18181b;
-  --surface: #0a0a0a;
-  --panel: rgba(18, 18, 20, 0.85);
-  --border: rgba(255, 255, 255, 0.1);
-  --cyan: #7ee8fa;
-  --violet: #9d8ef5;
-  --success: #80dec7;
-  --ink: #09090b;
-  --glass-bg: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-blur: blur(40px) saturate(1.6);
-  --glow-cyan: rgba(143, 227, 245, 0.2);
-  --glow-violet: rgba(164, 151, 244, 0.2);
+  --text: var(--workspace-text, #0f172a);
+  --muted: var(--workspace-muted, #475569);
+  --brand: var(--workspace-primary, #2563eb);
+  --accent: var(--workspace-primary, #2563eb);
+  --brand-soft: var(--workspace-blue-soft, #eff6ff);
+  --surface: var(--workspace-bg, #f7f8fa);
+  --panel: var(--workspace-sidebar, #ffffff);
+  --border: var(--workspace-line, #e2e8f0);
+  --cyan: var(--workspace-blue, #2563eb);
+  --violet: var(--workspace-violet, #6d28d9);
+  --success: var(--workspace-teal, #0d9488);
+  --ink: var(--workspace-on-primary, #ffffff);
+  --glass-bg: var(--workspace-sidebar, #ffffff);
+  --glass-border: var(--workspace-line, #e2e8f0);
+  --glass-blur: none;
+  --glow-cyan: rgba(37, 99, 235, 0.12);
+  --glow-violet: rgba(109, 40, 217, 0.12);
   color: var(--text);
-  background: #000000;
-  font-family: Inter, 'Segoe UI', sans-serif;
-  color-scheme: dark;
+  background: var(--surface);
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
 }
 .tutor-shell {
   position: relative;
@@ -44,15 +43,12 @@
   opacity: 0.5;
 }
 /* ── Apple Vision Pro Liquid Glass System ── */
-.glass {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(40px) saturate(1.6);
-  -webkit-backdrop-filter: blur(40px) saturate(1.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    0 0 0 0.5px rgba(255, 255, 255, 0.06) inset,
-    0 8px 32px rgba(0, 0, 0, 0.3),
-    0 2px 8px rgba(0, 0, 0, 0.2);
+.tutor-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  box-shadow: none;
 }
 .tutor-shell button:focus-visible,
 .tutor-shell a:focus-visible,
@@ -1419,6 +1415,124 @@
   line-height: 1.8;
   margin-top: 14px;
   color: var(--cyan);
+}
+.phrase-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.accent-switch {
+  display: flex;
+  gap: 8px;
+}
+.pronunciation-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+.pronunciation-word {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 600;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+.pronunciation-word:hover {
+  transform: translateY(-1px);
+}
+.pronunciation-word small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+.pronunciation-word.is-good {
+  border-color: rgba(128, 222, 199, 0.55);
+  color: var(--success);
+}
+.pronunciation-word.is-fair {
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fbbf24;
+}
+.pronunciation-word.is-weak {
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #f87171;
+}
+.pronunciation-word.is-selected {
+  outline: 2px solid var(--cyan);
+}
+.pronunciation-phones-detail {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.phone-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.phone-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  border: 1px solid var(--border);
+  background: var(--glass-bg);
+}
+.phone-pill.is-good {
+  border-color: rgba(128, 222, 199, 0.45);
+  color: var(--success);
+}
+.phone-pill.is-fair {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fbbf24;
+}
+.phone-pill.is-weak,
+.phone-pill.is-deleted {
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #f87171;
+}
+.pronunciation-score-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 12px;
+}
+.pronunciation-score-badge strong {
+  font-size: 36px;
+  line-height: 1;
+  color: var(--cyan);
+}
+.pronunciation-score-badge span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.recognized-phones {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pronunciation-playback {
+  width: 100%;
+  margin-top: 10px;
+  height: 36px;
+}
+.pronunciation-feedback-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
 }
 .vocabulary-grid,
 .stats-grid {

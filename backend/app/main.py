@@ -24,6 +24,7 @@ from app.core.voice_timing import VoiceTimingMiddleware
 from app.db.database import Database
 from app.services.blaze_stt import BlazeSTTManager
 from app.services.gemini_voice import GeminiVoiceManager
+from app.services.memory import LearnerMemoryService
 from app.services.oauth import OAuthService
 from app.services.realtime import RealtimeManager
 from app.services.speech import VoiceCatalogCache
@@ -93,6 +94,7 @@ def create_app(
     application = FastAPI(title=config.app_name, version="0.2.0", lifespan=lifespan)
     application.state.settings = config
     application.state.database = db
+    application.state.memory = LearnerMemoryService(config.memory_storage_dir)
     application.state.chat_jobs = {}
     application.state.chat_admission = Admission(
         config.chat_max_jobs, config.chat_max_jobs_per_user

@@ -250,9 +250,8 @@ class RealtimeManager:
         """Bound duration and stop calls when authoritative sideband is lost."""
         try:
             assert session.socket is not None
-            while (
-                monotonic() - session.started < self.settings.voice_max_session_seconds
-            ):
+            max_seconds = self.settings.voice_max_session_seconds
+            while max_seconds <= 0 or monotonic() - session.started < max_seconds:
                 if monotonic() - session.heartbeat > 35:
                     break
                 try:
@@ -261,7 +260,14 @@ class RealtimeManager:
                     continue
                 await self.event(session, json.loads(raw))
                 if len(session.turns) > 200:
-                    break
+                    stale = [
+                        key
+                        for key, value in session.turns.items()
+                        if value.finalized
+                        and value.response_id != session.active_response
+                    ]
+                    for key in stale:
+                        session.turns.pop(key, None)
         except asyncio.CancelledError:
             raise
         except Exception:

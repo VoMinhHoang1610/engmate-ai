@@ -37,11 +37,18 @@ class Capture extends Node {
     Capture.instances.push(this);
   }
   frame(volume = 0) {
-    this.port.onmessage?.({ data: new Int16Array(1600).fill(volume).buffer });
+    const samples = new Int16Array(1600);
+    if (volume !== 0) {
+      // Speech-like 220 Hz tone so ZCR falls inside the human speech band.
+      for (let i = 0; i < samples.length; i++) {
+        samples[i] = Math.round(volume * Math.sin((2 * Math.PI * 220 * i) / 16000));
+      }
+    }
+    this.port.onmessage?.({ data: samples.buffer });
   }
   utterance() {
     for (let i = 0; i < 5; i++) this.frame(5000);
-    for (let i = 0; i < 9; i++) this.frame();
+    for (let i = 0; i < 8; i++) this.frame();
   }
 }
 class Player {
@@ -50,6 +57,7 @@ class Player {
   onerror: (() => void) | null = null;
   onplaying: (() => void) | null = null;
   currentTime = 0;
+  duration = NaN;
   play = vi.fn(async () => this.onplaying?.());
   pause = vi.fn();
   removeAttribute = vi.fn();
@@ -155,6 +163,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     for (let turn = 0; turn < 24; turn++) {
       capture.frame(5000);
       capture.frame(5000);
+      capture.frame(5000);
       await flush();
       const socket = STTSocket.instances[turn];
       socket.onopen?.();
@@ -176,7 +185,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
       expect(instance.currentState).toBe('listening');
       expect(socket.close).toHaveBeenCalledOnce();
       expect(socket.onmessage).toBeNull();
-      expect(vi.getTimerCount()).toBe(1); // Only the session deadline survives.
+      expect(vi.getTimerCount()).toBe(0); // No pending timers once session has no time cap.
       await vi.advanceTimersByTimeAsync(22_500);
       if (turn % 4 === 0) {
         instance.mute(true);
@@ -233,12 +242,13 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     await flush();
     Capture.instances[0].frame(6000);
     Capture.instances[0].frame(6000);
+    Capture.instances[0].frame(6000);
     await flush();
     await vi.advanceTimersByTimeAsync(20_000);
     expect(callbacks.error).not.toHaveBeenCalled();
     expect(instance.currentState).toBe('user_speaking');
     expect(Player.instances[1].pause).toHaveBeenCalled();
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('streams audio before endpointing in realtime mode and sends only final text to Gemini', async () => {
@@ -252,12 +262,13 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     const capture = Capture.instances[0];
     capture.frame(5000);
     capture.frame(5000);
+    capture.frame(5000);
     await flush();
     const socket = STTSocket.instances[0];
     socket.onopen?.();
     socket.event({ type: 'ready' });
     expect(socket.send.mock.calls.filter(([value]) => value instanceof ArrayBuffer)).toHaveLength(
-      2,
+      3,
     );
     expect(apiFetch).not.toHaveBeenCalled();
     socket.event({ type: 'partial', text: 'I would' });
@@ -281,6 +292,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     });
     const { instance, callbacks } = session({ sttMode: 'realtime' });
     await instance.start();
+    Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
     await flush();
@@ -311,6 +323,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     old.onopen?.();
     old.event({ type: 'ready' });
     old.event({ type: 'partial', text: 'Old' });
+    Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
     await flush();
@@ -354,6 +367,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     await instance.start();
     Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
+    Capture.instances[0].frame(5000);
     await flush();
     STTSocket.instances[0].onerror?.();
     await flush();
@@ -378,6 +392,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     vi.mocked(apiFetch).mockResolvedValueOnce(json({}, 503));
     const { instance, callbacks } = session({ sttMode: 'realtime' });
     await instance.start();
+    Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
     await flush();
@@ -454,6 +469,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     await flush();
     Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
+    Capture.instances[0].frame(5000);
     await starting;
     expect(Player.instances[0].pause).toHaveBeenCalled();
     expect(instance.currentState).toBe('user_speaking');
@@ -473,7 +489,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     const file = (vi.mocked(apiFetch).mock.calls[0][1]!.body as FormData).get('file') as File;
     expect(file.name).toBe('recording.wav');
     expect(file.type).toBe('audio/wav');
-    expect(file.size).toBe(44 + 14 * 1600 * 2);
+    expect(file.size).toBe(44 + 13 * 1600 * 2);
     expect(streamTurn).toHaveBeenCalledWith(
       7,
       {
@@ -536,6 +552,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     expect(Player.instances).toHaveLength(2);
     Capture.instances[0].frame(5000);
     Capture.instances[0].frame(5000);
+    Capture.instances[0].frame(5000);
     await flush();
     expect(api).toHaveBeenCalledWith('/conversations/7/messages/2/playback', 'POST', {
       heard_chars: Array.from('Bạn hãy thử câu này. ').length,
@@ -551,6 +568,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     capture.utterance();
     await flush();
     const old = Player.instances[0];
+    capture.frame(6000);
     capture.frame(6000);
     capture.frame(6000);
     await flush();
@@ -598,6 +616,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     const { instance } = session();
     await instance.start();
     const capture = Capture.instances[0];
+    capture.frame(5000);
     capture.frame(5000);
     capture.frame(5000);
     instance.mute(true);
@@ -829,7 +848,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     await flush();
     expect(second.callbacks.error).toHaveBeenCalledWith('Microphone đã ngắt kết nối.');
   });
-  it('limits a long utterance and expires an idle session without an API call', async () => {
+  it('limits a long utterance and keeps an idle session open without timing out', async () => {
     const { instance } = session();
     await instance.start();
     for (let i = 0; i < 300; i++) Capture.instances[0].frame(5000);
@@ -840,8 +859,9 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     const idle = session();
     await idle.instance.start();
     await vi.advanceTimersByTimeAsync(600_000);
-    expect(idle.callbacks.error).toHaveBeenCalledWith(expect.stringContaining('10 phút'));
+    expect(idle.callbacks.error).not.toHaveBeenCalled();
     expect(apiFetch).not.toHaveBeenCalled();
+    await idle.instance.stop();
   });
 
   it('speaks a streamed sentence before Gemini completes and syncs the final turn once', async () => {
@@ -897,6 +917,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     emit({ type: 'delta', response_id: 2, delta: 'One. Two. Three. ' });
     await flush();
     expect(vi.mocked(apiFetch).mock.calls).toHaveLength(3);
+    capture.frame(6000);
     capture.frame(6000);
     capture.frame(6000);
     await flush();
@@ -975,6 +996,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     await flush();
     Capture.instances[0].frame(6000);
     Capture.instances[0].frame(6000);
+    Capture.instances[0].frame(6000);
     await starting;
     expect(instance.currentState).toBe('user_speaking');
     expect(callbacks.error).not.toHaveBeenCalled();
@@ -1013,5 +1035,130 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     } finally {
       window.removeEventListener('engmate-voice-latency', listener);
     }
+  });
+
+  it('adapts threshold to steady ambient noise and closes turn after speech ends', async () => {
+    const { instance } = session();
+    await instance.start();
+    const capture = Capture.instances[0];
+    // Feed initial room noise (~0.014), then steady traffic noise (~0.026) so noiseFloor adapts upward.
+    for (let i = 0; i < 20; i++) capture.frame(450);
+    for (let i = 0; i < 20; i++) capture.frame(850);
+    expect(instance.currentState).toBe('listening');
+
+    for (let i = 0; i < 4; i++) capture.frame(6000);
+    expect(instance.currentState).toBe('user_speaking');
+
+    // Dropping back to the steady ambient level should finalize the turn after 900 ms.
+    for (let i = 0; i < 9; i++) capture.frame(850);
+    expect(instance.currentState).toBe('processing');
+  });
+
+  it('allows manual commitTurn to finalize an active turn immediately', async () => {
+    const { instance } = session();
+    await instance.start();
+    const capture = Capture.instances[0];
+    expect(instance.commitTurn()).toBe(false);
+    capture.frame(5000);
+    capture.frame(5000);
+    capture.frame(5000);
+    expect(instance.currentState).toBe('user_speaking');
+    expect(instance.commitTurn()).toBe(true);
+    expect(instance.currentState).toBe('processing');
+  });
+
+  it('ignores non-speech low-frequency rumble and high-frequency hiss', async () => {
+    const { instance } = session();
+    await instance.start();
+    const capture = Capture.instances[0];
+    // Low-frequency rumble / DC offset (ZCR = 0)
+    const rumble = new Int16Array(1600).fill(7000);
+    // High-frequency hiss / click noise alternating every sample (ZCR ~ 1.0)
+    const hiss = new Int16Array(1600);
+    for (let i = 0; i < hiss.length; i++) hiss[i] = i % 2 === 0 ? 7000 : -7000;
+    for (let i = 0; i < 6; i++) capture.port.onmessage?.({ data: rumble.slice().buffer });
+    for (let i = 0; i < 6; i++) capture.port.onmessage?.({ data: hiss.slice().buffer });
+    expect(instance.currentState).toBe('listening');
+    expect(apiFetch).not.toHaveBeenCalled();
+    await instance.stop();
+  });
+
+  it('ignores mic input while Mate is speaking and re-opens near the last ~5 words', async () => {
+    vi.mocked(streamTurn).mockImplementationOnce(async (_id, _body, _signal, emit) => {
+      emit({ type: 'delta', response_id: 2, delta: 'Sure, let us talk about that now.' });
+      return answer('Sure, let us talk about that now.');
+    });
+    const { instance } = session();
+    await instance.start();
+    const capture = Capture.instances[0];
+    capture.utterance();
+    await flush();
+    const player = Player.instances[0];
+    player.duration = 6;
+    player.currentTime = 1;
+    // With 5s left, speaking/noise must NOT interrupt Mate.
+    capture.frame(6000);
+    capture.frame(6000);
+    capture.frame(6000);
+    await flush();
+    expect(player.pause).not.toHaveBeenCalled();
+    expect(instance.currentState).toBe('assistant_speaking');
+    // Within the final ~1.8s (~5 words left), user can jump in right away.
+    player.currentTime = 4.6;
+    capture.frame(6000);
+    capture.frame(6000);
+    capture.frame(6000);
+    await flush();
+    expect(player.pause).toHaveBeenCalled();
+    expect(instance.currentState).toBe('user_speaking');
+    await instance.stop();
+  });
+
+  it('switches voice for the next reply without interrupting current speech', async () => {
+    const { instance } = session({ voiceLanguage: 'en' }, 'US-Nu-1-TM');
+    await instance.start();
+    const capture = Capture.instances[0];
+    capture.utterance();
+    await flush();
+    const firstPlayer = Player.instances[0];
+    // Switch voice mid-sentence: current playback must NOT pause.
+    instance.setVoice('UK-Nam-1-DT', { voiceLanguage: 'en' });
+    expect(firstPlayer.pause).not.toHaveBeenCalled();
+    expect(instance.currentState).toBe('assistant_speaking');
+    firstPlayer.onended?.();
+    await flush();
+    // Next reply must synthesize with the new speaker.
+    capture.utterance();
+    await flush();
+    const ttsCalls = vi
+      .mocked(apiFetch)
+      .mock.calls.filter(([url]) => String(url).includes('/api/speech/tts'));
+    const lastBody = JSON.parse(String(ttsCalls.at(-1)?.[1]?.body));
+    expect(lastBody.speaker_id).toBe('UK-Nam-1-DT');
+    await instance.stop();
+  });
+
+  it('strips [END_CALL], finishes speaking goodbye, and invokes endCall callback', async () => {
+    const endCall = vi.fn();
+    const callbacks = { ...events(), endCall };
+    const instance = new BlazeVoiceSession(7, callbacks, 'US-Nu-1-TM', { voiceLanguage: 'en' });
+    active.push(instance);
+    vi.mocked(streamTurn).mockImplementationOnce(async (_id, _body, _signal, emit) => {
+      emit({ type: 'delta', response_id: 2, delta: 'Bye, see you next time! [END_CALL]' });
+      return answer('Bye, see you next time! [END_CALL]');
+    });
+    await instance.start();
+    Capture.instances[0].utterance();
+    await flush();
+    expect(endCall).not.toHaveBeenCalled();
+    expect(callbacks.transcript).toHaveBeenCalledWith('assistant', 'Bye, see you next time!');
+    const ttsCall = vi
+      .mocked(apiFetch)
+      .mock.calls.find(([url]) => String(url).includes('/api/speech/tts'));
+    expect(String(ttsCall?.[1]?.body)).not.toContain('END_CALL');
+    Player.instances[0].onended?.();
+    await flush();
+    expect(endCall).toHaveBeenCalledOnce();
+    await instance.stop();
   });
 });

@@ -10,18 +10,17 @@ import {
 } from 'react';
 import { api } from './api/database';
 import { mergeMessages, messageCursor } from './api/messages';
-import { layGiongDoc, type GiongDoc } from './api/voices';
 import { useThuAm } from './hooks/useThuAm';
 import { docVanBan, dungDoc } from './speech/audio';
-import { setSpeechVoice, useSpeechPreferences } from './speech/preferences';
+import { useSpeechPreferences } from './speech/preferences';
 import { LinhThu } from './components/LinhThu';
 import { BieuTuong } from './components/BieuTuong';
 import { AudioSettingsMenu } from './components/AudioSettingsMenu';
+import { VoiceRoomStage } from './components/VoiceRoomStage';
 import type { Capabilities, Conversation, Message, Turn } from './types';
 import { streamTurn, type ChatEvent } from './api/chatStream';
 import { VoiceChat } from './voice/VoiceChat';
 import type { VoiceState } from './voice/session';
-import { MateOrb } from './components/MateOrb';
 import { Mic } from 'lucide-react';
 import { TeacherMate } from './tutor/TutorScene';
 
@@ -36,6 +35,10 @@ const MessageRow = memo(function MessageRow({
   disabled: boolean;
   speak: (message: Message) => Promise<void>;
 }) {
+  const displayContent =
+    message.role === 'assistant'
+      ? message.content.replace(/\s*\[END_CALL\]\s*/gi, '').trim()
+      : message.content;
   return (
     <article className={`message-row ${message.role === 'user' ? 'ban' : 'mate-message'}`}>
       <span className={`avatar ${message.role === 'assistant' ? 'bot-avatar' : ''}`}>
@@ -44,14 +47,14 @@ const MessageRow = memo(function MessageRow({
       <div>
         <span className="message-author">{message.role === 'user' ? 'Bạn' : 'Mate'}</span>
         <p className="message-bubble">
-          {message.content ||
+          {displayContent ||
             (message.status === 'pending'
               ? 'Đang tạo câu trả lời…'
               : message.status === 'cancelled'
                 ? 'Đã hủy phản hồi.'
                 : 'Chưa tạo được câu trả lời.')}
         </p>
-        {message.role === 'assistant' && message.content && speech && (
+        {message.role === 'assistant' && displayContent && speech && (
           <button
             className="text-button message-audio"
             disabled={disabled}
@@ -113,12 +116,9 @@ export function Chat({
   const [loading, setLoading] = useState(Boolean(conversation));
   const [error, setError] = useState('');
   const [failed, setFailed] = useState(false);
-  const [reload, setReload] = useState(0);
-  const [voices, setVoices] = useState<GiongDoc[]>([]);
-  const [voiceError, setVoiceError] = useState('');
+  const [reload] = useState(0);
   const { voiceEn: voice, voiceVi } = useSpeechPreferences();
-  const [speechLanguage, setSpeechLanguage] = useState<'en' | 'vi'>('en');
-  const [recordLanguage, setRecordLanguage] = useState<'en' | 'vi'>(recognitionLanguage);
+  const [recordLanguage] = useState<'en' | 'vi'>(recognitionLanguage);
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [voiceActive, setVoiceActive] = useState(false);
   const [voiceState, setVoiceState] = useState<VoiceState>('idle');
@@ -444,82 +444,7 @@ export function Chat({
       if (current === generation.current) setLoadingOlder(false);
     }
   }
-  async function getVoices() {
-    setVoiceError('');
-    try {
-      setVoices(await layGiongDoc(controller.current!.signal, speechLanguage));
-    } catch (e) {
-      setVoiceError(e instanceof Error ? e.message : 'Chưa tải được giọng.');
-    }
-  }
-
-  const audioOptions = (
-    <>
-      <label>
-        Ngôn ngữ ghi âm
-        <select
-          aria-label="Ngôn ngữ ghi âm"
-          value={recordLanguage}
-          disabled={recording.active || voiceActive}
-          onChange={(e) => setRecordLanguage(e.target.value as 'en' | 'vi')}
-        >
-          <option value="vi">Tiếng Việt</option>
-          <option value="en">English</option>
-        </select>
-      </label>
-      <label>
-        Ngôn ngữ giọng đọc
-        <select
-          aria-label="Ngôn ngữ giọng đọc"
-          value={speechLanguage}
-          onChange={(e) => {
-            setSpeechLanguage(e.target.value as 'en' | 'vi');
-            setVoices([]);
-          }}
-        >
-          <option value="en">English</option>
-          <option value="vi">Tiếng Việt</option>
-        </select>
-      </label>
-      <button
-        type="button"
-        className="text-button"
-        disabled={!capabilities?.speech || busy || recording.active || voiceActive}
-        onClick={() => void getVoices()}
-      >
-        Chọn giọng đọc
-      </button>
-      {voices.length > 0 && (
-        <select
-          aria-label={speechLanguage === 'en' ? 'Giọng đọc tiếng Anh' : 'Giọng đọc tiếng Việt'}
-          value={speechLanguage === 'en' ? voice : voiceVi}
-          onChange={(e) => {
-            dungDoc();
-            setSpeaking(null);
-            setSpeechVoice(speechLanguage, e.target.value);
-          }}
-        >
-          <option value={speechLanguage === 'en' ? 'UK-Nu-1-TM' : 'HN-Nam-1-BL'}>
-            Giọng mặc định
-          </option>
-          {voices.map((v) => (
-            <option key={v.id} value={v.id}>
-              {v.name}
-            </option>
-          ))}
-        </select>
-      )}
-      <p>
-        Giọng đọc dùng chung với lựa chọn trong Cài đặt. Khi thoại với Mate, chọn ngôn ngữ bạn sẽ
-        nói ở “Ngôn ngữ ghi âm”.
-      </p>
-      {voiceError && (
-        <p className="error-text" role="alert">
-          {voiceError}
-        </p>
-      )}
-    </>
-  );
+  const audioOptions = null;
 
   return (
     <section
@@ -529,88 +454,28 @@ export function Chat({
       data-transcript-open={transcriptOpen}
       aria-label="Hội thoại"
     >
-      <header className="chat-top">
-        <span className="icon-tile">
-          <BieuTuong ten="chat" />
-        </span>
-        <div>
-          <h2>{currentConversation?.title ?? 'Trò chuyện cùng Mate'}</h2>
-        </div>
-        {identity && (
-          <button
-            className="icon-button"
-            aria-label="Tải lại tin nhắn"
-            title="Tải lại tin nhắn"
-            disabled={busy || recording.active || voiceActive}
-            onClick={() => {
-              setLoading(true);
-              setError('');
-              setReload((n) => n + 1);
-            }}
-          >
-            <BieuTuong ten="repeat" size={18} />
-          </button>
-        )}
-        {identity && open && (
-          <button
-            className="text-button close-conversation"
-            disabled={busy || pending || recording.active || voiceActive}
-            onClick={() => void action('close')}
-          >
-            Kết thúc hội thoại
-          </button>
-        )}
-      </header>
-      {voiceActive && (
-        <aside className="tutor-live-teacher">
-          <MateOrb
-            size="session"
-            state={
-              orbMuted
-                ? 'idle'
-                : voiceState === 'processing' ||
-                    voiceState === 'connecting' ||
-                    voiceState === 'reconnecting'
-                  ? 'thinking'
-                  : voiceState === 'assistant_speaking'
-                    ? 'speaking'
-                    : 'listening'
-            }
-            frozen={orbMuted}
-            level={voiceLevel}
-          />
-          <div className="mate-live-copy">
-            <span className="mate-live-eyebrow">NÓI CÙNG MATE</span>
-            <h3 aria-live="polite">
-              {orbMuted
-                ? 'Micro đang tắt'
-                : voiceState === 'connecting'
-                  ? 'Đang kết nối với Mate…'
-                  : voiceState === 'reconnecting'
-                    ? 'Đang nối lại cuộc trò chuyện…'
-                    : voiceState === 'processing'
-                      ? 'Để mình nghĩ chút'
-                      : voiceState === 'assistant_speaking'
-                        ? 'Mate đang nói'
-                        : 'Mình đang nghe'}
-            </h3>
-            {voiceCaption && (
-              <p className="mate-current-caption" aria-live="polite">
-                {voiceCaption}
-              </p>
-            )}
-            <p>{voiceMuted ? 'Bật micro khi bạn sẵn sàng.' : 'Cứ nói theo cách của bạn.'}</p>
-            <button
-              type="button"
-              className="text-button"
-              aria-expanded={transcriptOpen}
-              aria-controls="mate-conversation-transcript"
-              onClick={() => setTranscriptOpen((value) => !value)}
-            >
-              {transcriptOpen ? 'Thu gọn bản chép lời' : 'Xem bản chép lời'}
-            </button>
-          </div>
-        </aside>
+      {(voiceActive || !identity) && (
+        <VoiceRoomStage
+          voiceState={voiceActive ? voiceState : 'idle'}
+          muted={voiceActive ? orbMuted : false}
+          level={voiceActive ? voiceLevel : 0}
+          caption={voiceActive ? voiceCaption : ''}
+          transcriptOpen={transcriptOpen}
+          primaryAction={
+            !voiceActive && capabilities?.realtime ? (
+              <button
+                type="button"
+                className="mate-start-speaking"
+                disabled={!voiceReady}
+                onClick={() => setManualVoiceRequest((value) => value + 1)}
+              >
+                <Mic size={22} />
+                Nói cùng Mate
+              </button>
+            ) : undefined
+          }
+          onToggleTranscript={() => setTranscriptOpen((value) => !value)}
+        />
       )}
       <div
         id="mate-conversation-transcript"
@@ -623,33 +488,9 @@ export function Chat({
         aria-busy={loading}
         tabIndex={0}
         aria-label="Tin nhắn hội thoại"
+        style={!identity ? { display: 'none' } : undefined}
       >
-        {!identity &&
-          (welcome ? (
-            <>
-              <div className="mate-live-welcome-orb">
-                <MateOrb />
-              </div>
-              {welcome}
-              {capabilities?.realtime && (
-                <button
-                  type="button"
-                  className="mate-start-speaking"
-                  disabled={!voiceReady}
-                  onClick={() => setManualVoiceRequest((value) => value + 1)}
-                >
-                  <Mic size={22} />
-                  Nói cùng Mate
-                </button>
-              )}
-            </>
-          ) : (
-            <div className="conversation-empty">
-              <LinhThu size={120} />
-              <h2>Bắt đầu từ một lời chào.</h2>
-              <p>Nhắn tin hoặc bắt đầu thoại bằng tiếng Việt hay tiếng Anh.</p>
-            </div>
-          ))}
+        {!identity && welcome && !voiceActive && <div className="sr-only">{welcome}</div>}
         {loading && <p role="status">Đang tải tin nhắn…</p>}
         {identity && !loading && !messages.length && (
           <div className="conversation-empty">
@@ -780,24 +621,6 @@ export function Chat({
               />
             )}
             {!capabilities?.realtime && <AudioSettingsMenu>{audioOptions}</AudioSettingsMenu>}
-            <button
-              className="icon-button composer-icon"
-              type="button"
-              title={recording.recording ? 'Dừng ghi âm' : 'Ghi âm'}
-              aria-pressed={recording.recording}
-              aria-label={recording.recording ? 'Dừng ghi âm' : 'Ghi âm'}
-              disabled={
-                loading ||
-                !open ||
-                busy ||
-                recording.processing ||
-                voiceActive ||
-                !capabilities?.speech
-              }
-              onClick={() => void recording.toggle()}
-            >
-              <BieuTuong ten={recording.recording ? 'pause' : 'mic'} size={18} />
-            </button>
             <button
               className="btn primary composer-send"
               aria-label="Gửi tin nhắn"

@@ -5,17 +5,13 @@ import { Logo } from './components/Logo';
 import { xoaBoNhoAmThanh } from './speech/audio';
 import type { Account, Capabilities, Conversation } from './types';
 
-const LandingPage = lazy(() =>
-  import('./landing/LandingPage').then((module) => ({ default: module.LandingPage })),
-);
 const TutorWorkspace = lazy(() =>
   import('./tutor/TutorWorkspace').then((module) => ({ default: module.TutorWorkspace })),
 );
 
 export default function App() {
   const [signedIn, setSignedIn] = useState(hasSession);
-  const [showLanding, setShowLanding] = useState(() => window.location.hash === '#trang-chu');
-  const [authRegister, setAuthRegister] = useState(() => window.location.hash === '#dang-ky');
+  const [authRegister] = useState(() => window.location.hash === '#dang-ky');
   const [account, setAccount] = useState<Account | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selected, setSelected] = useState<Conversation | null>(null);
@@ -33,16 +29,6 @@ export default function App() {
 
   useEffect(() => {
     const syncLocation = () => {
-      if (showLanding) {
-        if (window.location.hash !== '#trang-chu') {
-          window.history.replaceState(
-            window.history.state,
-            '',
-            `${window.location.pathname}${window.location.search}#trang-chu`,
-          );
-        }
-        return;
-      }
       const hash = hasSession() ? '#hoi-thoai' : authRegister ? '#dang-ky' : '#dang-nhap';
       if (window.location.hash !== hash)
         window.history.replaceState(
@@ -59,16 +45,15 @@ export default function App() {
       window.removeEventListener('hashchange', syncLocation);
       window.removeEventListener('popstate', syncLocation);
     };
-  }, [signedIn, showLanding, authRegister]);
+  }, [signedIn, authRegister]);
 
   useEffect(() => {
-    if (!showLanding) document.title = 'Hội thoại · EngMate AI';
+    document.title = 'Hội thoại · EngMate AI';
     const change = () => {
       const active = hasSession();
       if (active === sessionState.current) return;
       sessionState.current = active;
       setSignedIn(active);
-      if (active) setShowLanding(false);
       setAccount(null);
       setConversations([]);
       setSelected(null);
@@ -79,7 +64,7 @@ export default function App() {
     };
     window.addEventListener('engmate-session', change);
     return () => window.removeEventListener('engmate-session', change);
-  }, [showLanding]);
+  }, []);
   useEffect(() => {
     const abort = new AbortController();
     void api<Capabilities>('/capabilities', 'GET', undefined, abort.signal)
@@ -174,25 +159,7 @@ export default function App() {
       setBusy(false);
     }
   }
-  if (showLanding)
-    return (
-      <Suspense fallback={<p role="status">Đang mở trang giới thiệu…</p>}>
-        <LandingPage
-          signedIn={signedIn}
-          onStartLogin={() => {
-            setAuthRegister(false);
-            setShowLanding(false);
-          }}
-          onStartRegister={() => {
-            setAuthRegister(true);
-            setShowLanding(false);
-          }}
-          onEnterWorkspace={() => setShowLanding(false)}
-        />
-      </Suspense>
-    );
-  if (!signedIn)
-    return <AuthForm initialRegister={authRegister} onOpenLanding={() => setShowLanding(true)} />;
+  if (!signedIn) return <AuthForm initialRegister={authRegister} />;
   if (!account)
     return (
       <main className="auth-page loading-screen">
@@ -233,7 +200,6 @@ export default function App() {
         onRetry={retryLoading}
         onLoadMore={() => void loadMore()}
         onLogout={logout}
-        onOpenLanding={() => setShowLanding(true)}
         onCreated={(row) => {
           setDraftIdentity(row.conversation_id);
           setConversations((rows) => [

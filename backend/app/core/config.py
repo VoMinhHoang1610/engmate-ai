@@ -8,6 +8,13 @@ from urllib.parse import urlsplit
 from dotenv import load_dotenv
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
+LOCAL_FRONTEND_ORIGINS = (
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5174",
+)
+
 
 class Settings(BaseModel):
     """Validate credentials privately; mock is an explicit test configuration."""
@@ -17,6 +24,11 @@ class Settings(BaseModel):
         default_factory=lambda: Path(__file__).resolve().parents[3]
         / ".artifacts"
         / "avatars"
+    )
+    memory_storage_dir: Path = Field(
+        default_factory=lambda: Path(__file__).resolve().parents[3]
+        / ".artifacts"
+        / "learner_memory"
     )
     model_config = ConfigDict(hide_input_in_errors=True)
     llm_provider: Literal["mock", "blaze", "openai", "gemini"] = "gemini"
@@ -35,7 +47,7 @@ class Settings(BaseModel):
     openai_realtime_model: str = "gpt-realtime"
     openai_voice: str = "marin"
     openai_max_output_tokens: int = Field(default=800, ge=64, le=4096)
-    voice_max_session_seconds: int = Field(default=600, ge=30, le=1800)
+    voice_max_session_seconds: int = Field(default=0, ge=0, le=86400)
     voice_vad_silence_ms: int = Field(default=900, ge=500, le=2000)
     voice_vad_threshold: float = Field(default=0.5, ge=0.1, le=0.9)
     blaze_api_key: SecretStr | None = None
@@ -43,6 +55,7 @@ class Settings(BaseModel):
     blaze_stt_model: Literal["stt-async-1.0", "stt-async-1.5"] = "stt-async-1.5"
     blaze_stt_mode: Literal["batch", "realtime"] = "batch"
     blaze_stt_realtime_model: Literal["stt-stream-1.5"] = "stt-stream-1.5"
+    blaze_pronunciation_model: str = "blaze-pronunciation-1"
     blaze_local_demo: bool = False
     speech_max_jobs: int = Field(default=16, ge=1, le=128)
     speech_max_jobs_per_user: int = Field(default=4, ge=1, le=16)
@@ -64,7 +77,7 @@ class Settings(BaseModel):
     refresh_token_days: int = Field(default=30, ge=1, le=90)
     auth_requests_per_minute: int = Field(default=30, ge=1, le=1000)
     cors_origins: list[str] = Field(
-        default_factory=lambda: ["http://localhost:5174", "http://127.0.0.1:5174"]
+        default_factory=lambda: list(LOCAL_FRONTEND_ORIGINS)
     )
 
     @model_validator(mode="after")
@@ -122,7 +135,7 @@ class Settings(BaseModel):
 def get_settings() -> Settings:
     """Read process environment without caching state across tests."""
     load_dotenv(Path(__file__).resolve().parents[3] / ".env", override=False)
-    origins = os.getenv("CORS_ORIGINS", "http://localhost:5174,http://127.0.0.1:5174")
+    origins = os.getenv("CORS_ORIGINS", ",".join(LOCAL_FRONTEND_ORIGINS))
     if os.getenv("LLM_PROVIDER", "gemini") == "mock":
         raise ValueError("Mock is test-only; configure LLM_PROVIDER=gemini.")
     return Settings.model_validate(
@@ -147,7 +160,7 @@ def get_settings() -> Settings:
             "openai_realtime_model": os.getenv("OPENAI_REALTIME_MODEL", "gpt-realtime"),
             "openai_voice": os.getenv("OPENAI_VOICE", "marin"),
             "openai_max_output_tokens": os.getenv("OPENAI_MAX_OUTPUT_TOKENS", "800"),
-            "voice_max_session_seconds": os.getenv("VOICE_MAX_SESSION_SECONDS", "600"),
+            "voice_max_session_seconds": os.getenv("VOICE_MAX_SESSION_SECONDS", "0"),
             "voice_vad_silence_ms": os.getenv("VOICE_VAD_SILENCE_MS", "900"),
             "voice_vad_threshold": os.getenv("VOICE_VAD_THRESHOLD", "0.5"),
             "blaze_api_key": os.getenv("BLAZE_API_KEY") or None,
@@ -156,6 +169,9 @@ def get_settings() -> Settings:
             "blaze_stt_mode": os.getenv("BLAZE_STT_MODE", "batch"),
             "blaze_stt_realtime_model": os.getenv(
                 "BLAZE_STT_REALTIME_MODEL", "stt-stream-1.5"
+            ),
+            "blaze_pronunciation_model": os.getenv(
+                "BLAZE_PRONUNCIATION_MODEL", "blaze-pronunciation-1"
             ),
             "blaze_local_demo": os.getenv("BLAZE_LOCAL_DEMO", "false"),
             "speech_max_jobs": os.getenv("SPEECH_MAX_JOBS", "16"),

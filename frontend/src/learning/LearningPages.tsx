@@ -7,6 +7,8 @@ import {
   useLearningQuery,
 } from './api';
 import type { LearningLesson, LessonProgress } from './types';
+import { ToeicTeacherRoom } from './ToeicTeacherRoom';
+import { lessons as everydayLessons } from '../tutor/curriculum';
 import './learning.css';
 
 interface Props {
@@ -93,6 +95,7 @@ function normalize(value: string) {
 }
 
 export function LessonsPage({ onStudy, reviewOnly = false }: Props & { reviewOnly?: boolean }) {
+  const [teacherOpen, setTeacherOpen] = useState(false);
   const catalog = useLearningQuery(getLearningCatalog);
   const progress = useLearningQuery(getLearningProgress);
   const { startingId, error, study } = useStudyLesson(onStudy);
@@ -131,11 +134,20 @@ export function LessonsPage({ onStudy, reviewOnly = false }: Props & { reviewOnl
     setDuration('all');
     setLimit(12);
   }
+  if (teacherOpen) return <ToeicTeacherRoom onBack={() => setTeacherOpen(false)} />;
   return (
     <LearningPage
       title="Bài học TOEIC"
       description="Tìm theo chủ đề, chọn chặng và thời lượng phù hợp, hoặc tiếp tục bài đang học."
     >
+      <button
+        className="tutor-button"
+        type="button"
+        disabled={startingId !== null}
+        onClick={() => setTeacherOpen(true)}
+      >
+        Luyện TOEIC 1-1 cùng Mate
+      </button>
       {catalog.loading && <p role="status">Đang tải bài học…</p>}
       {catalog.error && (
         <LoadError
@@ -295,7 +307,8 @@ export function LessonsPage({ onStudy, reviewOnly = false }: Props & { reviewOnl
 export function ProgressPage({
   onLessons,
   onStudy,
-}: Props & { onLessons: (reviewOnly?: boolean) => void }) {
+  everydayCompletedIds = [],
+}: Props & { onLessons: (reviewOnly?: boolean) => void; everydayCompletedIds?: string[] }) {
   const catalog = useLearningQuery(getLearningCatalog);
   const progress = useLearningQuery(getLearningProgress);
   const { startingId, error, study } = useStudyLesson(onStudy);
@@ -307,12 +320,30 @@ export function ProgressPage({
   const turns = records.reduce((total, row) => total + row.practice_turns, 0);
   const correct = records.reduce((total, row) => total + row.check_correct, 0);
   const checked = records.reduce((total, row) => total + row.check_total, 0);
+  const completedEveryday = everydayLessons.filter((item) =>
+    everydayCompletedIds.includes(item.id),
+  );
+  const everydayPct = Math.round((completedEveryday.length / everydayLessons.length) * 100);
   return (
     <LearningPage
       title="Tiến độ học tập"
-      description="Kết quả TOEIC lưu theo tài khoản: bài đã hoàn thành, lượt luyện và kiểm tra trong bài."
+      description="Tổng hợp cả hai nhánh học: Giao tiếp hằng ngày cùng Mate và Luyện TOEIC theo từng chặng."
     >
-      {progress.loading && <p role="status">Đang tải tiến độ…</p>}
+      <section className="learning-card learning-progress-stages" aria-label="Tiến độ giao tiếp">
+        <h2>
+          Giao tiếp hằng ngày · {completedEveryday.length}/{everydayLessons.length} bài (
+          {everydayPct}%)
+        </h2>
+        <progress value={completedEveryday.length} max={everydayLessons.length} />
+        {completedEveryday.length > 0 ? (
+          <p>
+            Đã hoàn thành: <strong>{completedEveryday.map((item) => item.title).join(', ')}</strong>
+          </p>
+        ) : (
+          <p>Bạn chưa đánh dấu hoàn thành bài giao tiếp nào. Mở Bài học để bắt đầu nhé!</p>
+        )}
+      </section>
+      {progress.loading && <p role="status">Đang tải tiến độ TOEIC…</p>}
       {progress.error && (
         <LoadError message={progress.error} retry={progress.reload} label="Tải lại tiến độ" />
       )}
@@ -328,10 +359,17 @@ export function ProgressPage({
           <div className="learning-overview">
             <div>
               <strong>
+                {completedEveryday.length}
+                <span> / {everydayLessons.length}</span>
+              </strong>
+              <p>Bài giao tiếp hoàn thành</p>
+            </div>
+            <div>
+              <strong>
                 {completed}
                 {catalog.data && <span> / {lessons.length}</span>}
               </strong>
-              <p>Bài đã hoàn thành</p>
+              <p>Bài TOEIC hoàn thành</p>
             </div>
             <div>
               <strong>{turns}</strong>
@@ -369,7 +407,7 @@ export function ProgressPage({
           )}
           <section className="learning-card learning-progress-stages">
             <h2>Kết quả đã ghi nhận</h2>
-            {records.length === 0 ? (
+            {records.length === 0 && completedEveryday.length === 0 ? (
               <p>Bạn chưa bắt đầu bài học nào. Mở Bài học để bắt đầu cùng Mate.</p>
             ) : (
               <div
@@ -388,6 +426,14 @@ export function ProgressPage({
                     </tr>
                   </thead>
                   <tbody>
+                    {completedEveryday.map((item) => (
+                      <tr key={`everyday-${item.id}`}>
+                        <th scope="row">{item.title} (Giao tiếp)</th>
+                        <td>—</td>
+                        <td>Tự đánh dấu</td>
+                        <td>Đã hoàn thành</td>
+                      </tr>
+                    ))}
                     {records.map((row) => (
                       <tr key={row.lesson_id}>
                         <th scope="row">

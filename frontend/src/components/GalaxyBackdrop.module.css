@@ -1,0 +1,478 @@
+.galaxy {
+  --gx-px: 0;
+  --gx-py: 0;
+
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 95% 65% at 50% -5%, #19315e 0%, transparent 62%),
+    radial-gradient(ellipse 80% 55% at 88% 92%, #24194d 0%, transparent 60%),
+    radial-gradient(ellipse 65% 50% at 12% 78%, #0d2b3f 0%, transparent 58%),
+    linear-gradient(155deg, #060d1d 0%, #0d1b36 42%, #132544 74%, #091326 100%);
+}
+
+/* Swirling aurora Milky Way band */
+.milkyWay {
+  position: absolute;
+  top: -28%;
+  left: -20%;
+  width: 140%;
+  height: 150%;
+  background:
+    radial-gradient(
+      ellipse 56% 14% at 50% 48%,
+      rgba(139, 210, 255, 0.2) 0%,
+      rgba(124, 58, 237, 0.14) 38%,
+      rgba(77, 214, 172, 0.08) 58%,
+      transparent 76%
+    ),
+    radial-gradient(ellipse 40% 9% at 48% 52%, rgba(224, 242, 254, 0.12) 0%, transparent 72%);
+  transform: translate3d(calc(var(--gx-px) * -8px), calc(var(--gx-py) * -6px), 0) rotate(-24deg);
+  filter: blur(22px);
+}
+
+.auroraRibbon {
+  position: absolute;
+  top: -15%;
+  left: -12%;
+  width: 124%;
+  height: 75%;
+  background: linear-gradient(
+    115deg,
+    transparent 12%,
+    rgba(85, 184, 245, 0.16) 34%,
+    rgba(77, 214, 172, 0.16) 50%,
+    rgba(124, 58, 237, 0.18) 68%,
+    transparent 88%
+  );
+  filter: blur(56px);
+  opacity: 0.72;
+  transform: rotate(-12deg);
+  animation: gxAuroraShift 16s ease-in-out infinite alternate;
+}
+
+/* Drifting cosmic nebula clouds */
+.nebula {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(74px);
+  opacity: 0.56;
+  animation: gxNebulaFloat 20s ease-in-out infinite alternate;
+}
+
+.nebulaBlue {
+  top: -14%;
+  left: 6%;
+  width: 580px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(85, 184, 245, 0.5) 0%, transparent 70%);
+}
+
+.nebulaViolet {
+  bottom: -16%;
+  right: 2%;
+  width: 620px;
+  height: 440px;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.44) 0%, transparent 72%);
+  animation-duration: 24s;
+  animation-direction: alternate-reverse;
+}
+
+.nebulaTeal {
+  top: 40%;
+  left: 38%;
+  width: 420px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(77, 214, 172, 0.28) 0%, transparent 72%);
+  animation-duration: 22s;
+}
+
+/* Multi-layer starfields with subtle parallax */
+.starsFar,
+.starsMid,
+.starsNear {
+  position: absolute;
+  inset: -24px;
+  background-repeat: repeat;
+}
+
+.starsFar {
+  opacity: 0.62;
+  transform: translate3d(calc(var(--gx-px) * -4px), calc(var(--gx-py) * -4px), 0);
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #f3f8ff 100%, transparent),
+    radial-gradient(1px 1px at 84px 120px, #cceaff 100%, transparent),
+    radial-gradient(1px 1px at 142px 62px, #ffffff 100%, transparent),
+    radial-gradient(1px 1px at 196px 170px, #a5d8ff 100%, transparent),
+    radial-gradient(1px 1px at 260px 44px, #f3f8ff 100%, transparent),
+    radial-gradient(1px 1px at 310px 140px, #d5f0ff 100%, transparent),
+    radial-gradient(1px 1px at 56px 210px, #ffffff 100%, transparent),
+    radial-gradient(1px 1px at 170px 255px, #b8e1ff 100%, transparent);
+  background-size: 320px 270px;
+}
+
+.starsMid {
+  opacity: 0.8;
+  transform: translate3d(calc(var(--gx-px) * -10px), calc(var(--gx-py) * -8px), 0);
+  background-image:
+    radial-gradient(1.5px 1.5px at 45px 80px, #ffffff 100%, transparent),
+    radial-gradient(1.5px 1.5px at 165px 25px, #8bd2ff 100%, transparent),
+    radial-gradient(1.5px 1.5px at 235px 145px, #ffffff 100%, transparent),
+    radial-gradient(1.5px 1.5px at 115px 215px, #d5f0ff 100%, transparent),
+    radial-gradient(1.5px 1.5px at 320px 95px, #c4b5fd 100%, transparent),
+    radial-gradient(1.5px 1.5px at 285px 245px, #a7f3d0 100%, transparent);
+  background-size: 360px 290px;
+  animation: gxTwinkle 5s ease-in-out infinite alternate;
+}
+
+.starsNear {
+  opacity: 0.72;
+  transform: translate3d(calc(var(--gx-px) * -18px), calc(var(--gx-py) * -14px), 0);
+  background-image:
+    radial-gradient(2.1px 2.1px at 90px 55px, #ffffff 100%, transparent),
+    radial-gradient(2.1px 2.1px at 250px 190px, #75c7fa 100%, transparent),
+    radial-gradient(2px 2px at 410px 110px, #e0f2fe 100%, transparent),
+    radial-gradient(2px 2px at 180px 310px, #a7f3d0 100%, transparent),
+    radial-gradient(2px 2px at 340px 260px, #ddd6fe 100%, transparent);
+  background-size: 460px 350px;
+  animation: gxTwinkle 6.6s ease-in-out infinite alternate-reverse;
+}
+
+/* Distant ringed Saturn-like planet */
+.planetSaturnWrap {
+  position: absolute;
+  top: 7%;
+  right: 5%;
+  width: clamp(190px, 20vw, 290px);
+  opacity: 0.76;
+  transform: translate3d(calc(var(--gx-px) * -14px), calc(var(--gx-py) * -10px), 0);
+  filter: drop-shadow(0 0 28px rgba(85, 184, 245, 0.25));
+}
+
+.planetSaturn {
+  width: 100%;
+  height: auto;
+  display: block;
+  animation: gxPlanetFloat 18s ease-in-out infinite alternate;
+}
+
+/* Small distant glowing exoplanet */
+.planetMoonWrap {
+  position: absolute;
+  bottom: 14%;
+  left: 14%;
+  transform: translate3d(calc(var(--gx-px) * -10px), calc(var(--gx-py) * -8px), 0);
+  opacity: 0.58;
+}
+
+.planetMoon {
+  width: clamp(54px, 5vw, 76px);
+  height: clamp(54px, 5vw, 76px);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 30% 28%,
+    #a5d8ff 0%,
+    #356099 42%,
+    #11213d 78%,
+    #081020 100%
+  );
+  box-shadow:
+    inset -8px -8px 16px rgba(4, 10, 22, 0.7),
+    0 0 26px rgba(85, 184, 245, 0.26);
+  animation: gxPlanetFloat 22s ease-in-out infinite alternate-reverse;
+}
+
+/* Bright diamond sparkle stars */
+.sparkles {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(var(--gx-px) * -14px), calc(var(--gx-py) * -12px), 0);
+}
+
+.sparkle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow:
+    0 0 12px 2px rgba(139, 210, 255, 0.92),
+    0 0 26px 5px rgba(85, 184, 245, 0.52);
+  animation: gxSparkle 3.8s ease-in-out infinite;
+}
+
+.sparkle:nth-child(1) {
+  top: 14%;
+  left: 18%;
+  animation-delay: 0s;
+}
+.sparkle:nth-child(2) {
+  top: 24%;
+  left: 74%;
+  animation-delay: 1s;
+}
+.sparkle:nth-child(3) {
+  top: 52%;
+  left: 10%;
+  width: 5px;
+  height: 5px;
+  animation-delay: 2.1s;
+}
+.sparkle:nth-child(4) {
+  top: 68%;
+  left: 80%;
+  width: 5px;
+  height: 5px;
+  animation-delay: 0.6s;
+}
+.sparkle:nth-child(5) {
+  top: 32%;
+  left: 58%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 2.8s;
+}
+.sparkle:nth-child(6) {
+  top: 76%;
+  left: 34%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 1.7s;
+}
+.sparkle:nth-child(7) {
+  top: 19%;
+  left: 44%;
+  width: 5px;
+  height: 5px;
+  animation-delay: 3.3s;
+}
+.sparkle:nth-child(8) {
+  top: 60%;
+  left: 62%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 0.9s;
+}
+
+/* Multi-tier shooting stars (sao băng) */
+.meteors {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.meteor {
+  position: absolute;
+  width: 140px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(139, 210, 255, 0.8) 24%,
+    rgba(124, 58, 237, 0.25) 60%,
+    rgba(85, 184, 245, 0) 100%
+  );
+  filter: drop-shadow(0 0 8px rgba(139, 210, 255, 0.95));
+  opacity: 0;
+  transform: rotate(-30deg) translate3d(0, 0, 0);
+  animation: gxShoot 5.8s ease-in infinite;
+}
+
+.meteor::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+  box-shadow:
+    0 0 14px 4px rgba(213, 240, 255, 0.98),
+    0 0 26px 8px rgba(85, 184, 245, 0.65);
+}
+
+.meteorHero {
+  width: 220px;
+  height: 2.5px;
+}
+
+.meteorHero::before {
+  width: 6.5px;
+  height: 6.5px;
+}
+
+.meteor:nth-child(1) {
+  top: 10%;
+  left: 68%;
+  animation-duration: 6.8s;
+  animation-delay: 0.3s;
+}
+.meteor:nth-child(2) {
+  top: 22%;
+  left: 88%;
+  width: 120px;
+  animation-duration: 5.4s;
+  animation-delay: 1.8s;
+}
+.meteor:nth-child(3) {
+  top: 6%;
+  left: 42%;
+  width: 160px;
+  animation-duration: 6.2s;
+  animation-delay: 3.1s;
+}
+.meteor:nth-child(4) {
+  top: 38%;
+  left: 96%;
+  animation-duration: 7.4s;
+  animation-delay: 4.5s;
+}
+.meteor:nth-child(5) {
+  top: 16%;
+  left: 52%;
+  width: 130px;
+  animation-duration: 5.8s;
+  animation-delay: 5.6s;
+}
+.meteor:nth-child(6) {
+  top: 28%;
+  left: 78%;
+  width: 110px;
+  animation-duration: 4.9s;
+  animation-delay: 2.6s;
+}
+.meteor:nth-child(7) {
+  top: 4%;
+  left: 84%;
+  width: 145px;
+  animation-duration: 6.6s;
+  animation-delay: 6.9s;
+}
+.meteor:nth-child(8) {
+  top: 48%;
+  left: 92%;
+  width: 125px;
+  animation-duration: 5.6s;
+  animation-delay: 7.8s;
+}
+
+@keyframes gxAuroraShift {
+  0% {
+    transform: rotate(-12deg) translate3d(-2%, -2%, 0) scale(1);
+    opacity: 0.56;
+  }
+  100% {
+    transform: rotate(-8deg) translate3d(3%, 2%, 0) scale(1.08);
+    opacity: 0.88;
+  }
+}
+
+@keyframes gxNebulaFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(30px, -22px, 0) scale(1.1);
+  }
+}
+
+@keyframes gxPlanetFloat {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes gxTwinkle {
+  0% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0.96;
+  }
+}
+
+@keyframes gxSparkle {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.38);
+  }
+}
+
+@keyframes gxShoot {
+  0% {
+    opacity: 0;
+    transform: rotate(-30deg) translate3d(0, 0, 0);
+  }
+  5% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0;
+    transform: rotate(-30deg) translate3d(-680px, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-30deg) translate3d(-680px, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .planetSaturnWrap {
+    width: 160px;
+    top: 8%;
+    right: -18px;
+    opacity: 0.62;
+  }
+
+  .planetMoonWrap {
+    left: 6%;
+    bottom: 16%;
+    opacity: 0.46;
+  }
+}
+
+:global(:root[data-reduced-motion='true']) .auroraRibbon,
+:global(:root[data-reduced-motion='true']) .nebula,
+:global(:root[data-reduced-motion='true']) .planetSaturn,
+:global(:root[data-reduced-motion='true']) .planetMoon,
+:global(:root[data-reduced-motion='true']) .starsMid,
+:global(:root[data-reduced-motion='true']) .starsNear,
+:global(:root[data-reduced-motion='true']) .sparkle,
+:global(:root[data-reduced-motion='true']) .meteor {
+  animation: none !important;
+}
+
+:global(:root[data-reduced-motion='true']) .meteor {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auroraRibbon,
+  .nebula,
+  .planetSaturn,
+  .planetMoon,
+  .starsMid,
+  .starsNear,
+  .sparkle,
+  .meteor {
+    animation: none !important;
+  }
+
+  .meteor {
+    display: none;
+  }
+}

@@ -9,7 +9,7 @@ import type { LearningLesson, LearningPlan, LessonProgress } from './learning/ty
 
 // Module transformation is test setup; keep UI interaction deadlines unchanged.
 beforeAll(async () => {
-  await Promise.all([import('./tutor/TutorWorkspace'), import('./landing/LandingPage')]);
+  await import('./tutor/TutorWorkspace');
 });
 
 const voice = vi.hoisted(() => ({
@@ -68,16 +68,47 @@ vi.mock('./voice/blaze', () => ({
 
 const recording = vi.hoisted(() => ({ active: false, recording: false, processing: false }));
 vi.mock('./hooks/useThuAm', () => ({
-  useThuAm: (onText: (text: string) => void) => ({
+  useThuAm: (
+    onText: (text: string) => void,
+    _onError?: (message: string) => void,
+    _language?: 'en' | 'vi',
+    options?: { processor?: (blob: Blob, signal: AbortSignal) => Promise<void> },
+  ) => ({
     ...recording,
+    audio: '',
     status: 'Đang ghi âm',
-    toggle: () => onText('Hello from my microphone'),
+    clear: vi.fn(),
+    toggle: () => {
+      if (options?.processor) {
+        return options.processor(
+          new Blob(['voice'], { type: 'audio/wav' }),
+          new AbortController().signal,
+        );
+      }
+      onText('Hello from my microphone');
+    },
   }),
 }));
 vi.mock('./speech/audio', () => ({
   docVanBan: vi.fn().mockResolvedValue(undefined),
   dungDoc: vi.fn(),
   xoaBoNhoAmThanh: vi.fn(),
+  chamDiemPhatAm: vi.fn().mockResolvedValue({
+    ok: true,
+    retake: false,
+    score: 88.2,
+    language: 'en-US',
+    recognized_phones: 'aɪ d l aɪ k ə l ɑː t eɪ p l iː z',
+    feedback: ['Your /l/ in “latte” is clear.'],
+    words: [
+      {
+        text: 'latte',
+        score: 88.2,
+        phones: [{ phone: 'l', score: 92, deleted: false }],
+      },
+    ],
+    provider: 'blaze',
+  }),
 }));
 
 const caps: Capabilities = {
@@ -304,6 +335,8 @@ async function open(selectHistory = true) {
   await act(async () => {
     await vi.dynamicImportSettled();
   });
+  const startChatBtn = await screen.findByRole('button', { name: 'Trò chuyện cùng Mate' });
+  fireEvent.click(startChatBtn);
   await screen.findByRole('textbox', { name: 'Tin nhắn' });
   if (selectHistory && history.length) {
     fireEvent.click(screen.getByRole('button', { name: 'Mở lịch sử hội thoại' }));
@@ -331,6 +364,23 @@ function closeHistory() {
 }
 
 describe('conversation-only application', () => {
+  it('opens on Dashboard without chat input and navigates to Chat and Vocabulary Flashcards', async () => {
+    await act(async () => {
+      render(<App />);
+    });
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
+    await screen.findByRole('button', { name: 'Trò chuyện cùng Mate' });
+    expect(screen.queryByRole('textbox', { name: 'Tin nhắn' })).not.toBeInTheDocument();
+    const nav = screen.getByRole('navigation', { name: 'Điều hướng học tập' });
+    fireEvent.click(within(nav).getByRole('button', { name: 'Từ vựng' }));
+    expect(await screen.findByRole('button', { name: 'Flashcard' })).toBeInTheDocument();
+    fireEvent.click(within(nav).getByRole('button', { name: 'Trang chủ' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Trò chuyện cùng Mate' }));
+    expect(await screen.findByRole('textbox', { name: 'Tin nhắn' })).toBeInTheDocument();
+  });
+
   it('preserves an unsent draft across learning tabs and restores a conversation created in this session', async () => {
     await open(false);
     fireEvent.change(screen.getByRole('textbox', { name: 'Tin nhắn' }), {
@@ -392,15 +442,14 @@ describe('conversation-only application', () => {
       removeEventListener: vi.fn(),
     }));
     await open(false);
-    const menu = screen.getByRole('button', { name: 'Mở menu điều hướng' });
-    fireEvent.click(menu);
-    expect(screen.getByRole('dialog', { name: 'Menu học tập' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Mở lịch sử hội thoại' }));
-    expect(screen.queryByRole('dialog', { name: 'Menu học tập' })).not.toBeInTheDocument();
+    const more = screen.getByRole('button', { name: 'Thêm' });
+    fireEvent.click(more);
+    expect(screen.getByRole('dialog', { name: 'Chức năng khác' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Lịch sử' }));
     const close = screen.getByRole('button', { name: 'Đóng lịch sử' });
     expect(close).toHaveFocus();
     fireEvent.click(close);
-    expect(menu).toHaveFocus();
+    expect(more).toHaveFocus();
     expect(document.body.style.overflow).toBe('');
   });
   it('opens a server-bound lesson and begins Blaze voice without sending a hidden learner message', async () => {
@@ -415,7 +464,7 @@ describe('conversation-only application', () => {
             })
           : undefined;
     await open(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Vào lớp học hôm nay' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bài học' }));
     const lessonCard = (await screen.findByRole('heading', { name: courseLesson.title })).closest(
       'article',
     )!;
@@ -502,7 +551,7 @@ describe('conversation-only application', () => {
     expect(localStorage.getItem('engmate-learning:other')).toBeNull();
   });
 
-  it('plays a pronunciation sample and shows a transcript without fabricating accuracy', async () => {
+  it('plays a pronunciation sample and scores pronunciation via Blaze', async () => {
     await open(false);
     fireEvent.click(screen.getByRole('button', { name: 'Phát âm' }));
     fireEvent.click(screen.getByRole('button', { name: 'Nghe phát âm mẫu' }));
@@ -514,8 +563,10 @@ describe('conversation-only application', () => {
       ),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Đọc lại câu này' }));
-    expect(screen.getByText('Hello from my microphone')).toBeInTheDocument();
-    expect(screen.getByText('Bản chép lời chưa phải điểm đánh giá phát âm.')).toBeInTheDocument();
+    await screen.findByText('/ 100 điểm');
+    expect(screen.getByText('Your /l/ in “latte” is clear.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /latte/i }));
+    expect(screen.getByText(/Chi tiết âm vị “latte”/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục · Ôn từ vựng' }));
     fireEvent.click(screen.getByRole('button', { name: 'Thực hành với Mate' }));
     expect(screen.getByRole('textbox', { name: 'Tin nhắn' })).toHaveProperty(
@@ -602,7 +653,7 @@ describe('conversation-only application', () => {
   it('opens a fresh welcome without fetching old messages or creating empty history', async () => {
     messages = [{ ...reply, content: 'Previous private conversation' }];
     await open(false);
-    expect(screen.getByRole('heading', { name: 'Nói cùng Mate' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Đến lượt bạn nói…' })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Tin nhắn' })).toBeEnabled();
     expect(screen.queryByText('Previous private conversation')).not.toBeInTheDocument();
     expect(calls.some((c) => c.path.includes('/messages'))).toBe(false);
@@ -611,7 +662,7 @@ describe('conversation-only application', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Chat 1,/ }));
     await screen.findByText('Previous private conversation');
     fireEvent.click(screen.getByRole('button', { name: 'Hội thoại mới' }));
-    expect(screen.getByRole('heading', { name: 'Nói cùng Mate' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Đến lượt bạn nói…' })).toBeInTheDocument();
     expect(screen.queryByText('Previous private conversation')).not.toBeInTheDocument();
     expect(calls.some((c) => c.path === '/api/conversations')).toBe(false);
   });
@@ -732,7 +783,7 @@ describe('conversation-only application', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu thoại trực tiếp' }));
     await screen.findByText('Đang nghe');
     expect(voice.gemini).toHaveBeenLastCalledWith(200, 'Kore');
-    expect(await screen.findByText('Mình đang nghe')).toBeInTheDocument();
+    expect(await screen.findByText('Đến lượt bạn nói…')).toBeInTheDocument();
     act(() => voice.callbacks?.state('processing'));
     expect(screen.getByRole('heading', { name: 'Để mình nghĩ chút' })).toBeInTheDocument();
     act(() => voice.callbacks?.state('assistant_speaking'));
@@ -965,7 +1016,7 @@ describe('conversation-only application', () => {
       screen.queryByRole('button', { name: 'Đóng danh sách hội thoại' }),
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Hội thoại mới/ }));
-    expect(screen.getByRole('heading', { name: 'Nói cùng Mate' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Đến lượt bạn nói…' })).toBeInTheDocument();
     await send();
     await screen.findByRole('heading', { name: 'Chat 200' });
     openHistory();
@@ -986,7 +1037,7 @@ describe('conversation-only application', () => {
       }
     };
     await open();
-    expect(screen.getByText('Nói cùng Mate')).toBeInTheDocument();
+    expect(screen.getByText('Đến lượt bạn nói…')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('textbox', { name: 'Tin nhắn' }), {
       target: { value: 'First message' },
     });
@@ -1109,7 +1160,7 @@ describe('conversation-only application', () => {
       target: { value: 'password' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-    await screen.findByRole('textbox', { name: 'Tin nhắn' });
+    await screen.findByRole('button', { name: 'Trò chuyện cùng Mate' });
     fireEvent.click(screen.getByRole('button', { name: 'Cài đặt' }));
     expect(await screen.findByRole('combobox', { name: 'Giọng tiếng Anh' })).toHaveValue(
       'en-voice',
@@ -1128,6 +1179,7 @@ describe('conversation-only application', () => {
     await screen.findByRole('button', { name: 'Thử tải lại' });
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Thử tải lại' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Trò chuyện cùng Mate' }));
     await screen.findByRole('textbox', { name: 'Tin nhắn' });
     openHistory();
     fireEvent.click(screen.getByRole('button', { name: /^Chat 1,/ }));
@@ -1295,6 +1347,7 @@ describe('conversation-only application', () => {
     });
     fireEvent.change(screen.getByLabelText('Mật khẩu'), { target: { value: 'password-for-test' } });
     fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Trò chuyện cùng Mate' }));
     await screen.findByRole('textbox', { name: 'Tin nhắn' });
     expect(window.location.hash).toBe('#hoi-thoai');
     expect(window.location.search).toBe('?from=auth');
@@ -1312,6 +1365,7 @@ describe('conversation-only application', () => {
       target: { value: 'password-for-test' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Tạo tài khoản' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Trò chuyện cùng Mate' }));
     await screen.findByRole('textbox', { name: 'Tin nhắn' });
     expect(window.location.hash).toBe('#hoi-thoai');
     expect(calls.find((c) => c.path === '/api/auth/register')?.body).toMatchObject({

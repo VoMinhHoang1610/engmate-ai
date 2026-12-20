@@ -1,6 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { BieuTuong } from '../components/BieuTuong';
-import { applyTheme, readAppliedTheme, subscribeTheme, type Theme } from '../theme';
 import type { Account } from '../types';
 import type { LearningState } from '../tutor/curriculum';
 import { setSpeechRate, useSpeechPreferences } from '../speech/preferences';
@@ -25,22 +24,11 @@ export function SettingsPage({
   onNavigateSetup,
   onLogout,
 }: Props) {
-  const theme = useSyncExternalStore(subscribeTheme, readAppliedTheme);
-
   const [reducedMotion, setReducedMotion] = useState(readReducedMotion);
   useEffect(() => applyReducedMotion(readReducedMotion()), []);
 
   const { rate: speechRate } = useSpeechPreferences();
   const [rateStatus, setRateStatus] = useState('');
-
-  function handleThemeChange(nextTheme: Theme) {
-    try {
-      localStorage.setItem('engmate-theme', nextTheme);
-    } catch {
-      /* ignore */
-    }
-    applyTheme(nextTheme);
-  }
 
   function handleMotionChange(checked: boolean) {
     setReducedMotion(checked);
@@ -67,32 +55,7 @@ export function SettingsPage({
               <i /> GIAO DIỆN & TRẢI NGHIỆM
             </span>
             <h2>Hiển thị & Chuyển động</h2>
-            <p>Tùy chọn 2 màu nền tối giản: Nền Trắng (mặc định) và Nền Đen.</p>
-          </div>
-
-          <div className="settings-item">
-            <div className="settings-item-copy">
-              <strong>Màu nền giao diện</strong>
-              <span>Chỉ gồm 2 tùy chọn Nền Trắng (mặc định) hoặc Nền Đen.</span>
-            </div>
-            <div className="settings-pill-selector">
-              <button
-                type="button"
-                className={`settings-pill-btn ${theme === 'light' ? 'active' : ''}`}
-                aria-pressed={theme === 'light'}
-                onClick={() => handleThemeChange('light')}
-              >
-                <BieuTuong ten="sun" size={15} /> Nền Trắng
-              </button>
-              <button
-                type="button"
-                className={`settings-pill-btn ${theme === 'dark' ? 'active' : ''}`}
-                aria-pressed={theme === 'dark'}
-                onClick={() => handleThemeChange('dark')}
-              >
-                <BieuTuong ten="moon" size={15} /> Nền Đen
-              </button>
-            </div>
+            <p>Tùy chỉnh hiệu ứng chuyển động giúp học tập thoải mái, dễ nhìn hơn.</p>
           </div>
 
           <div className="settings-item">

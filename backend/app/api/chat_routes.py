@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -18,6 +19,7 @@ from fastapi import (
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.api.dependencies import get_llm_client
@@ -42,9 +44,11 @@ from app.schemas.responses import (
     TokensResponse,
     TurnResponse,
 )
+from app.schemas.teacher import TeacherExchange, TeacherTurn
 from app.services.auth import AuthService
 from app.services.conversations import ConversationService, PendingTurn
 from app.services.profile import MAX_AVATAR_BYTES, ProfileService
+from app.services.toeic_teacher import teach_toeic
 
 router = APIRouter(prefix="/api")
 bearer = HTTPBearer(auto_error=False)
@@ -60,7 +64,9 @@ def auth_service(request: Request) -> AuthService:
 
 def conversation_service(request: Request) -> ConversationService:
     """Resolve account-owned history and provider job state."""
-    return ConversationService(request.app.state.database)
+    return ConversationService(
+        request.app.state.database, getattr(request.app.state, "memory", None)
+    )
 
 
 Auth = Annotated[AuthService, Depends(auth_service)]
@@ -196,6 +202,77 @@ def get_avatar(user: User, request: Request) -> Response:
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+@router.get("/me/memory", tags=["account"])
+def get_memory(user: User, request: Request) -> Record:
+    """Return what Mate currently remembers about the signed-in learner."""
+    data: Record = request.app.state.memory.get(user["UserId"]).to_dict()
+    return data
+
+
+@router.delete("/me/memory", status_code=204, tags=["account"])
+def clear_memory(user: User, request: Request) -> Response:
+    """Let the signed-in learner reset Mate's saved memory anytime."""
+    request.app.state.memory.clear(user["UserId"])
+    return Response(status_code=204)
+
+
+VIETNAMESE_DIACRITIC_RE = re.compile(r"[\u00C0-\u024F\u1E00-\u1EFF]")
+TRANSLATE_SYSTEM_PROMPT = (
+    "Translate the following English text into natural, concise Vietnamese. "
+    "Return ONLY the Vietnamese translation, with no quotes or extra explanation."
+)
+
+
+class TranslateRequest(BaseModel):
+    """Pure English reply text to translate into Vietnamese."""
+
+    text: str = Field(min_length=1, max_length=2000)
+
+
+class TranslateResponse(BaseModel):
+    """Vietnamese meaning for pure-English replies; empty if skipped."""
+
+    translation: str
+
+
+@router.post(
+    "/translate",
+    tags=["learning"],
+    response_model=TranslateResponse,
+)
+async def translate_english(
+    data: TranslateRequest, user: User, ai: AI, request: Request
+) -> TranslateResponse:
+    """Translate pure English text to Vietnamese; skip when diacritics exist."""
+    _ = user
+    text = data.text.strip()
+    if not text or VIETNAMESE_DIACRITIC_RE.search(text):
+        return TranslateResponse(translation="")
+    settings: Settings = request.app.state.settings
+    if settings.llm_provider == "mock" or not settings.chat_configured:
+        return TranslateResponse(translation="")
+    try:
+        translated = await asyncio.wait_for(
+            ai.generate(text, "B1", TRANSLATE_SYSTEM_PROMPT, []),
+            timeout=10,
+        )
+    except Exception:
+        return TranslateResponse(translation="")
+    return TranslateResponse(translation=translated.strip())
+
+
+@router.post(
+    "/toeic/turn",
+    tags=["learning"],
+    response_model=TeacherExchange,
+    dependencies=[Depends(chat_slot)],
+)
+async def teacher_turn(data: TeacherTurn, ai: AI) -> TeacherExchange:
+    """Generate the greeting or next reply for an authenticated TOEIC session."""
+    reply = await teach_toeic(data, ai)
+    return TeacherExchange(message=data.message, reply=reply)
 
 
 @router.post(

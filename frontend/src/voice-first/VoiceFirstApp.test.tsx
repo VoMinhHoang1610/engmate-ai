@@ -107,13 +107,11 @@ describe('voice-first preview', () => {
     expect(screen.getByLabelText('Câu 2 trên 3')).toBeInTheDocument();
   });
 
-  it('saves the theme and replies to typed messages without a backend', async () => {
+  it('uses dark theme by default and replies to typed messages without a backend', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
     renderApp();
-    fireEvent.click(screen.getByRole('button', { name: 'Chuyển sang giao diện tối' }));
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
-    expect(localStorage.getItem('engmate-theme')).toBe('dark');
     const textbox = screen.getByRole('textbox', { name: 'Nhắn cho Mate' });
     fireEvent.change(textbox, { target: { value: '  Hello Mate  ' } });
     fireEvent.keyDown(textbox, { key: 'Enter', shiftKey: false });

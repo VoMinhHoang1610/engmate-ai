@@ -1,0 +1,451 @@
+.stage {
+  --vr-energy: 0;
+  --vr-accent: #55b8f5;
+  --vr-glow: rgba(85, 184, 245, 0.2);
+
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 24px;
+  width: 100%;
+  min-height: 440px;
+  flex: 1 1 auto;
+  margin-bottom: 8px;
+  padding: 24px 16px 16px !important;
+  border-radius: 0;
+  border: 0 !important;
+  background: transparent !important;
+  overflow: visible;
+  isolation: isolate;
+  text-align: center;
+  box-shadow: none !important;
+}
+
+.stage[data-mood='listening'] {
+  --vr-accent: #55b8f5;
+  --vr-glow: rgba(85, 184, 245, 0.22);
+}
+
+.stage[data-mood='speaking'] {
+  --vr-accent: #4dd6ac;
+  --vr-glow: rgba(77, 214, 172, 0.24);
+}
+
+.stage[data-mood='thinking'],
+.stage[data-mood='muted'] {
+  --vr-accent: #ffc66d;
+  --vr-glow: rgba(255, 198, 109, 0.16);
+}
+
+/* Soft ambient halo behind Mate */
+.ambientHalo {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%) scale(calc(1 + var(--vr-energy) * 0.18));
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--vr-glow) 0%, transparent 66%);
+  pointer-events: none;
+  z-index: 0;
+  transition:
+    background 360ms ease,
+    transform 140ms ease-out;
+}
+
+/* Faint drifting ambient particles */
+.ambientParticles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--vr-accent);
+  opacity: 0.28;
+  animation: vrDrift 7.5s ease-in-out infinite;
+}
+
+.particle:nth-child(1) {
+  top: 14%;
+  left: 14%;
+  width: 5px;
+  height: 5px;
+  animation-delay: 0s;
+}
+.particle:nth-child(2) {
+  top: 22%;
+  left: 82%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 1.2s;
+}
+.particle:nth-child(3) {
+  top: 46%;
+  left: 10%;
+  width: 3px;
+  height: 3px;
+  animation-delay: 2.4s;
+}
+.particle:nth-child(4) {
+  top: 58%;
+  left: 88%;
+  width: 5px;
+  height: 5px;
+  animation-delay: 0.8s;
+}
+.particle:nth-child(5) {
+  top: 32%;
+  left: 26%;
+  width: 3px;
+  height: 3px;
+  animation-delay: 3.1s;
+}
+.particle:nth-child(6) {
+  top: 18%;
+  left: 62%;
+  width: 3px;
+  height: 3px;
+  animation-delay: 4.2s;
+}
+.particle:nth-child(7) {
+  top: 66%;
+  left: 24%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 1.9s;
+}
+.particle:nth-child(8) {
+  top: 72%;
+  left: 74%;
+  width: 3px;
+  height: 3px;
+  animation-delay: 2.8s;
+}
+
+.center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--sb-secondary, #8bd2ff);
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+
+.orbWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mateName {
+  margin-top: -12px;
+  font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--sb-text-primary, #f3f8ff);
+  opacity: 0.92;
+}
+
+/* Iconic minimal 4-bar waveform */
+.waveform {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 42px;
+  margin-top: 6px;
+}
+
+.waveBar {
+  display: block;
+  width: 12px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--vr-accent);
+  box-shadow: 0 0 14px var(--vr-glow);
+  transition:
+    background-color 260ms ease,
+    height 140ms ease-out,
+    opacity 200ms ease;
+}
+
+.waveform[data-mood='listening'] .waveBar,
+.waveform[data-mood='speaking'] .waveBar {
+  animation: vrPulseBar 0.95s ease-in-out infinite;
+}
+
+.waveform[data-mood='listening'] .waveBar:nth-child(2),
+.waveform[data-mood='speaking'] .waveBar:nth-child(2) {
+  animation-delay: 0.14s;
+}
+
+.waveform[data-mood='listening'] .waveBar:nth-child(3),
+.waveform[data-mood='speaking'] .waveBar:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.waveform[data-mood='listening'] .waveBar:nth-child(4),
+.waveform[data-mood='speaking'] .waveBar:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.waveform[data-mood='thinking'] .waveBar {
+  height: 12px;
+  opacity: 0.85;
+  animation: vrThinkDot 1.2s ease-in-out infinite;
+}
+
+.waveform[data-mood='thinking'] .waveBar:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.waveform[data-mood='thinking'] .waveBar:nth-child(3) {
+  animation-delay: 0.36s;
+}
+.waveform[data-mood='thinking'] .waveBar:nth-child(4) {
+  animation-delay: 0.54s;
+}
+
+.waveform[data-mood='muted'] .waveBar {
+  height: 10px;
+  opacity: 0.42;
+}
+
+/* Borderless centered turn indicator */
+.turnCard {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  padding: 4px 12px 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.turnCopy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.turnTitle {
+  margin: 0 !important;
+  font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+  font-size: clamp(20px, 2.4vw, 24px) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+  color: var(--sb-text-primary, #f3f8ff) !important;
+}
+
+.turnCardWide {
+  width: min(860px, 100%);
+}
+
+.bilingualGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(139, 210, 255, 0.16);
+  background: rgba(14, 27, 48, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: left;
+}
+
+.bilingualCol {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bilingualDivider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(139, 210, 255, 0.22);
+}
+
+.bilingualLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sb-secondary, #8bd2ff);
+  opacity: 0.82;
+}
+
+.bilingualText {
+  margin: 0 !important;
+  font-size: 14px !important;
+  line-height: 1.55;
+  color: var(--sb-text-primary, #f3f8ff) !important;
+  overflow-wrap: break-word;
+}
+
+.bilingualVi {
+  color: var(--sb-text-secondary, #b5c5d8) !important;
+}
+
+.caption {
+  margin: 0 !important;
+  max-width: 460px;
+  font-size: 14px !important;
+  line-height: 1.55;
+  color: var(--sb-accent, #d5f0ff) !important;
+}
+
+.hint {
+  margin: 0 !important;
+  font-size: 13px !important;
+  color: var(--sb-text-secondary, #b5c5d8) !important;
+}
+
+.primaryActionWrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.primaryActionWrap > button {
+  margin: 0 !important;
+  align-self: center !important;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.actionBtn {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--sb-secondary, #8bd2ff) !important;
+  padding: 4px 8px;
+  border-radius: 8px;
+  min-height: 32px;
+}
+
+.actionBtn:hover {
+  background: rgba(85, 184, 245, 0.14);
+  color: var(--sb-text-primary, #f3f8ff) !important;
+}
+
+.dotSep {
+  color: var(--sb-border, #3b526e);
+  font-weight: 700;
+}
+
+@keyframes vrPulseBar {
+  0%,
+  100% {
+    height: 14px;
+    opacity: 0.78;
+  }
+  50% {
+    height: calc(30px + var(--vr-energy) * 10px);
+    opacity: 1;
+  }
+}
+
+@keyframes vrThinkDot {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+@keyframes vrDrift {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.18;
+  }
+  50% {
+    transform: translateY(-10px) scale(1.25);
+    opacity: 0.46;
+  }
+}
+
+@media (max-width: 767px) {
+  .stage {
+    min-height: 390px;
+    padding: 22px 16px 18px !important;
+    border-radius: 20px;
+  }
+
+  .ambientHalo {
+    width: 260px;
+    height: 260px;
+  }
+
+  .turnCard {
+    padding: 16px 14px 12px;
+  }
+
+  .bilingualGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .bilingualDivider {
+    width: 100%;
+    height: 1px;
+  }
+}
+
+:global(:root[data-reduced-motion='true']) .particle,
+:global(:root[data-reduced-motion='true']) .waveBar,
+:global(:root[data-reduced-motion='true']) .ambientHalo {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle,
+  .waveBar,
+  .ambientHalo {
+    animation: none !important;
+    transition: none !important;
+  }
+}

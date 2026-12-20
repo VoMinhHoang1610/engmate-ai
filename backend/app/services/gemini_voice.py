@@ -16,6 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from app.core.config import Settings
 from app.db.database import Database, Record
 from app.llm.base import ContextMessage
+from app.llm.gemini import GeminiLLMClient
 from app.llm.gemini_live import GeminiLiveClient
 from app.services.realtime import RealtimeManager, VoiceSession, VoiceTurn
 
@@ -207,15 +208,31 @@ class GeminiVoiceManager(RealtimeManager):
                 raise ValueError("Missing authoritative input transcript")
             turn.status = "completed"
             await self.settle(session, turn)
+            if self.settings.gemini_api_key and turn.result.strip():
+                self.conversations.schedule_memory_update(
+                    session.user_id,
+                    turn.transcript,
+                    turn.result,
+                    GeminiLLMClient(self.settings),
+                )
             session.completed_turn, session.current = turn, None
             await self.emit(session, {"type": "done"})
         if len(session.turns) > 200:
-            raise ValueError("Session turn limit exceeded")
+            stale = [
+                key
+                for key, value in session.turns.items()
+                if value.finalized
+                and value is not session.current
+                and value is not session.completed_turn
+            ]
+            for key in stale:
+                session.turns.pop(key, None)
 
     async def receive_provider(self, session: GeminiSession) -> None:
-        """Monitor lease/duration even when the provider has no audio events."""
+        """Monitor lease even when the provider has no audio events."""
         assert session.socket is not None
-        while monotonic() - session.started < self.settings.voice_max_session_seconds:
+        max_seconds = self.settings.voice_max_session_seconds
+        while max_seconds <= 0 or monotonic() - session.started < max_seconds:
             if monotonic() - session.heartbeat > 35:
                 return
             try:

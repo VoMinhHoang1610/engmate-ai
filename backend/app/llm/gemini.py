@@ -73,11 +73,14 @@ class GeminiLLMClient:
         level: Level,
         system_prompt: str,
         history: list[ContextMessage] | None = None,
+        *,
+        temperature: float | None = None,
     ) -> str:
         """Reuse the streaming implementation for the existing JSON endpoint."""
-        return "".join(
-            [part async for part in self.stream(message, level, system_prompt, history)]
+        parts = self.stream(
+            message, level, system_prompt, history, temperature=temperature
         )
+        return "".join([part async for part in parts])
 
     async def stream(
         self,
@@ -85,11 +88,18 @@ class GeminiLLMClient:
         level: Level,
         system_prompt: str,
         history: list[ContextMessage] | None = None,
+        *,
+        temperature: float | None = None,
     ) -> AsyncIterator[str]:
         """Yield actual visible text and require a successful terminal candidate."""
         key = self.settings.gemini_api_key
         if not key:
             raise HTTPException(503, "GEMINI_API_KEY chưa được cấu hình.")
+        generation_config: dict[str, int | float] = {
+            "maxOutputTokens": self.settings.gemini_max_output_tokens,
+        }
+        if temperature is not None:
+            generation_config["temperature"] = temperature
         payload = {
             "systemInstruction": {
                 "parts": [{"text": system_prompt + f"\nLearner level: {level}"}]
@@ -97,9 +107,7 @@ class GeminiLLMClient:
             "contents": contents(
                 [*(history or []), {"role": "user", "content": message}]
             ),
-            "generationConfig": {
-                "maxOutputTokens": self.settings.gemini_max_output_tokens,
-            },
+            "generationConfig": generation_config,
         }
         total = 0
         completed = False

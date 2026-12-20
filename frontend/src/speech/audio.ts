@@ -240,19 +240,25 @@ export async function docVanBan(
 /** Compatibility export for earlier English-only callers. */
 export const docTiengAnh = docVanBan;
 
+function validateAudioBlob(blob: Blob): string {
+  if (!blob.size) throw new Error('Bản ghi trống. Hãy thử ghi âm lại.');
+  if (blob.size > 8 * 1024 * 1024) throw new Error('Bản ghi quá lớn. Hãy ghi một đoạn ngắn hơn.');
+  return blob.type.startsWith('audio/mp4')
+    ? 'm4a'
+    : blob.type.startsWith('audio/ogg')
+      ? 'ogg'
+      : blob.type.startsWith('audio/wav') || blob.type.startsWith('audio/x-wav')
+        ? 'wav'
+        : 'webm';
+}
+
 export async function chepLoi(
   blob: Blob,
   signal: AbortSignal,
   language: 'en' | 'vi' = 'en',
 ): Promise<string> {
-  if (!blob.size) throw new Error('Bản ghi trống. Hãy thử ghi âm lại.');
-  if (blob.size > 8 * 1024 * 1024) throw new Error('Bản ghi quá lớn. Hãy ghi một đoạn ngắn hơn.');
+  const extension = validateAudioBlob(blob);
   const form = new FormData();
-  const extension = blob.type.startsWith('audio/mp4')
-    ? 'm4a'
-    : blob.type.startsWith('audio/ogg')
-      ? 'ogg'
-      : 'webm';
   form.append('file', blob, `recording.${extension}`);
   const response = await apiFetch(`/api/speech/stt?language=${language}`, {
     method: 'POST',
@@ -265,4 +271,67 @@ export async function chepLoi(
     throw new Error('Không nhận được bản chép lời hợp lệ.');
   if (!data.text.trim()) throw new Error('Chưa nghe rõ lời nói. Hãy thử ghi âm lại.');
   return data.text;
+}
+
+export type PronunciationLanguage = 'en-US' | 'en-GB';
+
+export interface PronunciationPhone {
+  phone: string;
+  score: number;
+  deleted: boolean;
+  start_ms?: number | null;
+  end_ms?: number | null;
+}
+
+export interface PronunciationWord {
+  text: string;
+  score: number;
+  phones: PronunciationPhone[];
+}
+
+export interface PronunciationScore {
+  ok: boolean;
+  retake: boolean;
+  score: number | null;
+  language: PronunciationLanguage;
+  message?: string | null;
+  recognized_phones?: string | null;
+  feedback: string[];
+  words: PronunciationWord[];
+  provider: 'blaze';
+}
+
+export async function chamDiemPhatAm(
+  blob: Blob,
+  text: string,
+  signal: AbortSignal,
+  options: { language?: PronunciationLanguage; strictness?: number; denoise?: boolean } = {},
+): Promise<PronunciationScore> {
+  const reference = text.trim();
+  if (!reference) throw new Error('Thiếu câu mẫu để đánh giá phát âm.');
+  const extension = validateAudioBlob(blob);
+  const form = new FormData();
+  form.append('file', blob, `recording.${extension}`);
+  form.append('text', reference);
+  form.append('language', options.language ?? 'en-US');
+  form.append('strictness', String(options.strictness ?? 0.3));
+  form.append('denoise', String(options.denoise ?? true));
+  const response = await apiFetch('/api/speech/pronunciation', {
+    method: 'POST',
+    body: form,
+    signal,
+  });
+  if (!response.ok) throw new Error(loiSpeech(response.status));
+  const data: unknown = await response.json();
+  if (
+    !data ||
+    typeof data !== 'object' ||
+    !('ok' in data) ||
+    typeof data.ok !== 'boolean' ||
+    !('retake' in data) ||
+    typeof data.retake !== 'boolean'
+  ) {
+    throw new Error('Không nhận được kết quả đánh giá phát âm hợp lệ.');
+  }
+  return data as PronunciationScore;
 }

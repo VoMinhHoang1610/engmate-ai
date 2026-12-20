@@ -98,6 +98,7 @@ export class SpokenText {
         boundary--;
       const plain = this.pending
         .slice(0, boundary)
+        .replace(/\[END_CALL\]/gi, '')
         .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
         .replace(/[*_`#>|]/g, '')
         .trim();

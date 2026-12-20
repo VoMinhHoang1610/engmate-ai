@@ -17,6 +17,7 @@ export interface VoiceEvents {
   transcript: (role: 'user' | 'assistant', text: string) => void;
   error: (message: string) => void;
   sync: () => void;
+  endCall?: () => void;
 }
 
 /** Own one WebRTC media transport, response identity and all associated resources. */

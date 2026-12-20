@@ -1,10 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 124" fill="none">
-  <path d="M94 12H42C23 12 8 27 8 46V77C8 90 11 98 17 105V118L44 103H78C85 103 90 101 94 97" stroke="#00A6E8" stroke-width="8"/>
-  <path d="M84 31H47C34 31 24 41 24 54V71C24 84 34 94 47 94H84C89 94 93 90 93 85S89 76 84 76H48C44 76 42 74 42 70V55C42 51 44 49 48 49H84C89 49 93 45 93 40S89 31 84 31Z" fill="#071540"/>
-  <rect x="42" y="59" width="41" height="16" rx="8" fill="#F6C500"/>
-  <g fill="#fff">
-    <circle cx="53" cy="67" r="3"/>
-    <circle cx="63" cy="67" r="3"/>
-    <circle cx="73" cy="67" r="3"/>
-  </g>
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#55B8F5"/>
+      <stop offset="55%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#6D5DF6"/>
+    </linearGradient>
+    <linearGradient id="wave" x1="10" y1="20" x2="30" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#C8F7E8"/>
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="12" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11.25" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+  <path d="M11 19C11 13.75 15.03 9.5 20 9.5C24.97 9.5 29 13.75 29 19C29 24.25 24.97 28.5 20 28.5C18.3 28.5 16.7 28.0 15.33 27.14L10.5 28.5L11.95 24.1C11.34 22.58 11 20.84 11 19Z" fill="#0B1829" fill-opacity="0.26" stroke="#FFFFFF" stroke-opacity="0.92" stroke-width="1.8" stroke-linejoin="round"/>
+  <rect x="15" y="16.5" width="2.4" height="5" rx="1.2" fill="url(#wave)"/>
+  <rect x="18.8" y="13.5" width="2.4" height="11" rx="1.2" fill="url(#wave)"/>
+  <rect x="22.6" y="15.5" width="2.4" height="7" rx="1.2" fill="url(#wave)"/>
+  <circle cx="31.5" cy="9.5" r="2.2" fill="#4DD6AC"/>
 </svg>

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MobileBottomNav } from '../navigation/MobileBottomNav';
 import { WorkspaceSidebar } from './WorkspaceSidebar';
 import { tutorTabs, type TutorView } from './curriculum';
 
@@ -17,7 +18,6 @@ function open(overrides: Partial<Parameters<typeof WorkspaceSidebar>[0]> = {}) {
     onNew: vi.fn(),
     onHistory: vi.fn(),
     onLogout: vi.fn().mockResolvedValue(undefined),
-    onOpenLanding: vi.fn(),
     ...overrides,
   };
   const result = render(<WorkspaceSidebar {...props} />);
@@ -69,13 +69,11 @@ describe('workspace navigation', () => {
     act(() => outside.focus());
     expect(rail).toHaveAttribute('data-expanded', 'false');
     const toggle = screen.getByRole('button', { name: 'Mở rộng thanh bên' });
-    expect(toggle).toHaveClass('workspace-sidebar-brand');
     expect(within(toggle).getByRole('img', { name: 'EngMate AI' })).toBeInTheDocument();
-    expect(rail.querySelector('.workspace-sidebar-toggle')).not.toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(toggle);
     expect(rail).toHaveAttribute('data-expanded', 'true');
-    expect(props.onOpenLanding).not.toHaveBeenCalled();
+    expect(props.onNavigate).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Thu gọn thanh bên' })).toHaveAttribute(
       'aria-expanded',
       'true',
@@ -86,7 +84,6 @@ describe('workspace navigation', () => {
   it('keeps every learning destination once and marks the active course as Bài học', () => {
     const { props } = open({ view: 'course' });
     const nav = screen.getByRole('navigation', { name: 'Điều hướng học tập' });
-    expect(within(nav).getAllByRole('button')).toHaveLength(tutorTabs.length);
     expect(within(nav).getByRole('button', { name: 'Bài học' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -100,29 +97,20 @@ describe('workspace navigation', () => {
   it('connects new chat, history, profile, settings, landing and logout to existing actions', () => {
     const { props } = open();
     fireEvent.click(screen.getByRole('button', { name: 'Hội thoại mới' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Mở lịch sử hội thoại' }));
     fireEvent.click(screen.getByRole('button', { name: 'Hồ sơ học tập' }));
     expect(props.onNavigate).toHaveBeenLastCalledWith('profile');
     fireEvent.click(screen.getByRole('button', { name: 'Cài đặt' }));
     expect(props.onNavigate).toHaveBeenLastCalledWith('settings');
-    fireEvent.click(screen.getByRole('button', { name: 'EngMate AI · Trang giới thiệu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'EngMate AI' }));
+    expect(props.onNavigate).toHaveBeenLastCalledWith('dashboard');
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     expect(props.onNew).toHaveBeenCalledOnce();
-    expect(props.onHistory).toHaveBeenCalledOnce();
-    expect(props.onOpenLanding).toHaveBeenCalledOnce();
     expect(props.onLogout).toHaveBeenCalledOnce();
   });
 
   it('protects navigation during recording and logout while busy', () => {
     const { props, rerender } = open({ disabled: true });
-    for (const name of [
-      'Hội thoại mới',
-      'Lộ trình',
-      'Mở lịch sử hội thoại',
-      'Hồ sơ học tập',
-      'Cài đặt',
-      'Đăng xuất',
-    ]) {
+    for (const name of ['Hội thoại mới', 'Lộ trình', 'Hồ sơ học tập', 'Cài đặt', 'Đăng xuất']) {
       const button = screen.getByRole('button', { name });
       expect(button).toBeDisabled();
       fireEvent.click(button);
@@ -134,13 +122,14 @@ describe('workspace navigation', () => {
     expect(screen.getByRole('button', { name: 'Lộ trình' })).toBeEnabled();
   });
 
-  it('uses the existing theme toggle and falls back to the account name and home', () => {
-    const { props } = open({ displayName: undefined, onOpenLanding: undefined });
+  it('omits the theme toggle and falls back to the account name and dashboard', () => {
+    const { props } = open({ displayName: undefined });
     expect(screen.getByText('learner')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'EngMate AI · Trang giới thiệu' }));
-    expect(props.onNavigate).toHaveBeenCalledWith('mate');
-    fireEvent.click(screen.getByRole('button', { name: 'Chuyển sang giao diện tối' }));
-    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    fireEvent.click(screen.getByRole('button', { name: 'EngMate AI' }));
+    expect(props.onNavigate).toHaveBeenCalledWith('dashboard');
+    expect(
+      screen.queryByRole('button', { name: 'Chuyển sang giao diện tối' }),
+    ).not.toBeInTheDocument();
   });
 
   it('renders a saved avatar without duplicating the profile button name', () => {
@@ -150,57 +139,57 @@ describe('workspace navigation', () => {
   });
 });
 
-describe('mobile navigation drawer', () => {
-  it('keeps the closed drawer inert, then traps focus and restores focus on Escape', () => {
+describe('mobile navigation bar and more sheet', () => {
+  function openMobile(overrides: Partial<Parameters<typeof MobileBottomNav>[0]> = {}) {
     mobile = true;
-    const { rail } = open();
-    expect(rail).toHaveAttribute('inert');
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
-    const trigger = screen.getByRole('button', { name: 'Mở menu điều hướng' });
-    fireEvent.click(trigger);
-    const drawer = screen.getByRole('dialog', { name: 'Menu học tập' });
-    expect(drawer).toHaveAttribute('aria-modal', 'true');
-    expect(screen.queryByRole('button', { name: 'Mở rộng thanh bên' })).not.toBeInTheDocument();
-    expect(document.body.style.overflow).toBe('hidden');
-    const first = within(drawer).getByRole('button', { name: 'EngMate AI · Trang giới thiệu' });
-    const last = within(drawer).getByRole('button', { name: 'Đăng xuất' });
-    expect(first).toHaveFocus();
-    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-    expect(last).toHaveFocus();
-    fireEvent.keyDown(document, { key: 'Tab' });
-    expect(first).toHaveFocus();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
-    expect(document.body.style.overflow).toBe('');
+    const props = {
+      view: 'dashboard' as TutorView,
+      disabled: false,
+      busy: false,
+      onNavigate: vi.fn(),
+      onNew: vi.fn(),
+      onHistory: vi.fn(),
+      onLogout: vi.fn().mockResolvedValue(undefined),
+      ...overrides,
+    };
+    const result = render(<MobileBottomNav {...props} />);
+    return { ...result, props };
+  }
+
+  it('opens the more sheet on click and closes on Escape', () => {
+    openMobile();
+    const moreBtn = screen.getByRole('button', { name: 'Thêm' });
+    expect(moreBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(moreBtn);
+    expect(moreBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('dialog', { name: 'Chức năng khác' })).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(moreBtn).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('closes the drawer on navigation and on its backdrop', () => {
-    mobile = true;
-    const { props, rail } = open();
-    const trigger = screen.getByRole('button', { name: 'Mở menu điều hướng' });
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('button', { name: 'Lộ trình' }));
-    expect(props.onNavigate).toHaveBeenCalledWith('roadmap');
-    expect(rail).toHaveAttribute('data-mobile-open', 'false');
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('button', { name: 'Đóng menu điều hướng' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  it('closes the more sheet on navigation and on scrim click', () => {
+    const { props } = openMobile();
+    const moreBtn = screen.getByRole('button', { name: 'Thêm' });
+    fireEvent.click(moreBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Bài học' }));
+    expect(props.onNavigate).toHaveBeenCalledWith('lesson');
+    expect(moreBtn).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(moreBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Đóng menu thêm' }));
+    expect(moreBtn).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('closes before handing off to the history drawer and releases scroll on desktop resize', () => {
-    mobile = true;
-    const { props, rail } = open();
-    const trigger = screen.getByRole('button', { name: 'Mở menu điều hướng' });
-    fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole('button', { name: 'Mở lịch sử hội thoại' }));
+  it('hands off to history and unmounts on desktop resize', () => {
+    const { props } = openMobile();
+    const moreBtn = screen.getByRole('button', { name: 'Thêm' });
+    fireEvent.click(moreBtn);
+    fireEvent.click(screen.getByRole('button', { name: 'Lịch sử' }));
     expect(props.onHistory).toHaveBeenCalledOnce();
-    expect(rail).toHaveAttribute('data-mobile-open', 'false');
-    fireEvent.click(trigger);
+    expect(moreBtn).toHaveAttribute('aria-expanded', 'false');
     mobile = false;
     act(() => resize?.());
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(document.body.style.overflow).toBe('');
-    expect(rail).not.toHaveAttribute('inert');
+    expect(
+      screen.queryByRole('navigation', { name: 'Điều hướng điện thoại' }),
+    ).not.toBeInTheDocument();
   });
 });

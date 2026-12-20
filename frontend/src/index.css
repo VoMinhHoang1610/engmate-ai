@@ -555,9 +555,11 @@ select:focus {
   height: 40px;
 }
 :root[data-theme='dark'] .logo-mark {
-  background: white;
-  border-radius: 6px;
-  padding: 3px;
+  background: transparent;
+  border-radius: 10px;
+  padding: 0;
+  width: 34px;
+  height: 34px;
 }
 .logo-wordmark {
   color: var(--text);
@@ -569,8 +571,8 @@ select:focus {
   color: var(--accent);
 }
 .logo-compact .logo-mark {
-  width: 28px;
-  height: 35px;
+  width: 34px;
+  height: 34px;
 }
 .nav-group {
   color: var(--muted);
