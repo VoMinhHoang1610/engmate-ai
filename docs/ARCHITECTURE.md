@@ -1,5 +1,16 @@
 # Kiến trúc hội thoại EngMate-AI
 
+## Hội thoại trực tiếp · 20/12/2026
+
+Trong phiên Blaze, micro đi qua xử lý của trình duyệt, bộ lọc thông cao 80 Hz
+và AudioWorklet trước khi được chia thành khung PCM16 mono 100 ms. Silero v5
+chạy tại máy người học, chỉ mở lượt STT sau khi xác nhận có lời nói. Khi chưa
+có mô hình, trình duyệt dùng ngưỡng năng lượng. Tắt micro hoặc kết thúc phiên
+vô hiệu hóa kết quả nhận diện đang chờ. Không dùng chung trạng thái Silero
+với Shadowing. Gemini truyền văn bản qua SSE. Backend dùng WebSocket tới Blaze
+cho từng đoạn đọc của hội thoại realtime, kiểm tra MP3 rồi trả qua HTTP.
+Đọc văn bản thông thường tiếp tục dùng job batch. Xem [luồng Blaze và giới hạn](BLAZE_SPEECH.md).
+
 ## Shadowing bài đọc · 18/12/2026
 
 Khi capability `shadowing` bật, `TutorWorkspace` mở `ShadowingWorkspace`. Trình duyệt mặc định tải Silero từ `/vad/`, có thể chuyển sang bộ phát hiện phổ thích ứng hoặc năng lượng khi khởi tạo thất bại. Backend kiểm tra tiếng nói trước khi gọi Blaze STT, sau đó đối chiếu từng từ. Tiến độ MySQL gắn với người dùng đã xác thực. Xem [API Shadowing](API.md) và chạy `scripts/install_shadowing.py` theo README cho database hiện có.

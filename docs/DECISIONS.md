@@ -968,3 +968,19 @@ nhân timeout đã được sửa. Merge/smoke vẫn do người dùng quyết �
 ## Thanh bên học tập · 19/12/2026
 
 Giữ các thao tác học và hội thoại trực tiếp trên thanh bên. Menu tài khoản mở phía trên tên người dùng để không thay đổi vị trí các nút học. Khi chiều cao hạn chế, chia sáu mục học thành hai cột trong thanh bên mở rộng.
+
+## Hội thoại Blaze · 20/12/2026
+
+Tái sử dụng Silero v5 tại trình duyệt vì chỉ tăng ngưỡng âm lượng sẽ bỏ lời nói
+nhỏ và vẫn nhận nhầm tiếng động lớn. Giữ trạng thái riêng cho từng phiên, thu
+song song với tải mô hình và giữ đường dự phòng không cần WASM. Giữ nguyên chuỗi
+Blaze STT, Gemini SSE, Blaze TTS và chỉ gửi bản chép lời đã chốt. Khi đang phát
+tiếng, yêu cầu thêm 100 ms xác nhận để giảm ngắt nhầm. Chờ final tối đa 1,5 giây
+sau điểm kết câu để còn thời gian nhận dạng lại nếu mạng lỗi. Không tự phát lại
+yêu cầu Gemini hoặc tạo lại giọng khi chưa biết trạng thái yêu cầu cũ.
+
+Lượt thử tạo giọng theo job mất hơn 2 giây cho mệnh đề đầu ở hai mẫu có nhiễu.
+Dùng WebSocket `2.0-realtime` cho hội thoại đã bật realtime để bỏ bước hỏi
+trạng thái và tải job riêng. Giữ hợp đồng MP3 và hàng đợi phát hiện có. Chỉ
+chuyển về batch trước khi gửi câu cho Blaze nhằm tránh tính phí hai lần. Dùng
+chung ngữ cảnh TLS có xác minh chứng chỉ cho cả hai loại WebSocket.

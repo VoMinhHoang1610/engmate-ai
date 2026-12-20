@@ -34,6 +34,7 @@ def test_current_voice_controls_self_reference(
     assert "overrides self-reference in older assistant messages" in prompt
     assert "Never mix languages in one introduction" in prompt
     assert "Spoken replies: use one or two short sentences" in prompt
+    assert "Start with a useful short sentence" in prompt
     assert (
         "not an unsolicited English lesson or a mixed-language introduction" in prompt
     )

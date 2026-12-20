@@ -3,6 +3,31 @@ import { EnergyVad } from './vad';
 
 const frame = (sample = 0) => new Int16Array(1600).fill(sample);
 
+it('ignores loud noise, preserves quiet speech and closes after six unvoiced frames', () => {
+  const vad = new EnergyVad();
+  for (let i = 0; i < 15; i++) expect(vad.push(frame(5000), i * 100, 0.04).type).toBe('pending');
+  expect(vad.push(frame(100), 1500, 0.8).type).toBe('pending');
+  const start = vad.push(frame(100), 1600, 0.9);
+  expect(start.type === 'start' && start.frames.length).toBe(5);
+  for (let i = 1; i <= 5; i++)
+    expect(vad.push(frame(5000), 1600 + i * 100, 0.04)).toMatchObject({
+      endpointReason: undefined,
+    });
+  expect(vad.push(frame(100), 2200, 0.4)).toMatchObject({ speaking: true });
+  for (let i = 1; i <= 5; i++) vad.push(frame(), 2200 + i * 100, 0);
+  expect(vad.push(frame(), 2800, 0)).toMatchObject({
+    endpointReason: 'silence',
+    lastVoicedAt: 2200,
+  });
+});
+
+it('requires stronger sustained speech to interrupt playback', () => {
+  const vad = new EnergyVad();
+  for (const p of [0.6, 0.65, 0.85, 0.9])
+    expect(vad.push(frame(900), 0, p, true).type).toBe('pending');
+  expect(vad.push(frame(900), 0, 0.87, true).type).toBe('start');
+});
+
 describe('unchanged energy VAD contract', () => {
   it('rejects invalid frames without breaking consecutive onset or pre-roll', () => {
     const vad = new EnergyVad();

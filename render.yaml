@@ -26,7 +26,9 @@ services:
       - key: BLAZE_STT_MODEL
         value: stt-async-1.5
       - key: BLAZE_STT_MODE
-        value: batch
+        value: realtime
+      - key: BLAZE_STT_REALTIME_MODEL
+        value: stt-stream-1.5
       - key: BLAZE_LOCAL_DEMO
         value: "false"
       - key: DATABASE_MYSQL_SSL

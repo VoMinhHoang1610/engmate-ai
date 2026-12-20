@@ -86,6 +86,8 @@ it('retries failed Silero downloads and warms a shared model only once', async (
   const pending = getSileroModel();
   expect(getSileroModel()).toBe(pending);
   await expect(pending).resolves.toBe(model);
+  const { env } = await import('onnxruntime-web/wasm');
+  expect(env.wasm.wasmPaths).toBe(new URL('/vad/', document.baseURI).href);
   expect(fetcher).toHaveBeenCalledTimes(2);
   expect(model.process).toHaveBeenCalledWith(new Float32Array(512));
   expect(model.reset_state).toHaveBeenCalledOnce();

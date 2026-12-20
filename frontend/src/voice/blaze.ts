@@ -10,6 +10,7 @@ import { VoiceLatencyTrace } from './latency';
 import { RealtimeSTT } from './realtimeSTT';
 import { EnergyVad, VAD_SAMPLE_RATE, type VoiceVad } from './vad';
 import { ResilientVad } from './adaptiveVad';
+import { SpeechFilter } from './speechFilter';
 import { VoiceDebug } from './voiceDebug';
 import {
   acceptsTranscript,
@@ -68,6 +69,7 @@ export class BlazeVoiceSession {
   private context: AudioContext | null = null;
   private stopInputMeter: (() => void) | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
+  private highpass: BiquadFilterNode | null = null;
   private capture: AudioWorkletNode | null = null;
   private microphone: MediaStream | null = null;
   private controller: AbortController | null = null;
@@ -80,6 +82,8 @@ export class BlazeVoiceSession {
   private cancellation: Promise<void> = Promise.resolve();
   private cancellationError: unknown;
   private readonly vad: VoiceVad;
+  private filter: SpeechFilter | null = null;
+  private scoring = false;
   private readonly debug: VoiceDebug | null;
   private trace: VoiceLatencyTrace | null = null;
   private recognition: RealtimeSTT | null = null;
@@ -142,8 +146,20 @@ export class BlazeVoiceSession {
       if (this.ended || generation !== this.generation) return;
       if (!context.audioWorklet || typeof AudioWorkletNode === 'undefined')
         throw new Error('Trình duyệt chưa hỗ trợ AudioWorklet. Hãy dùng HTTPS hoặc localhost.');
+      if (this.vad instanceof EnergyVad) {
+        // Warm the local model alongside permission/setup. Slow downloads must not block listening.
+        void SpeechFilter.open().then((filter) => {
+          if (this.ended || generation !== this.generation) filter?.dispose();
+          else this.filter = filter;
+        });
+      }
       const media = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: { ideal: 1 },
+        },
       });
       if (this.ended || generation !== this.generation) {
         media.getTracks().forEach((track) => track.stop());
@@ -164,11 +180,24 @@ export class BlazeVoiceSession {
           this.events.level?.(this.muted ? 0 : level, 'input'),
         );
       this.capture = new AudioWorkletNode(context, 'engmate-pcm');
-      this.source.connect(this.capture);
+      // Attenuate DC, mains hum and handling rumble in the PCM sent to both STT modes.
+      this.highpass = context.createBiquadFilter();
+      this.highpass.type = 'highpass';
+      this.highpass.frequency.value = 80;
+      this.highpass.Q.value = -3;
+      this.source.connect(this.highpass);
+      this.highpass.connect(this.capture);
       this.capture.connect(context.destination);
       this.capture.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
         if (this.ended || generation !== this.generation || this.muted) return;
-        this.receive(new Int16Array(event.data));
+        const frame = new Int16Array(event.data);
+        if (!this.filter || (this.state === 'user_speaking' && !this.scoring))
+          return this.receive(frame);
+        this.scoring = true;
+        if (frame.length !== SAMPLE_RATE / 10) return;
+        const at = performance.now();
+        const playing = this.state === 'assistant_speaking';
+        this.filter.push(frame, (probability) => this.receive(frame, at, probability, playing));
       };
       this.timer = setTimeout(
         () => void this.fail('Phiên thoại đã đủ 10 phút. Hãy bắt đầu phiên mới.'),
@@ -209,8 +238,8 @@ export class BlazeVoiceSession {
     }
   }
 
-  private receive(frame: Int16Array): void {
-    const result = this.vad.push(frame);
+  private receive(frame: Int16Array, at?: number, probability?: number, playing?: boolean): void {
+    const result = this.vad.push(frame, at, probability, playing);
     this.debug?.observe(result, this.vad.diagnostics?.());
     if (result.type === 'invalid' || result.type === 'pending') return;
     if (result.type === 'discard') {
@@ -257,7 +286,7 @@ export class BlazeVoiceSession {
     this.resetCapture();
     void this.respond(
       recognition,
-      wav(result.frames),
+      result.frames,
       trace,
       this.softTranscriptGate ? (result.evidence ?? speechEvidence(result.frames)) : undefined,
     );
@@ -299,7 +328,7 @@ export class BlazeVoiceSession {
 
   private async respond(
     input: RealtimeSTT | null,
-    recording: Blob,
+    frames: readonly Int16Array[],
     trace: VoiceLatencyTrace,
     evidence?: SpeechEvidence,
   ): Promise<void> {
@@ -321,10 +350,10 @@ export class BlazeVoiceSession {
           if (!live() || (error instanceof DOMException && error.name === 'AbortError')) return;
           // Realtime STT is an optimization, not a dependency. Re-transcribe the
           // captured PCM with the batch endpoint before ending the turn.
-          transcript = await this.transcribe(recording, controller.signal, trace);
+          transcript = await this.transcribe(wav(frames), controller.signal, trace);
         }
       } else {
-        transcript = await this.transcribe(recording, controller.signal, trace);
+        transcript = await this.transcribe(wav(frames), controller.signal, trace);
       }
       if (!live()) return;
       const message = transcript.trim();
@@ -439,7 +468,7 @@ export class BlazeVoiceSession {
         if (delivery.id) await this.recordPlayback({ ...delivery });
         if (!live()) return;
         this.delivery = null;
-        trace.finish('completed');
+        trace.finish(audioNotified ? 'failed' : 'completed');
         this.status('listening');
       }
     } catch (error) {
@@ -537,6 +566,7 @@ export class BlazeVoiceSession {
           signal: AbortSignal.any([signal, timeout.signal]),
           body: JSON.stringify({
             text: assistantSpeechText(text),
+            ...(this.options.sttMode === 'realtime' ? { realtime: true } : {}),
             language: this.speechLanguage,
             speaker_id: this.speaker,
             speed: Math.min(2, Math.max(0.5, this.options.speed ?? 1)),
@@ -652,6 +682,7 @@ export class BlazeVoiceSession {
 
   mute(value: boolean): void {
     this.muted = value;
+    this.filter?.reset();
     this.microphone?.getAudioTracks().forEach((track) => {
       track.enabled = !value;
     });
@@ -663,6 +694,9 @@ export class BlazeVoiceSession {
 
   private async release(): Promise<void> {
     ++this.generation;
+    this.filter?.dispose();
+    this.filter = null;
+    this.scoring = false;
     this.interrupt();
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
@@ -674,6 +708,8 @@ export class BlazeVoiceSession {
     this.stopInputMeter?.();
     this.stopInputMeter = null;
     this.source?.disconnect();
+    this.highpass?.disconnect();
+    this.highpass = null;
     this.capture = this.source = null;
     this.microphone?.getTracks().forEach((track) => {
       track.onended = null;

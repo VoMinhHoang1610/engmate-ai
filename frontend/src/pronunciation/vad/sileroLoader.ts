@@ -2,7 +2,7 @@ import type { SileroModel } from './scorers';
 
 /**
  * Lazy Silero loader. `onnxruntime-web` and `@ricky0123/vad-web` are imported
- * dynamically so they only enter a separate chunk loaded by the Shadowing screen.
+ * dynamically so they only load for microphone sessions.
  * Model + WASM are self-hosted under `public/vad/` (copied by `scripts/copy-vad-assets.mjs`).
  */
 
@@ -15,14 +15,16 @@ export function vadAssetBase(): string {
 
 let cached: Promise<SileroModel> | null = null;
 
-async function loadSilero(): Promise<SileroModel> {
+/** Each live conversation owns its recurrent state, independent of Shadowing. */
+export async function loadSilero(): Promise<SileroModel> {
   if (typeof WebAssembly !== 'object') throw new Error('webassembly_unsupported');
   const [ort, { Silero }] = await Promise.all([
     import('onnxruntime-web/wasm'),
     import('@ricky0123/vad-web/dist/models/silero.js'),
   ]);
   const base = vadAssetBase();
-  ort.env.wasm.wasmPaths = base;
+  // Vite appends ?import to relative dynamic imports and rejects public/*.mjs.
+  ort.env.wasm.wasmPaths = new URL(base, document.baseURI).href;
   // Single thread: no SharedArrayBuffer / cross-origin isolation required (Safari, Firefox).
   ort.env.wasm.numThreads = 1;
   ort.env.logLevel = 'error';
@@ -33,8 +35,13 @@ async function loadSilero(): Promise<SileroModel> {
   };
   const model = (await Silero.new(ort as never, fetcher)) as SileroModel;
   // Warm-up: one inference so runtime errors surface during init (inside the timeout).
-  await model.process(new Float32Array(512));
-  model.reset_state();
+  try {
+    await model.process(new Float32Array(512));
+    model.reset_state();
+  } catch (error) {
+    await model.release();
+    throw error;
+  }
   return model;
 }
 

@@ -1,29 +1,43 @@
 # TTS/STT Blaze trong backend
 
+## Micro hội thoại · 20/12/2026
+
+Trình duyệt yêu cầu thu mono, khử vọng, giảm nhiễu và tự cân bằng âm lượng.
+Bộ lọc thông cao 80 Hz giảm tiếng ù trước khi đổi sang PCM16 16 kHz. Silero v5
+chạy cục bộ, dùng cùng tệp ONNX và WASM với Shadowing nhưng có trạng thái riêng
+cho từng cuộc gọi. Mô hình phân biệt lời nói với tạp âm, không xác định danh tính
+người nói. Giọng TV, người bên cạnh hoặc tiếng loa vọng vẫn có thể được nhận nhầm.
+
+Mỗi khung 100 ms dùng xác suất cao nhất từ các cửa sổ 32 ms. Hai khung liên tiếp
+đạt 0,5 mở lượt. Khi Mate đang phát tiếng, cần ba khung đạt 0,8 để ngắt lời.
+Giữ tối đa năm khung gồm cả phần xác nhận đầu câu. Trong lượt, ngưỡng duy trì
+là 0,35. Sáu khung dưới ngưỡng kết thúc câu. Giới hạn thu vẫn là 30 giây.
+
+Trong khi tải, nếu tải thất bại hoặc xử lý một khung vượt 250 ms, đường dự phòng
+dùng năng lượng và 900 ms im lặng. Mô hình tải xong giữa câu chỉ tiếp quản
+từ lượt kế tiếp. Cờ `VITE_VOICE_ADAPTIVE_VAD=true` chọn thuật toán năng lượng
+thích nghi cũ thay cho Silero. Không cần cấu hình thêm để dùng Silero.
+
 ## STT realtime opt-in
 
 Đặt `BLAZE_STT_MODE=realtime`, restart backend và reload trang để dùng model
 `BLAZE_STT_REALTIME_MODEL=stt-stream-1.5`. Mặc định batch giữ model cũ. PCM thu
 qua Worklet đi theo từng frame tới backend rồi `wss://api.blaze.vn/v1/stt/realtime`;
 provider token chỉ trong init server-to-provider. Partial hiện phụ đề, không gửi
-Gemini; final được gom qua khoảng pause, chờ endpoint 900 ms trước khi gửi chat.
+Gemini. Frontend gom các đoạn final và chờ hết khoảng im lặng trước khi gửi chat.
 Handshake thực tế xác minh ngày 2026-10-23 trả `successful-authentication` rồi
 `ready`. Backend chấp nhận tối đa một acknowledgement này trước ready, với cùng
 deadline 10 giây; vẫn hỗ trợ ready trực tiếp. Chỉ ready mới cho phép gửi PCM.
-Adapter đã kết nối tới ready trên Blaze thật sau sửa, không gửi audio; đây chưa
-phải kiểm chứng transcript hoặc chất lượng hội thoại.
-Nếu cần, gửi silence tail tối đa 5 giây để chờ auto-final, không đoán lệnh flush.
+Sau khi kết thúc câu, gửi thêm tối đa 1,5 giây im lặng để chờ auto-final.
 Realtime là tối ưu, không phải phụ thuộc: nếu setup/relay/final lỗi hoặc timeout,
 frontend chép lại chính WAV đã thu bằng batch **một lần** rồi mới báo lỗi nếu batch
 cũng thất bại. Không promote partial thành final. Fallback này có thể phát sinh thêm
 một lượt STT trả phí, nên chỉ bật realtime khi đã chấp nhận chi phí thử nghiệm; batch
 vẫn là rollback.
 
-Model realtime cần xác minh quyền tài khoản, billing và độ chính xác với giọng
-người học. Chưa chạy STT realtime với audio thật để kiểm chứng; chưa chứng minh
-final coverage khi sự kiện provider trễ hoặc segmented. Dùng batch làm rollback, không
-giảm VAD để che latency. TTS vẫn job/MP3 theo câu; poll nhanh hơn nhưng chưa đổi
-model/giọng/tốc độ.
+Đã thử dịch vụ realtime bằng lời nói tổng hợp tiếng Anh. Cần đo thêm với giọng
+người học, thiết bị thật và mạng chậm. Khi final đến muộn, việc rút ngắn thời gian
+chờ có thể tăng số lần dùng batch. TTS giữ nguyên mã giọng và tốc độ đã chọn.
 Nguồn protocol: `https://app.blaze.vn/api/documentation/stt` và ví dụ
 WebSocket trong bundle tài liệu công khai Blaze (kiểm tra ngày 2026-10-22).
 
@@ -34,8 +48,8 @@ Mate dùng Blaze để nghe/chép lời và phát giọng, Gemini chỉ sinh câ
 văn bản. `voice/blaze.ts` tự phát hiện lượt nói, gửi WAV vào STT, gọi chat SSE có
 lưu lịch sử; câu đủ nghĩa từ delta được TTS sớm, không chờ kết quả text cuối.
 Ngôn ngữ ghi âm chọn Việt/Anh; câu trả lời được tách theo câu, nhưng mệnh đề đầu
-tiên có thể được gửi TTS tại dấu phẩy/chấm phẩy/hai chấm sau ít nhất 32 ký tự và
-tối đa 96 ký tự nếu chưa có dấu kết câu. Các đoạn sau tối đa 600 ký tự mỗi job
+tiên có thể được gửi TTS tại dấu phẩy/chấm phẩy/hai chấm sau ít nhất 18 ký tự và
+tối đa 72 ký tự nếu chưa có dấu kết câu. Các đoạn sau tối đa 600 ký tự mỗi job
 (API TTS vẫn nhận tối đa 2000); sau hai clip đầu, các câu ngắn được gom tới ít nhất
 120 ký tự để giảm số job trả phí mà vẫn phát sớm clip đầu. Hàng đợi phát tuần tự
 và chỉ chuẩn bị trước tối đa một clip. Phiên thoại giữ nguyên speaker_id và ngôn
@@ -73,6 +87,14 @@ BLAZE_LOCAL_DEMO=false
 Key trống trả 503. Model chọn từ cấu hình server. Chat dùng Gemini qua API hội thoại; khóa Blaze chỉ cấp quyền STT/TTS, không thay nhà cung cấp suy luận.
 
 ## POST /api/speech/tts
+
+Với `BLAZE_STT_MODE=realtime`, frontend gửi thêm `"realtime": true` cho hội
+thoại. Đoạn tối đa 600 ký tự dùng [WebSocket TTS của Blaze](https://app.blaze.vn/api/documentation/realTimeTts)
+với `2.0-realtime`. Backend chờ kết nối và xác thực tối đa 2 giây, sau đó
+chờ dữ liệu tối đa 15 giây. Chỉ trả MP3 khi đã nhận `finished-byte-stream`
+và kiểm tra chữ ký. Giới hạn âm thanh 8 MiB. Nếu chưa gửi văn bản mà bắt tay
+thất bại, có thể dùng batch. Sau khi bắt đầu gửi văn bản, không tự tạo job khác.
+Đọc văn bản, đoạn dài hơn và cấu hình batch vẫn dùng luồng dưới đây.
 
 Body JSON:
 

@@ -4,6 +4,7 @@ import io
 import json
 import wave
 from collections.abc import Callable
+from unittest.mock import AsyncMock, patch
 
 import httpx
 import pytest
@@ -18,6 +19,86 @@ from app.services.speech import MAX_AUDIO, SpeechService, poll_delay
 
 pytestmark = pytest.mark.anyio
 MP3 = b"\xff\xfb\x94\xc4" + b"\0" * 32
+
+
+async def test_dialogue_tts_preserves_voice_and_joins_only_a_finished_stream() -> None:
+    """Keep the token separate and collect the ordered MP3 frames once."""
+    socket = AsyncMock()
+    socket.recv.side_effect = [
+        '{"type":"successful-connection"}',
+        '{"type":"successful-authentication"}',
+        '{"type":"processing-request"}',
+        '{"status":"success","message":"audio","contentType":"audio/mpeg"}',
+        MP3[:2],
+        MP3[2:],
+        '{"type":"finished-byte-stream"}',
+    ]
+    settings = Settings(
+        blaze_api_key=SecretStr("test-secret"), blaze_stt_mode="realtime"
+    )
+    with patch("app.services.speech.connect") as connect:
+        connect.return_value.__aenter__.return_value = socket
+        data = TTSRequest(
+            text="Hello", speaker_id="UK-Nu-1-TM", speed=1.2, realtime=True
+        )
+        assert await SpeechService(settings).synthesize(data) == MP3
+    auth, query = [json.loads(call.args[0]) for call in socket.send.await_args_list]
+    assert auth == {"token": "test-secret"}
+    assert query == {
+        "query": "Hello",
+        "language": "en",
+        "audio_speed": "1.2",
+        "speaker_id": "UK-Nu-1-TM",
+        "audio_format": "mp3",
+        "normalization": "basic",
+        "audio_quality": 64,
+        "model": "2.0-realtime",
+    }
+
+
+@pytest.mark.parametrize(
+    "failure", [OSError(), TimeoutError(), "invalid", b"bad", "{}", '{"type":"error"}']
+)
+async def test_no_paid_replay_after_realtime_submission(failure: object) -> None:
+    """A lost response is not proof the paid query failed."""
+    socket = AsyncMock()
+    socket.recv.side_effect = [
+        '{"type":"successful-connection"}',
+        '{"type":"successful-authentication"}',
+        failure,
+        '{"type":"finished-byte-stream"}',
+    ]
+    settings = Settings(
+        blaze_api_key=SecretStr("test-secret"), blaze_stt_mode="realtime"
+    )
+    provider = SpeechService(settings)
+    with (
+        patch("app.services.speech.connect") as connect,
+        patch.object(provider, "create_tts_job") as batch,
+        pytest.raises(HTTPException) as exc,
+    ):
+        connect.return_value.__aenter__.return_value = socket
+        await provider.synthesize(TTSRequest(text="Hello", realtime=True))
+    assert exc.value.status_code in (502, 504)
+    assert socket.send.await_count == 2
+    batch.assert_not_called()
+
+
+async def test_realtime_setup_failure_can_use_batch_before_sending_text() -> None:
+    """Only a failed handshake can safely switch transports."""
+    provider = service(lambda _: httpx.Response(500))
+    provider.settings = provider.settings.model_copy(
+        update={"blaze_stt_mode": "realtime"}
+    )
+    with (
+        patch("app.services.speech.connect", side_effect=OSError()),
+        patch.object(
+            provider, "create_tts_job", side_effect=HTTPException(503)
+        ) as batch,
+        pytest.raises(HTTPException),
+    ):
+        await provider.synthesize(TTSRequest(text="Hello", realtime=True))
+    batch.assert_awaited_once()
 
 
 def wav_bytes() -> bytes:

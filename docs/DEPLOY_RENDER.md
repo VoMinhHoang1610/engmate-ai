@@ -61,7 +61,7 @@ Khi thấy dòng `ALL_TABLES_READY` là cơ sở dữ liệu TiDB Cloud đã s�
 
 1. Vào [https://dashboard.render.com](https://dashboard.render.com) → **New +** → **Blueprint**.
 2. Kết nối GitHub repo `VoMinhHoang1610/engmate-ai` và chọn nhánh **`develop`**.
-3. Render sẽ tự đọc file [render.yaml](../render.yaml) (đã bật sẵn `DATABASE_MYSQL_SSL=true`, `DATABASE_MYSQL_NO_TRIGGERS=true` và tự sinh `JWT_SECRET`). Bạn chỉ cần điền các biến sau:
+3. Render sẽ tự đọc file [render.yaml](../render.yaml) (đã bật sẵn `BLAZE_STT_MODE=realtime`, `DATABASE_MYSQL_SSL=true`, `DATABASE_MYSQL_NO_TRIGGERS=true` và tự sinh `JWT_SECRET`). Bạn chỉ cần điền các biến sau:
 
 | Biến môi trường | Giá trị |
 |---|---|
@@ -87,6 +87,7 @@ Khi thấy dòng `ALL_TABLES_READY` là cơ sở dữ liệu TiDB Cloud đã s�
 3. Thêm các Environment Variables:
    - `LLM_PROVIDER=gemini`
    - `VOICE_PROVIDER=blaze`
+   - `BLAZE_STT_MODE=realtime`
    - `BLAZE_LOCAL_DEMO=false`
    - `DATABASE_MYSQL_SSL=true`
    - `DATABASE_MYSQL_NO_TRIGGERS=true`

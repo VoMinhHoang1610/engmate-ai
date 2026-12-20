@@ -154,6 +154,12 @@ phủ frame cuối. Không tự chế lệnh end. Cần kiểm đoạn nói ti�
 
 ## Chẩn đoán độ trễ thoại — 2026-10-22
 
+Cập nhật 20/12/2026. `POST /api/speech/tts` nhận thêm trường JSON `realtime`
+mặc định false. Khi giá trị là true, server bật `BLAZE_STT_MODE=realtime` và
+đoạn dài tối đa 600 ký tự, server dùng Blaze TTS qua WebSocket. Phản hồi HTTP
+vẫn là MP3 đầy đủ. Nhánh này ghi nhận byte đầu và hoàn tất tải, không có các
+mốc tạo job hoặc poll. Xem [điều kiện dùng batch](BLAZE_SPEECH.md).
+
 STT, TTS và chat SSE nhận query tùy chọn `voice_trace_id=<UUID>` chỉ để liên kết
 log timing. Không đổi request body, response, JWT/ownership, idempotency hoặc giá.
 UUID không hợp lệ bị bỏ qua trong chẩn đoán, không phản chiếu vào log; không cấp
@@ -281,7 +287,7 @@ Input thừa bị từ chối; lỗi `detail` không chứa password/token/SQL/p
 | POST | `/api/conversations/{identity}/close` | Đóng chat; lặp an toàn; pending cần hoàn tất hoặc hủy trước |
 | GET | `/api/speech/voices?language=en` | Catalog giọng Blaze có xác thực; language en/vi |
 | POST | `/api/speech/stt?language=en` | Multipart field file, <=8 MiB, language en/vi được chọn rõ; trả text/language/provider |
-| POST | `/api/speech/tts` | text 1–2000, language en/vi, speaker_id tùy chọn, speed 0.5–2; trả audio/mpeg |
+| POST | `/api/speech/tts` | text 1–2000, language en/vi, speaker_id tùy chọn, speed 0.5–2, realtime boolean mặc định false. Trả audio/mpeg. |
 
 Mật khẩu mới 10–128 ký tự, Argon2; username 3–64 ASCII chữ/số/`_.-`, email <=254 và duy nhất. Access JWT 15 phút, refresh 30 ngày mặc định, refresh chỉ lưu SHA-256. Logout làm access token tương ứng mất hiệu lực ngay. Frontend bắt đầu ở login khi reload, không khôi phục token từ storage.
 

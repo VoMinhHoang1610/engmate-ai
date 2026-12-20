@@ -3,8 +3,8 @@ import { assistantSpeechText } from '../chat/formatAssistantText';
 const MAX_REPLY_CHARS = 12000;
 const MAX_PHRASE_CHARS = 600;
 // Start the first TTS job before a long opening sentence has finished streaming.
-const FIRST_CLAUSE_CHARS = 32;
-const FIRST_PHRASE_CHARS = 96;
+const FIRST_CLAUSE_CHARS = 18;
+const FIRST_PHRASE_CHARS = 72;
 // Once two clips are already in flight, batch short sentences so a talkative
 // reply does not create a new paid provider job for every sentence.
 const LATER_PHRASE_CHARS = 120;
@@ -46,6 +46,7 @@ export class SpokenText {
       for (const match of this.pending.matchAll(/[.!?…]["'”’)*_`]*(?=\s)|\n+/g)) {
         const end = match.index + match[0].length;
         const prefix = this.pending.slice(0, end);
+        if (/^\s*\d+\.\s*$/.test(prefix)) continue;
         if (prefix.lastIndexOf('[') > prefix.lastIndexOf(']')) continue;
         if (/\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|e\.g|i\.e)\.$/i.test(prefix)) continue;
         boundaries.push(end);
@@ -64,7 +65,7 @@ export class SpokenText {
       }
       if (this.emitted === 0) {
         // A comma/colon gives the learner audio sooner than waiting for the
-        // full sentence or the 96-character cap. Only use a clause boundary
+        // full sentence or the character cap. Only use a clause boundary
         // before the first sentence boundary and inside the first-phrase cap.
         for (const match of this.pending.matchAll(/[,;:](?=\s)/g)) {
           const end = match.index + match[0].length;

@@ -3,10 +3,12 @@ import { api, apiFetch } from '../api/database';
 import { streamTurn } from '../api/chatStream';
 import { BlazeVoiceSession } from './blaze';
 import { AdaptiveVad } from './adaptiveVad';
+import { loadSilero } from '../pronunciation/vad/sileroLoader';
 import type { Turn } from '../types';
 
 vi.mock('../api/database', () => ({ api: vi.fn(), apiFetch: vi.fn() }));
 vi.mock('../api/chatStream', () => ({ streamTurn: vi.fn() }));
+vi.mock('../pronunciation/vad/sileroLoader', () => ({ loadSilero: vi.fn() }));
 
 const track = { enabled: true, stop: vi.fn(), onended: null as (() => void) | null };
 const media = { getTracks: () => [track], getAudioTracks: () => [track] };
@@ -18,6 +20,8 @@ class Context {
   static instances: Context[] = [];
   destination = {};
   source = new Node();
+  highpass = Object.assign(new Node(), { type: '', frequency: { value: 0 }, Q: { value: 0 } });
+  createBiquadFilter = () => this.highpass;
   audioWorklet = { addModule: vi.fn().mockResolvedValue(undefined) };
   resume = vi.fn().mockResolvedValue(undefined);
   close = vi.fn().mockResolvedValue(undefined);
@@ -104,6 +108,7 @@ function session(options: ConstructorParameters<typeof BlazeVoiceSession>[3] = {
 }
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.mocked(loadSilero).mockReset().mockRejectedValue(new Error('offline'));
   Context.instances = [];
   Capture.instances = [];
   Player.instances = [];
@@ -150,6 +155,104 @@ afterEach(async () => {
 });
 
 describe('Blaze speech with a text-only Gemini brain', () => {
+  it('keeps an active turn intact if the model loads late and frees a stale model after Stop', async () => {
+    const model = {
+      process: vi.fn(async () => ({ isSpeech: 0 })),
+      reset_state: vi.fn(),
+      release: vi.fn().mockResolvedValue(undefined),
+    };
+    let ready!: (value: typeof model) => void;
+    vi.mocked(loadSilero).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          ready = resolve;
+        }),
+    );
+    const { instance } = session();
+    await instance.start();
+    const capture = Capture.instances[0];
+    capture.frame(2000);
+    capture.frame(2000);
+    ready(model);
+    await flush();
+    for (let i = 0; i < 9; i++) capture.frame();
+    await flush();
+    expect(streamTurn).toHaveBeenCalledOnce();
+    expect(model.process).not.toHaveBeenCalled();
+    capture.frame(5000);
+    capture.frame(5000);
+    await flush();
+    expect(model.process).toHaveBeenCalled();
+    expect(instance.currentState).toBe('assistant_speaking');
+    await instance.stop();
+    await instance.start();
+    await instance.stop();
+    ready(model);
+    await flush();
+    expect(model.release).toHaveBeenCalledTimes(2);
+  });
+
+  it('filters noise before STT, keeps quiet speech and starts playback after 600 ms silence', async () => {
+    const model = {
+      process: vi.fn(async (samples: Float32Array) => ({
+        isSpeech: samples[511] > 0 && samples[511] < 0.01 ? 0.95 : 0.01,
+      })),
+      reset_state: vi.fn(),
+      release: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(loadSilero).mockResolvedValue(model);
+    const { instance } = session();
+    await instance.start();
+    const capture = Capture.instances[0];
+    async function feed(value: number, count: number) {
+      for (let i = 0; i < count; i++) {
+        capture.frame(value);
+        await vi.advanceTimersByTimeAsync(100);
+      }
+    }
+    await feed(5000, 12);
+    const context = Context.instances[0];
+    expect(context.source.connect).toHaveBeenCalledWith(context.highpass);
+    expect(context.highpass).toMatchObject({ type: 'highpass', frequency: { value: 80 } });
+    expect(context.highpass.connect).toHaveBeenCalledWith(capture);
+    expect(instance.currentState).toBe('listening');
+    expect(apiFetch).not.toHaveBeenCalled();
+    await feed(100, 4);
+    expect(instance.currentState).toBe('user_speaking');
+    await feed(0, 5);
+    expect(apiFetch).not.toHaveBeenCalled();
+    await feed(0, 1);
+    expect(instance.currentState).toBe('assistant_speaking');
+    await feed(5000, 12);
+    expect(Player.instances[0].pause).not.toHaveBeenCalled();
+    expect(streamTurn).toHaveBeenCalledOnce();
+    await instance.stop();
+    await flush();
+    expect(model.release).toHaveBeenCalledOnce();
+    expect(context.highpass.disconnect).toHaveBeenCalledOnce();
+  });
+
+  it('drops queued speech on mute and recovers from a stalled model without losing the mic', async () => {
+    const model = {
+      process: vi.fn(() => new Promise<{ isSpeech: number }>(() => undefined)),
+      reset_state: vi.fn(),
+      release: vi.fn().mockResolvedValue(undefined),
+    };
+    vi.mocked(loadSilero).mockResolvedValue(model);
+    const { instance } = session();
+    await instance.start();
+    Capture.instances[0].utterance();
+    await flush();
+    instance.mute(true);
+    await vi.advanceTimersByTimeAsync(300);
+    expect(apiFetch).not.toHaveBeenCalled();
+    instance.mute(false);
+    Capture.instances[0].utterance();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(streamTurn).toHaveBeenCalledOnce();
+    expect(track.stop).not.toHaveBeenCalled();
+  });
+
   it('does not inspect or print local diagnostics when debug is off, including explicit env override', async () => {
     const log = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
     const inspect = vi.spyOn(AdaptiveVad.prototype, 'diagnostics');
@@ -590,6 +693,11 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     socket.event({ type: 'final', text: 'I would like to learn.' });
     await flush();
     expect(vi.mocked(streamTurn).mock.calls[0][1].message).toBe('I would like to learn.');
+    expect(JSON.parse(String(vi.mocked(apiFetch).mock.calls[0][1]?.body))).toMatchObject({
+      realtime: true,
+      language: 'en',
+      speaker_id: 'UK-Nu-1-TM',
+    });
     expect(vi.mocked(apiFetch).mock.calls.every(([path]) => !path.includes('/stt'))).toBe(true);
     expect(Player.instances[0].play).toHaveBeenCalledOnce();
     expect(socket.close).toHaveBeenCalledOnce();
@@ -1085,6 +1193,14 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     },
   );
   it('keeps the text turn when TTS fails without falling back to another voice', async () => {
+    const reports: string[] = [];
+    window.addEventListener(
+      'engmate-voice-latency',
+      (event) => {
+        reports.push((event as CustomEvent).detail.status);
+      },
+      { once: true },
+    );
     vi.mocked(apiFetch)
       .mockResolvedValueOnce(json({ text: 'Hello' }))
       .mockResolvedValueOnce(json({}, 503));
@@ -1094,6 +1210,7 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     await flush();
     expect(callbacks.error).toHaveBeenCalledWith(expect.stringContaining('Blaze'));
     expect(Player.instances).toHaveLength(0);
+    expect(reports).toEqual(['failed']);
     expect(speechSynthesis.speak).not.toHaveBeenCalled();
     expect(track.stop).not.toHaveBeenCalled();
     expect(instance.currentState).toBe('listening');

@@ -2,6 +2,7 @@ import { api } from '../api/database';
 
 const FRAME_BYTES = 3200;
 const MAX_BACKLOG_BYTES = 160000;
+const FINAL_WAIT_MS = 1500;
 
 // App-owned codes only: neither upstream text nor an arbitrary server message is UI copy.
 const STT_ERRORS: Record<string, string> = {
@@ -77,7 +78,12 @@ export class RealtimeSTT {
     const socket = new WebSocket(url);
     this.socket = socket;
     socket.onopen = () => {
-      if (!this.closed) socket.send(JSON.stringify({ ticket: lease.ticket }));
+      if (this.closed) return;
+      try {
+        socket.send(JSON.stringify({ ticket: lease.ticket }));
+      } catch {
+        this.fail('Kết nối Blaze STT bị ngắt. Hãy thử lại.');
+      }
     };
     socket.onmessage = (event: MessageEvent<unknown>) => {
       if (this.closed) return;
@@ -161,7 +167,7 @@ export class RealtimeSTT {
     // Blaze documents auto-final via silence, not a flush command. Do not invent one.
     this.finalTimer = setTimeout(
       () => this.fail('Blaze STT chưa chốt lời nói. Hãy thử lại.'),
-      5000,
+      FINAL_WAIT_MS,
     );
     this.paddingTimer = setInterval(() => this.send(new ArrayBuffer(FRAME_BYTES)), 100);
     this.settle();

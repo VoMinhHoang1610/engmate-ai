@@ -5,7 +5,7 @@ from typing import Literal
 
 from app.core.prompts import read_prompt
 
-PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "voice-identity.v1.txt"
+PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "voice-identity.v2.txt"
 
 
 def voice_instructions(gender: Literal["male", "female"] | None) -> str:

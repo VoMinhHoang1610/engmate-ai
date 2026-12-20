@@ -49,6 +49,28 @@ afterEach(() => {
 });
 
 describe('one-turn realtime STT transport', () => {
+  it('releases a stalled partial for batch recovery within 1.5 seconds of endpoint', async () => {
+    const { stt } = turn();
+    const socket = await connect();
+    socket.event({ type: 'partial', text: 'Unfinished' });
+    const pending = stt.finish();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(socket.close).toHaveBeenCalledOnce();
+    await expect(pending).rejects.toThrow('chưa chốt');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('recovers immediately if the socket closes during ticket submission', async () => {
+    const { stt } = turn();
+    await vi.advanceTimersByTimeAsync(0);
+    const socket = Socket.instances.at(-1)!;
+    socket.send.mockImplementation(() => {
+      throw new Error('closed');
+    });
+    expect(() => socket.onopen?.()).not.toThrow();
+    await expect(stt.finish()).rejects.toThrow('bị ngắt');
+  });
+
   it('buffers pre-roll until provider ready and streams PCM before endpointing', async () => {
     const { stt } = turn();
     const frame = new Int16Array(1600).fill(-5000);

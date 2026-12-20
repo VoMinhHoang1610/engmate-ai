@@ -6,7 +6,9 @@ import hmac
 import json
 import logging
 import secrets
+import ssl
 from dataclasses import dataclass
+from functools import cache
 from time import monotonic
 from typing import Literal
 from uuid import uuid4
@@ -20,6 +22,13 @@ from app.core.voice_timing import VoiceTimings, voice_trace
 
 FRAME_BYTES = 3200  # 100 ms PCM16 mono, 16 kHz.
 MAX_FRAMES = 350  # 30 seconds of capture plus at most 5 seconds of finalization.
+
+
+@cache
+def blaze_tls() -> ssl.SSLContext:
+    """Reuse verified trust roots across Blaze speech sockets."""
+    return ssl.create_default_context()
+
 
 ERROR_MESSAGES = {
     "provider_auth": "Blaze từ chối xác thực STT. Kiểm tra API key trên backend.",
@@ -153,6 +162,7 @@ class BlazeSTTManager:
         logger.setLevel(logging.WARNING)
         socket = await connect(
             "wss://api.blaze.vn/v1/stt/realtime",
+            ssl=await asyncio.to_thread(blaze_tls),
             open_timeout=10,
             close_timeout=2,
             max_size=16384,

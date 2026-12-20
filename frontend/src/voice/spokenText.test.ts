@@ -1,6 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { SpokenText } from './spokenText';
 
+it('does not send a standalone list marker as the first paid clip', () => {
+  const spoken = new SpokenText();
+  expect(spoken.push('1. ')).toEqual([]);
+  expect(spoken.push('A coffee, please. ')).toEqual(['A coffee, please.']);
+  expect(spoken.nextEnd()).toBe('1. A coffee, please. '.length);
+});
+
+it('starts the first natural clause early and keeps the complete receipt', () => {
+  const spoken = new SpokenText();
+  const clause = 'To order a coffee,';
+  expect(spoken.push(clause + ' ')).toEqual([clause]);
+  expect(spoken.nextEnd()).toBe(clause.length + 1);
+  expect(spoken.finish(clause + ' say please.')).toEqual(['say please.']);
+});
+
 it('tracks raw Unicode prefixes independently from Markdown sent to TTS', () => {
   const text = new SpokenText();
   expect(text.push('**Hello 😀.** Next ')).toEqual(['Hello 😀.']);

@@ -1,5 +1,15 @@
 # Changelog
 
+## Phản hồi giọng nói và lọc tạp âm · 20/12/2026
+
+- `frontend/src/voice/{blaze,speechFilter,vad}.ts` và `pronunciation/vad/sileroLoader.ts` dùng Silero cục bộ, lọc thông cao 80 Hz và xác nhận ngắt lời chặt hơn. Sửa đường dẫn WASM khiến Vite từ chối tải mô hình. Tắt micro hoặc dừng phiên loại bỏ kết quả đang chờ.
+- `realtimeSTT.ts` giảm thời gian chờ final sau điểm kết câu từ 5 xuống 1,5 giây và xử lý lỗi khi gửi vé. `spokenText.ts` tách mệnh đề đầu sớm hơn và giữ số thứ tự đi cùng nội dung. Lỗi phát âm thanh không còn được tính là lượt thoại thành công.
+- `backend/app/services/voice_identity.py` chọn `voice-identity.v2.txt` để mở đầu bằng câu ngắn có ích. Giữ nguyên bản v1 đã được kiểm duyệt.
+- Bổ sung test hồi quy, benchmark Silero và hướng dẫn trong README, BLAZE_SPEECH, ARCHITECTURE, REQUIREMENTS, TESTING và DECISIONS. `benchmark:vad` qua 24/24 bài. Khi chạy riêng 10 giây mỗi mẫu chỉ có nhiễu, số lần mở lượt giảm từ 7 xuống 0 trên 13 mẫu. Mỗi câu trong 15 mẫu giọng tổng hợp sạch hoặc trộn nhiễu mở và đóng đúng một lượt.
+- `backend/app/services/{speech,blaze_stt}.py`, `schemas/speech.py`, `tests/unit/test_speech.py` và `render.yaml` bổ sung TTS WebSocket (`2.0-realtime`) cùng `BLAZE_STT_MODE=realtime` cho bản triển khai Render, kiểm tra mô tả âm thanh và mốc kết thúc, giữ nguyên MP3 và không tự gửi lại câu đã chuyển cho Blaze.
+- Đo bằng Edge với micro mô phỏng, ứng dụng khách thật và các adapter dev Blaze/Gemini, không truy cập dữ liệu tài khoản. Trước khi đổi TTS, mẫu sạch mất 3,92 giây. Hai mẫu khác có nhiễu mất 7,30 và 7,60 giây. Sau khi sửa lỗi đọc thông báo mô tả MP3, hai mẫu có nhiễu mất 3,12 và 4,61 giây. Chỉ đo đoạn đầu. Chưa đủ dữ liệu để cam kết 3–5 giây trên mọi thiết bị.
+- Backend qua 409 bài, bỏ qua 51 bài cần `MYSQL_TEST_URL` riêng (coverage 75,72%, dưới ngưỡng 80% khi chưa gắn MySQL test; riêng `speech.py` 93%, `blaze_stt.py` 92%, `voice_identity.py` 100%). Frontend: `lint`, `build` và `benchmark:vad` (24/24) đều đạt; cụm `voice` + `sileroLoader` đạt 227/227 bài (coverage 91,75% câu lệnh / 84,56% nhánh / 88,36% hàm / 95,50% dòng); lượt chạy full 52 file kèm v8 coverage (`--maxWorkers=1`) đạt 621/622 bài (1 bài xóa lịch sử ở cuối `App.test.tsx` chạm ngưỡng 5 giây do chi phí v8), khi chạy độc lập `App.test.tsx` đạt 45/45 và `ShadowingWorkspace.test.tsx` đạt 12/12.
+
 ## Sửa khung linh vật thoại trực tiếp, viền trạng thái nút thoại & tính năng xóa lịch sử chat · 20/12/2026
 
 - **Sửa khung linh vật thoại trực tiếp & viền trạng thái nút thoại (`frontend/src/voice/VoiceChat.tsx`, `frontend/src/tutor/workspace.css`, `frontend/src/components/mate-listens.css`):**

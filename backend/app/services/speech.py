@@ -1,6 +1,7 @@
 """Blaze TTS/STT adapter with bounded requests and secret-free errors."""
 
 import asyncio
+import json
 import logging
 import re
 from collections.abc import AsyncIterator
@@ -10,10 +11,13 @@ from typing import Any, Literal
 
 import httpx
 from fastapi import HTTPException
+from websockets.asyncio.client import connect
+from websockets.exceptions import WebSocketException
 
 from app.core.config import Settings
 from app.core.voice_timing import VoiceTimings
 from app.schemas.speech import SpeechLanguage, SpeechVoice, STTResponse, TTSRequest
+from app.services.blaze_stt import blaze_tls
 
 MAX_AUDIO = 8 * 1024 * 1024
 # Blaze often finishes a short sentence in under a second. Fast polling removes
@@ -40,6 +44,24 @@ def poll_delay(attempt: int) -> float:
 
 
 logger = logging.getLogger("engmate.blaze.speech")
+
+
+def tts_event(raw: str | bytes) -> str:
+    """Blaze sends an untyped audio descriptor between processing and MP3 bytes."""
+    if len(raw) > 16384:
+        raise ValueError("Oversized TTS event")
+    data = json.loads(raw)
+    if (
+        isinstance(data, dict)
+        and set(data) == {"status", "message", "contentType"}
+        and str(data["status"]).lower() not in {"error", "failed"}
+    ):
+        return "metadata"
+    if not isinstance(data, dict) or not isinstance(data.get("type"), str):
+        raise ValueError("Invalid TTS event")
+    return str(data["type"])
+
+
 AUDIO_TYPES = {
     "audio/wav": "wav",
     "audio/x-wav": "wav",
@@ -252,9 +274,92 @@ class SpeechService:
             )
         return sorted(result.values(), key=lambda voice: voice.name.casefold())
 
+    async def realtime_audio(
+        self, data: TTSRequest, timing: VoiceTimings
+    ) -> bytes | None:
+        """Return None only while no synthesis request could have reached Blaze."""
+        key = self.settings.blaze_api_key
+        if not key or not key.get_secret_value():
+            raise HTTPException(503, "Blaze speech is not configured.")
+        transport = logging.getLogger("engmate.blaze.tts.transport")
+        transport.setLevel(logging.WARNING)
+        submitted = False
+        audio = bytearray()
+        try:
+            async with asyncio.timeout(2) as deadline:
+                async with connect(
+                    "wss://api.blaze.vn/v1/tts/realtime",
+                    ssl=await asyncio.to_thread(blaze_tls),
+                    proxy=None,
+                    logger=transport,
+                    close_timeout=1,
+                    max_size=MAX_AUDIO,
+                    max_queue=4,
+                ) as socket:
+                    if tts_event(await socket.recv()) != "successful-connection":
+                        return None
+                    await socket.send(json.dumps({"token": key.get_secret_value()}))
+                    if tts_event(await socket.recv()) != "successful-authentication":
+                        return None
+                    deadline.reschedule(asyncio.get_running_loop().time() + 15)
+                    query = {
+                        "query": data.text,
+                        "language": data.language,
+                        "speaker_id": data.speaker_id
+                        or ("UK-Nu-1-TM" if data.language == "en" else "HN-Nam-1-BL"),
+                        "audio_speed": f"{data.speed:g}",
+                        "audio_format": "mp3",
+                        "audio_quality": 64,
+                        "normalization": "basic",
+                        "model": "2.0-realtime",
+                    }
+                    submitted = True
+                    await socket.send(json.dumps(query))
+                    while True:
+                        chunk = await socket.recv()
+                        if isinstance(chunk, bytes):
+                            if len(audio) + len(chunk) > MAX_AUDIO:
+                                raise ValueError("Oversized audio")
+                            if chunk:
+                                timing.mark("tts_first_audio")
+                            audio.extend(chunk)
+                            continue
+                        kind = tts_event(chunk)
+                        if kind == "finished-byte-stream":
+                            return bytes(audio)
+                        if kind not in {"processing-request", "metadata"}:
+                            raise ValueError("Invalid TTS event")
+        except (OSError, WebSocketException, ValueError) as exc:
+            if not submitted:
+                return None
+            status = 504 if isinstance(exc, TimeoutError) else 502
+            raise HTTPException(status, "Blaze realtime TTS failed.") from None
+
+    @staticmethod
+    def validated_audio(audio: bytes, timing: VoiceTimings) -> bytes:
+        """Check both transports before returning audio to the browser."""
+        if not (
+            audio.startswith(b"ID3")
+            or (len(audio) >= 4 and audio[0] == 0xFF and audio[1] & 0xE0 == 0xE0)
+        ):
+            logger.warning(
+                "speech_failure operation=tts_audio reason=invalid bytes=%d", len(audio)
+            )
+            raise HTTPException(502, "Invalid Blaze TTS audio.")
+        timing.mark("tts_download_complete")
+        return audio
+
     async def synthesize(self, data: TTSRequest) -> bytes:
-        """Create one TTS job, await completion and return MP3 bytes."""
+        """Use realtime for dialogue clips, keeping ordinary reading on batch."""
         timing = VoiceTimings()
+        if (
+            data.realtime
+            and self.settings.blaze_stt_mode == "realtime"
+            and len(data.text) <= 600
+        ):
+            audio_bytes = await self.realtime_audio(data, timing)
+            if audio_bytes is not None:
+                return self.validated_audio(audio_bytes, timing)
         try:
             async with asyncio.timeout(90), self.client() as client:
                 result = self.object(await self.create_tts_job(client, data))
@@ -279,22 +384,7 @@ class SpeechService:
                             timing=timing,
                             first_byte_stage="tts_first_audio",
                         )
-                        if not (
-                            audio.content.startswith(b"ID3")
-                            or (
-                                len(audio.content) >= 4
-                                and audio.content[0] == 0xFF
-                                and audio.content[1] & 0xE0 == 0xE0
-                            )
-                        ):
-                            logger.warning(
-                                "speech_failure operation=tts_audio "
-                                "reason=invalid bytes=%d",
-                                len(audio.content),
-                            )
-                            raise HTTPException(502, "Invalid Blaze TTS audio.")
-                        timing.mark("tts_download_complete")
-                        return audio.content
+                        return self.validated_audio(audio.content, timing)
                     status = info.get("status")
                     if status in {"failed", "error", "cancelled"}:
                         logger.warning(

@@ -1,5 +1,12 @@
 # Yêu cầu EngMate-AI — lớp học đối thoại TOEIC, 2026-10-18
 
+## Phản hồi thoại · 20/12/2026
+
+**Đang kiểm chứng.** Mục tiêu bắt đầu phát tiếng trong 3–5 giây sau khi người học
+nói xong. Đã kiểm tra cục bộ việc lọc nền, giữ câu ngắn, hạn chế ngắt lời giả và
+phục hồi khi STT hoặc mô hình cục bộ gặp lỗi. Độ trễ dịch vụ có thể vượt 5 giây.
+Chưa xác nhận trên micro thật, thiết bị di động hoặc với nhiều người cùng nói.
+
 ## Shadowing bài đọc · 18/12/2026
 
 Đã kiểm thử tự động việc chọn bài A1–C1, luyện từng câu, chấm độ khớp nội dung theo chế độ Dễ, Tiêu chuẩn hoặc Nghiêm ngặt và lưu tiến độ riêng cho từng tài khoản. Bản ghi im lặng hoặc chỉ có tạp âm phải được yêu cầu thu lại. Cần kiểm tra thêm micro và tai nghe thật trên thiết bị di động.

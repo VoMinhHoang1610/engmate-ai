@@ -1,5 +1,42 @@
 # Kiểm thử bản hội thoại
 
+## Độ trễ và lọc âm hội thoại · 20/12/2026
+
+| Trường hợp | Cách kiểm tra |
+| --- | --- |
+| Nhiễu trắng, hồng, ù điện, bàn phím và tiếng cửa | Chạy `npm.cmd run benchmark:vad` trong `frontend`. Bài `silero.test.ts` dùng ONNX và WASM thật trên 3 giây đầu của 13 mẫu, không gọi mạng. |
+| Câu ngắn, tiếng nhỏ, ngắt lời, tải chậm, tắt micro và lỗi phát | Chạy `npm.cmd run test -- src/voice/ src/pronunciation/shadowingEdges.test.ts --maxWorkers=1` trong `frontend`. |
+| Giữ phạm vi và cách xưng hô | Chạy `python -m pytest tests/unit/test_voice_identity.py tests/unit/test_prompt_scope.py tests/unit/test_prompt_v8.py` trong `backend` bằng môi trường ảo của dự án. |
+
+Khi được phép dùng dịch vụ tính phí, bật chẩn đoán thoại rồi thử cả câu ngắn
+và câu có ngập ngừng. Đối chiếu `endpoint`, `stt_final`, `llm_first_text`,
+`tts_requested` và `playback_started` từ cùng một lượt. Mốc gốc là lúc nhận
+khung cuối mà bộ lọc nhận là lời nói. Sự kiện phát thuộc trình duyệt, không đo
+trực tiếp âm thanh tại loa. Ghi riêng lượt lỗi, bị hủy, chạm trần thời lượng
+hoặc không phát tiếng. Không xuất PCM, token hoặc nội dung hội thoại.
+
+### Kết quả dev ngày 20/12/2026
+
+Edge nhận hai tệp tiếng Anh tổng hợp qua micro mô phỏng, trộn nhiễu trắng
+với độ lệch chuẩn lần lượt 385 và 620 đơn vị PCM16. Mỗi tệp được phát lại
+qua cùng AudioWorklet, Silero và client Blaze. Máy chủ thử nghiệm nối tới
+các adapter thật, dùng ngữ cảnh rỗng, không qua đăng nhập hoặc ghi MySQL.
+Giới hạn một yêu cầu tổng hợp tiếng cho mỗi lượt, chỉ đo đến khi đoạn đầu phát.
+
+| Mẫu | TTS | Chốt STT | Chữ đầu | Yêu cầu TTS | Bắt đầu phát |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A | Job | 1,97 s | 5,01 s | 5,03 s | 7,30 s |
+| A | Realtime | 0,73 s | 1,59 s | 1,59 s | 3,12 s |
+| B | Job | 1,18 s | 5,00 s | 5,08 s | 7,60 s |
+| B | Realtime | 0,75 s | 2,81 s | 2,87 s | 4,61 s |
+
+Ba lượt tích hợp WebSocket trước khi sửa không phát được tiếng. Đã tái hiện
+việc bỏ sót thông báo gồm `status`, `message`, `contentType` và bổ sung
+test trong `backend/tests/unit/test_speech.py`. Mỗi dòng thành công chỉ là
+một lần đo. Tải máy, mạng, thời gian Gemini và độ dài câu trả lời thay đổi
+giữa các lần thử nên không quy toàn bộ chênh lệch cho TTS. Chưa đo p95,
+tiếng vọng từ loa thật, hai người nói cùng lúc hoặc giọng Việt.
+
 ## Kiểm tra tích hợp Shadowing · 18/12/2026
 
 - Dùng MySQL 8.0 tạm, nạp schema vào `EngMateAI_ci_test` và đặt `MYSQL_TEST_URL` cho tài khoản thử nghiệm có quyền riêng trên schema này. Backend qua 440/440 trong cả lượt test thường và lượt đo coverage (92,23%). Hai test đồng thời của Từ vựng từ chối tài khoản root.

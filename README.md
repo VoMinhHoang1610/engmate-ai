@@ -47,8 +47,9 @@ Giới hạn mặc định: 16 chat/16 speech mỗi process; 2 chat/4 speech m�
 cấu hình qua `.env.example`. Chạy một worker. Restart backend khi thay cấu hình.
 
 Chi tiết triển khai và phần cần đo tiếp: [OPTIMIZATION_AUDIT](docs/OPTIMIZATION_AUDIT.md).
-TTS vẫn là job/MP3, nhưng mệnh đề đầu được gửi sớm và poll nhanh hơn; VAD 900 ms,
-model/giọng Blaze hiện tại được giữ. TTS/playback lỗi chỉ dừng audio, không kết thúc
+Silero chốt sau 600 ms im lặng. Với `BLAZE_STT_MODE=realtime`, hội thoại dùng
+Blaze `2.0-realtime` để tạo MP3 theo mệnh đề. Đọc văn bản vẫn dùng `BLAZE_TTS_MODEL`.
+TTS/playback lỗi chỉ dừng audio, không kết thúc
 phiên hay hủy Gemini đang stream; realtime STT lỗi có fallback batch một lần. Tạo
 job TTS chỉ retry khi gặp `429`. Voice context dùng 12 tin/12.000 ký tự. Chưa có
 p50/p95 provider/loa thật.
@@ -70,9 +71,9 @@ Blaze chỉ ở backend. Không tự kiểm quota bằng API trả phí; nếu r
 frontend gửi lại chính WAV bằng batch **một lần** rồi mới báo lỗi nếu batch cũng
 thất bại. Fallback có thể phát sinh thêm phí. Đặt lại `batch`, restart và tải lại
 trang để quay về luồng cũ.
-Gemini, giọng/tốc độ TTS và khoảng im lặng 900 ms giữ nguyên. Đây chưa phải TTS
-realtime hoặc cam kết độ trễ; cần kiểm độ chính xác, ngập ngừng, mạng chậm và chi
-phí trên tài khoản Blaze thật trước khi dùng mặc định. Xem `docs/TESTING.md`.
+Gemini và giọng/tốc độ TTS giữ nguyên. VAD dự phòng chờ 900 ms. Trình duyệt
+phát từng đoạn MP3 hoàn chỉnh. Kiểm tra quyền và giá của cả STT và TTS realtime
+trên tài khoản Blaze trước khi bật. Xem [hướng dẫn kiểm thử](docs/TESTING.md).
 
 ## Lộ trình TOEIC đối thoại cùng Mate — 18/10/2026
 
@@ -176,9 +177,10 @@ trong `frontend`. Bộ đo riêng không tính vào coverage mặc định. Hư�
 nhãn, biến tùy chọn `VAD_BENCH_WAV_DIR`, số liệu và bảng kiểm thiết bị thật nằm tại
 [docs/VOICE_VAD_BASELINE.md](docs/VOICE_VAD_BASELINE.md).
 
-Pha A/B chống kích hoạt nhầm là thử nghiệm opt-in cho Blaze: đặt
+Hội thoại Blaze dùng [Silero cục bộ](docs/BLAZE_SPEECH.md) theo mặc định.
+Hai tùy chọn thử nghiệm cũ vẫn hoạt động độc lập qua
 `VITE_VOICE_SOFT_GATE=true` (thông báo nhẹ/cổng transcript) và
-`VITE_VOICE_ADAPTIVE_VAD=true` (VAD năng lượng thích nghi) trong `.env` root cho
+`VITE_VOICE_ADAPTIVE_VAD=true` (thay Silero bằng VAD năng lượng thích nghi) trong `.env` root cho
 dev/build local, rồi khởi động lại frontend hoặc build lại. Với Docker, truyền
 các biến vào tiến trình dev/build frontend; đổi env của container đã chứa bundle
 không thay bundle. Mặc định cả hai là `false`; đặt lại `false` và restart/rebuild
