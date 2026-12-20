@@ -20,6 +20,22 @@ from app.schemas.speech import SpeechLanguage, SpeechVoice, STTResponse, TTSRequ
 from app.services.blaze_stt import blaze_tls
 
 MAX_AUDIO = 8 * 1024 * 1024
+MAI_TEACHER_EN_ID = "Female-MaiTeacher"
+MAI_TEACHER_VI_ID = "Female-MaiTeacher-Vi"
+MAI_TEACHER_VOICES: dict[SpeechLanguage, str] = {
+    "en": MAI_TEACHER_EN_ID,
+    "vi": MAI_TEACHER_VI_ID,
+}
+ALLOWED_MAI_SPEAKERS = frozenset(MAI_TEACHER_VOICES.values())
+
+
+def resolve_speaker_id(language: SpeechLanguage, speaker_id: str | None) -> str:
+    """Restrict all Blaze TTS output to the Mai Teacher voice."""
+    if speaker_id in ALLOWED_MAI_SPEAKERS:
+        return speaker_id
+    return MAI_TEACHER_VOICES[language]
+
+
 # Blaze often finishes a short sentence in under a second. Fast polling removes
 # up to half a second of avoidable delay without retrying the paid create call.
 TTS_POLL_FAST_SECONDS = 0.2
@@ -201,8 +217,7 @@ class SpeechService:
         payload = {
             "query": data.text,
             "language": data.language,
-            "speaker_id": data.speaker_id
-            or ("UK-Nu-1-TM" if data.language == "en" else "HN-Nam-1-BL"),
+            "speaker_id": resolve_speaker_id(data.language, data.speaker_id),
             "model": self.settings.blaze_tts_model,
             "audio_speed": data.speed,
             "audio_format": "mp3",
@@ -260,6 +275,8 @@ class SpeechService:
                 or len(name) > 200
             ):
                 raise HTTPException(502, "Invalid Blaze voice catalog.")
+            if identity != MAI_TEACHER_VOICES[language]:
+                continue
             gender = str(speaker.get("gender", "")).lower()
             voice_gender: Literal["male", "female"] | None = None
             if gender == "male":
@@ -305,8 +322,9 @@ class SpeechService:
                     query = {
                         "query": data.text,
                         "language": data.language,
-                        "speaker_id": data.speaker_id
-                        or ("UK-Nu-1-TM" if data.language == "en" else "HN-Nam-1-BL"),
+                        "speaker_id": resolve_speaker_id(
+                            data.language, data.speaker_id
+                        ),
                         "audio_speed": f"{data.speed:g}",
                         "audio_format": "mp3",
                         "audio_quality": 64,

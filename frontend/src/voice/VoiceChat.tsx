@@ -374,7 +374,10 @@ export function VoiceChat({
               )}
               {catalog?.voices.map((v) => (
                 <option key={v.id} value={v.id}>
-                  {v.name}
+                  {catalog.voices.some((other) => other.id !== v.id && other.name === v.name) &&
+                  v.language
+                    ? `${v.name} (${v.language === 'vi' ? 'Tiếng Việt' : 'Tiếng Anh'})`
+                    : v.name}
                 </option>
               ))}
             </select>

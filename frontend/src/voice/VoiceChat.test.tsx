@@ -359,7 +359,7 @@ describe('Blaze voice with Gemini reasoning', () => {
       options: {
         language: 'en',
         voiceEn: 'UK-Nam-1-DT',
-        voiceVi: 'HN-Nam-1-BL',
+        voiceVi: 'Female-MaiTeacher-Vi',
         sttMode: 'realtime',
       },
     });
@@ -516,12 +516,46 @@ describe('shared voice preferences in live dialogue', () => {
     expect(getSpeechPreferences()).toMatchObject({
       dialogueVoice: 'UK-Nam-1-DT',
       voiceEn: 'UK-Nam-1-DT',
-      voiceVi: 'HN-Nam-1-BL',
+      voiceVi: 'Female-MaiTeacher-Vi',
     });
     expect(transport.instances[1]).toMatchObject({
       voiceId: 'UK-Nam-1-DT',
-      options: { voiceEn: 'UK-Nam-1-DT', voiceVi: 'HN-Nam-1-BL' },
+      options: { voiceEn: 'UK-Nam-1-DT', voiceVi: 'Female-MaiTeacher-Vi' },
     });
+  });
+
+  it('disambiguates Mai Teacher options when both languages share the same display name', async () => {
+    vi.mocked(liveVoices).mockResolvedValue({
+      provider: 'blaze',
+      stt_mode: 'realtime',
+      default_voice: 'Female-MaiTeacher-Vi',
+      voices: [
+        { id: 'Female-MaiTeacher-Vi', name: 'Mai Teacher', language: 'vi', gender: 'female' },
+        { id: 'Female-MaiTeacher', name: 'Mai Teacher', language: 'en', gender: 'female' },
+      ],
+    });
+    render(
+      <VoiceChat
+        identity={7}
+        ensureIdentity={vi.fn()}
+        disabled={false}
+        provider="gemini"
+        speechProvider="blaze"
+        speechOptions={{
+          language: 'vi',
+          voiceEn: 'Female-MaiTeacher',
+          voiceVi: 'Female-MaiTeacher-Vi',
+        }}
+        audioOptions={null}
+        onActive={vi.fn()}
+        onSync={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn âm thanh' }));
+    const select = screen.getByRole('combobox', { name: 'Giọng đối thoại' });
+    await waitFor(() => expect(select).toBeEnabled());
+    expect(screen.getByRole('option', { name: 'Mai Teacher (Tiếng Việt)' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Mai Teacher (Tiếng Anh)' })).toBeInTheDocument();
   });
 
   it('does not save a pending live change after the learner ends the call', async () => {

@@ -19,6 +19,7 @@ import {
   type SpeechEvidence,
 } from './transcriptGate';
 import { voiceGender, type VoiceGender } from '../speech/identity';
+import { MAI_TEACHER_EN, MAI_TEACHER_VI } from '../speech/preferences';
 
 interface BlazeVoiceOptions {
   language?: 'en' | 'vi';
@@ -118,10 +119,14 @@ export class BlazeVoiceSession {
     this.speaker =
       voiceId ||
       (language === 'vi' ? options.voiceVi : options.voiceEn) ||
-      (language === 'vi' ? 'HN-Nam-1-BL' : 'UK-Nu-1-TM');
+      (language === 'vi' ? MAI_TEACHER_VI : MAI_TEACHER_EN);
     this.speechLanguage =
       options.voiceLanguage ??
-      (/^(HN|SG)-/.test(this.speaker) ? 'vi' : /^(UK|US)-/.test(this.speaker) ? 'en' : language);
+      (/^(HN|SG)-|-Vi$/i.test(this.speaker)
+        ? 'vi'
+        : /^(UK|US)-|^Female-MaiTeacher$/i.test(this.speaker)
+          ? 'en'
+          : language);
     this.gender = voiceGender(this.speaker, options.voiceGender);
   }
 

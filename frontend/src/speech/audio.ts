@@ -1,5 +1,6 @@
 import { apiFetch } from '../api/database';
 import { assistantSpeechText } from '../chat/formatAssistantText';
+import { MAI_TEACHER_EN, MAI_TEACHER_VI } from './preferences';
 /** Session-only speech cache; stopping playback does not discard reusable audio. */
 const MAX_CLIPS = 32;
 const MAX_CACHE_BYTES = 16 * 1024 * 1024;
@@ -63,8 +64,8 @@ function speechBody(text: string, rate: number) {
     ),
     speaker_id:
       language === 'vi'
-        ? document.documentElement.dataset.speechVoiceVi || 'HN-Nam-1-BL'
-        : document.documentElement.dataset.speechVoice || 'UK-Nu-1-TM',
+        ? document.documentElement.dataset.speechVoiceVi || MAI_TEACHER_VI
+        : document.documentElement.dataset.speechVoice || MAI_TEACHER_EN,
   };
 }
 

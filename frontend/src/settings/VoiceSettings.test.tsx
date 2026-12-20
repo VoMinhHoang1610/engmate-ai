@@ -13,9 +13,9 @@ vi.mock('../api/voices', () => ({ layGiongDoc: vi.fn() }));
 vi.mock('../speech/audio', () => ({ docVanBan: vi.fn(), dungDoc: vi.fn() }));
 
 const voices: GiongDoc[] = [
-  { id: 'UK-Nu-1-TM', name: 'Emma', language: 'en', gender: 'female' },
+  { id: 'Female-MaiTeacher', name: 'Mai Teacher', language: 'en', gender: 'female' },
   { id: 'UK-Nam-1-DT', name: 'Oliver', language: 'en', gender: 'male' },
-  { id: 'HN-Nam-1-BL', name: 'Minh', language: 'vi', gender: 'male' },
+  { id: 'Female-MaiTeacher-Vi', name: 'Mai Teacher', language: 'vi', gender: 'female' },
   { id: 'HN-Nu-2-BL', name: 'Mai', language: 'vi', gender: 'female' },
 ];
 
@@ -63,7 +63,11 @@ describe('voice settings for learners', () => {
     expect(screen.getByRole('button', { name: 'Nghe thử giọng tiếng Anh' })).toBeDisabled();
     await act(async () => english.resolve(voices.filter((voice) => voice.language === 'en')));
     await ready();
-    expect(screen.getByRole('option', { name: 'Emma · Nữ' })).toBeInTheDocument();
+    expect(
+      within(screen.getByLabelText('Giọng tiếng Anh')).getByRole('option', {
+        name: 'Mai Teacher · Nữ',
+      }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Oliver · Nam' })).toBeInTheDocument();
     expect(layGiongDoc).toHaveBeenCalledWith(expect.any(AbortSignal), 'en');
     expect(layGiongDoc).toHaveBeenCalledWith(expect.any(AbortSignal), 'vi');
@@ -82,7 +86,7 @@ describe('voice settings for learners', () => {
     });
     expect(getSpeechPreferences()).toMatchObject({
       voiceEn: 'UK-Nam-1-DT',
-      voiceVi: 'HN-Nam-1-BL',
+      voiceVi: 'Female-MaiTeacher-Vi',
       dialogueVoice: 'UK-Nam-1-DT',
     });
     expect(screen.getByText('Đã lưu giọng tiếng Anh trên trình duyệt này.')).toBeInTheDocument();
@@ -137,7 +141,7 @@ describe('voice settings for learners', () => {
       expect.any(Function),
     );
     expect(document.documentElement.dataset.speechVoiceVi).toBe('HN-Nu-2-BL');
-    expect(document.documentElement.dataset.speechVoice).toBe('UK-Nu-1-TM');
+    expect(document.documentElement.dataset.speechVoice).toBe('Female-MaiTeacher');
     await screen.findByText('Đang phát câu nghe thử…');
   });
 
@@ -257,7 +261,7 @@ describe('voice settings for learners', () => {
     expect(screen.getByLabelText('Giọng tiếng Anh')).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Nghe thử giọng tiếng Anh' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Nghe thử giọng tiếng Việt' })).toBeEnabled();
-    expect(getSpeechPreferences().voiceEn).toBe('UK-Nu-1-TM');
+    expect(getSpeechPreferences().voiceEn).toBe('Female-MaiTeacher');
     expect(localStorage.getItem('engmate-speech:learner')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Thử tải lại giọng tiếng Anh' }));
     await waitFor(() => expect(layGiongDoc).toHaveBeenCalledTimes(3));
@@ -294,7 +298,7 @@ describe('voice settings for learners', () => {
       'Chưa tải được danh sách giọng tiếng Anh',
     );
     expect(screen.getByLabelText('Giọng tiếng Anh')).toBeDisabled();
-    expect(getSpeechPreferences().voiceEn).toBe('UK-Nu-1-TM');
+    expect(getSpeechPreferences().voiceEn).toBe('Female-MaiTeacher');
     expect(docVanBan).not.toHaveBeenCalled();
   });
 
@@ -303,7 +307,7 @@ describe('voice settings for learners', () => {
     render(<VoiceSettings />);
     await ready();
     const english = screen.getByLabelText('Giọng tiếng Anh');
-    expect(within(english).getByRole('option', { name: 'Emma' })).toBeInTheDocument();
+    expect(within(english).getByRole('option', { name: 'Mai Teacher' })).toBeInTheDocument();
     expect(within(english).queryByRole('option', { name: /Nam|Nữ/ })).not.toBeInTheDocument();
   });
 

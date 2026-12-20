@@ -22,7 +22,7 @@ from app.schemas.chat import Input
 from app.schemas.speech import SpeechLanguage
 from app.services.gemini_voice import GeminiVoiceManager
 from app.services.realtime import RealtimeManager
-from app.services.speech import SpeechService
+from app.services.speech import MAI_TEACHER_VI_ID, SpeechService
 
 router = APIRouter(prefix="/api", tags=["voice"])
 
@@ -53,7 +53,9 @@ async def voice_catalog(user: User, request: Request) -> Record:
             "provider": "blaze",
             "stt_mode": settings.blaze_stt_mode,
             "default_voice": (
-                "HN-Nam-1-BL" if "HN-Nam-1-BL" in catalog else next(iter(catalog), None)
+                MAI_TEACHER_VI_ID
+                if MAI_TEACHER_VI_ID in catalog
+                else next(iter(catalog), None)
             ),
             "voices": [voice.model_dump() for voice in catalog.values()],
         }

@@ -512,7 +512,7 @@ export function Shadowing({ preview = false }: { preview?: boolean }) {
         text: clean,
         language: 'en',
         speed: Math.max(0.5, Math.min(2, rate * preference)),
-        speaker_id: document.documentElement.dataset.speechVoice || 'UK-Nu-1-TM',
+        speaker_id: document.documentElement.dataset.speechVoice || 'Female-MaiTeacher',
       });
       let clip = clips.current.get(body);
       if (!clip) {

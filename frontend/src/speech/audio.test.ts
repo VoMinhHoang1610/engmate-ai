@@ -127,7 +127,7 @@ describe('Blaze speech in the browser', () => {
     expect(JSON.parse(request.mock.calls[0][1].body)).toMatchObject({
       text: 'Hello',
       speed: 0.75,
-      speaker_id: 'UK-Nu-1-TM',
+      speaker_id: 'Female-MaiTeacher',
     });
     expect(players[0].play).toHaveBeenCalledOnce();
   });
@@ -366,7 +366,7 @@ describe('Blaze speech in the browser', () => {
           text: 'Hello',
           language: 'en',
           speed: 0.85,
-          speaker_id: 'UK-Nu-1-TM',
+          speaker_id: 'Female-MaiTeacher',
         }),
         headers: { 'Content-Type': 'application/json' },
         signal: expect.any(AbortSignal),

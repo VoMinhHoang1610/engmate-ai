@@ -48,7 +48,7 @@ async def test_dialogue_tts_preserves_voice_and_joins_only_a_finished_stream() -
         "query": "Hello",
         "language": "en",
         "audio_speed": "1.2",
-        "speaker_id": "UK-Nu-1-TM",
+        "speaker_id": "Female-MaiTeacher",
         "audio_format": "mp3",
         "normalization": "basic",
         "audio_quality": 64,
@@ -132,7 +132,7 @@ async def test_tts_job_and_audio() -> None:
             payload = json.loads(request.content)
             assert payload["query"] == "Hello"
             assert payload["language"] == "en"
-            assert payload["speaker_id"] == "UK-Nu-1-TM"
+            assert payload["speaker_id"] == "Female-MaiTeacher"
             assert payload["audio_format"] == "mp3"
             assert "media_type" not in payload
             return httpx.Response(202, json={"id": "job-1"})
@@ -387,7 +387,7 @@ async def test_local_demo_rejects_foreign_origin() -> None:
 
 
 async def test_voice_catalog() -> None:
-    """Filter language, normalize gender and strip provider-specific fields."""
+    """Restrict exposed catalog to Mai Teacher for both languages and strip extras."""
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/v1/tts/options"
@@ -396,8 +396,8 @@ async def test_voice_catalog() -> None:
             json={
                 "speakers": [
                     {
-                        "id": "voice-1",
-                        "name": " Alice ",
+                        "id": "Female-MaiTeacher",
+                        "name": " Mai Teacher ",
                         "language": "en",
                         "gender": "Female",
                         "audio_preview": "https://private.example/clip",
@@ -408,17 +408,35 @@ async def test_voice_catalog() -> None:
                         "language": "en",
                         "gender": "Male",
                     },
-                    {"id": "voice-3", "name": "Other", "language": "en"},
-                    {"id": "voice-vi", "name": "Vietnamese", "language": "vi"},
+                    {
+                        "id": "Female-MaiTeacher-Vi",
+                        "name": "Mai Teacher",
+                        "language": "vi",
+                        "gender": "Female",
+                    },
+                    {"id": "HN-Nam-1-BL", "name": "Vietnamese", "language": "vi"},
                 ]
             },
         )
 
-    result = await service(handler).voices("en")
-    assert [voice.model_dump() for voice in result] == [
-        {"id": "voice-1", "name": "Alice", "language": "en", "gender": "female"},
-        {"id": "voice-2", "name": "Brian", "language": "en", "gender": "male"},
-        {"id": "voice-3", "name": "Other", "language": "en", "gender": None},
+    adapter = service(handler)
+    en_result = await adapter.voices("en")
+    vi_result = await adapter.voices("vi")
+    assert [voice.model_dump() for voice in en_result] == [
+        {
+            "id": "Female-MaiTeacher",
+            "name": "Mai Teacher",
+            "language": "en",
+            "gender": "female",
+        }
+    ]
+    assert [voice.model_dump() for voice in vi_result] == [
+        {
+            "id": "Female-MaiTeacher-Vi",
+            "name": "Mai Teacher",
+            "language": "vi",
+            "gender": "female",
+        }
     ]
 
 
@@ -438,12 +456,21 @@ async def test_invalid_voice_catalog(payload: object) -> None:
 
 
 async def test_voice_route() -> None:
-    """Expose a typed catalog through the same protected speech dependency."""
+    """Expose only Mai Teacher through the protected speech catalog route."""
     app = create_app(Settings())
     app.dependency_overrides[speech_service] = lambda: service(
         lambda _: httpx.Response(
             200,
-            json={"speakers": [{"id": "voice-1", "name": "Alice", "language": "en"}]},
+            json={
+                "speakers": [
+                    {
+                        "id": "Female-MaiTeacher",
+                        "name": "Mai Teacher",
+                        "language": "en",
+                    },
+                    {"id": "other-en", "name": "Alice", "language": "en"},
+                ]
+            },
         )
     )
     async with httpx.AsyncClient(
@@ -451,5 +478,28 @@ async def test_voice_route() -> None:
     ) as client:
         response = await client.get("/api/speech/voices?language=en")
         assert response.status_code == 200
-        assert response.json()[0]["id"] == "voice-1"
+        assert [v["id"] for v in response.json()] == ["Female-MaiTeacher"]
         assert (await client.get("/api/speech/voices?language=bad")).status_code == 422
+
+
+async def test_tts_clamps_non_mai_speaker_for_vietnamese_and_english() -> None:
+    """Even explicit non-Mai speaker IDs are clamped to Mai Teacher."""
+    seen: list[tuple[str, str]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            payload = json.loads(request.content)
+            seen.append((payload["language"], payload["speaker_id"]))
+            return httpx.Response(202, json={"id": "job-1"})
+        if request.url.path.endswith("info"):
+            return httpx.Response(200, json={"status": "completed"})
+        return httpx.Response(200, content=MP3)
+
+    adapter = service(handler)
+    await adapter.synthesize(
+        TTSRequest(text="Xin chào", language="vi", speaker_id="HN-Nam-1-BL")
+    )
+    await adapter.synthesize(
+        TTSRequest(text="Hello", language="vi", speaker_id="Female-MaiTeacher-Vi")
+    )
+    assert seen == [("vi", "Female-MaiTeacher-Vi"), ("vi", "Female-MaiTeacher-Vi")]

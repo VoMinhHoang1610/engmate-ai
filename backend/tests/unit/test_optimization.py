@@ -198,8 +198,20 @@ async def test_bilingual_catalog_is_single_flight_and_errors_are_not_cached() ->
             200,
             json={
                 "speakers": [
-                    {"id": "vi-voice", "name": "VI", "language": "vi"},
-                    {"id": "en-voice", "name": "EN", "language": "en"},
+                    {
+                        "id": "Female-MaiTeacher-Vi",
+                        "name": "Mai Teacher",
+                        "language": "vi",
+                        "gender": "Female",
+                    },
+                    {
+                        "id": "Female-MaiTeacher",
+                        "name": "Mai Teacher",
+                        "language": "en",
+                        "gender": "Female",
+                    },
+                    {"id": "ignored-vi", "name": "Other VI", "language": "vi"},
+                    {"id": "ignored-en", "name": "Other EN", "language": "en"},
                 ]
             },
         )
@@ -213,8 +225,8 @@ async def test_bilingual_catalog_is_single_flight_and_errors_are_not_cached() ->
         with pytest.raises(HTTPException):
             await service.voices("en")
         vi, en = await asyncio.gather(service.voices("vi"), service.voices("en"))
-        assert [v.id for v in vi] == ["vi-voice"]
-        assert [v.id for v in en] == ["en-voice"]
+        assert [v.id for v in vi] == ["Female-MaiTeacher-Vi"]
+        assert [v.id for v in en] == ["Female-MaiTeacher"]
         await SpeechService(config, http_client=client, catalog_cache=cache).voices(
             "en"
         )

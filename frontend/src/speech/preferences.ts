@@ -7,9 +7,13 @@ export interface SpeechPreferences {
   readonly rate: number;
 }
 
+export const MAI_TEACHER_EN = 'Female-MaiTeacher';
+export const MAI_TEACHER_VI = 'Female-MaiTeacher-Vi';
+const STORAGE_VERSION = 2;
+
 const defaults: SpeechPreferences = Object.freeze({
-  voiceEn: 'UK-Nu-1-TM',
-  voiceVi: 'HN-Nam-1-BL',
+  voiceEn: MAI_TEACHER_EN,
+  voiceVi: MAI_TEACHER_VI,
   dialogueVoice: null,
   rate: 1,
 });
@@ -37,7 +41,7 @@ function readStored(username: string): SpeechPreferences {
     const record = value as Record<string, unknown>;
     if (
       Object.keys(record).length !== 5 ||
-      record.version !== 1 ||
+      record.version !== STORAGE_VERSION ||
       !validVoice(record.voiceEn) ||
       !validVoice(record.voiceVi) ||
       (record.dialogueVoice !== null && !validVoice(record.dialogueVoice)) ||
@@ -81,7 +85,7 @@ function persist(): boolean {
   try {
     localStorage.setItem(
       `engmate-speech:${activeUsername}`,
-      JSON.stringify({ version: 1, ...snapshot }),
+      JSON.stringify({ version: STORAGE_VERSION, ...snapshot }),
     );
     return true;
   } catch {

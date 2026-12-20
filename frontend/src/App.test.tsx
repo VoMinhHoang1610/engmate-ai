@@ -1240,7 +1240,7 @@ describe('conversation-only application', () => {
     fireEvent.click(screen.getByRole('button', { name: /Menu tài khoản/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất' }));
     await screen.findByRole('heading', { name: 'Đăng nhập' });
-    expect(document.documentElement.dataset.speechVoice).toBe('UK-Nu-1-TM');
+    expect(document.documentElement.dataset.speechVoice).toBe('Female-MaiTeacher');
     fireEvent.change(screen.getByLabelText('Tài khoản hoặc email'), {
       target: { value: 'learner' },
     });

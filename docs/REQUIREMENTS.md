@@ -1,5 +1,11 @@
 # Yêu cầu EngMate-AI — lớp học đối thoại TOEIC, 2026-10-18
 
+## Gia sư tiếng Anh toàn diện & Giọng đọc cố định Mai Teacher · 20/12/2026
+
+- **Đã triển khai & đã kiểm thử tự động (`persona.v9` + khóa giọng Blaze):**
+  - AI hoạt động như gia sư tiếng Anh toàn diện, phản hồi đầy đủ mọi câu hỏi liên quan đến việc học tiếng Anh (kế hoạch học tập ngắn/dài hạn, phương pháp ôn luyện, từ vựng, ngữ pháp, phát âm, dịch thuật, sửa bài, giao tiếp công việc/phỏng vấn, TOEIC/IELTS và đóng vai luyện tập), giữ nguyên biên bảo mật và ranh giới phase bài học.
+  - Toàn bộ phản hồi giọng nói tiếng Anh và tiếng Việt dùng duy nhất giọng **Mai Teacher** (`Female-MaiTeacher` cho `en`, `Female-MaiTeacher-Vi` cho `vi`) ở cả catalog lẫn tổng hợp TTS batch/realtime.
+
 ## Phản hồi thoại · 20/12/2026
 
 **Đang kiểm chứng.** Mục tiêu bắt đầu phát tiếng trong 3–5 giây sau khi người học

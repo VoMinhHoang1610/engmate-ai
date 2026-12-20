@@ -72,10 +72,10 @@ async def test_authenticated_bilingual_blaze_catalog(
         if language == "vi":
             return [
                 SpeechVoice(
-                    id="HN-Nam-1-BL" if preferred else "vi-other",
-                    name="Thầy Mate",
+                    id="Female-MaiTeacher-Vi" if preferred else "vi-other",
+                    name="Mai Teacher",
                     language="vi",
-                    gender="male",
+                    gender="female",
                 )
             ]
         return [SpeechVoice(id="en-voice", name="English", language="en")]
@@ -92,7 +92,9 @@ async def test_authenticated_bilingual_blaze_catalog(
     assert response.status_code == 200 and data["provider"] == "blaze"
     assert sorted(calls) == ["en", "vi"]
     assert data["default_voice"] == (
-        None if preferred is None else "HN-Nam-1-BL" if preferred else "vi-other"
+        None
+        if preferred is None
+        else "Female-MaiTeacher-Vi" if preferred else "vi-other"
     )
     if preferred is not None:
         assert {voice["language"] for voice in data["voices"]} == {"vi", "en"}

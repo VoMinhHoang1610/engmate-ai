@@ -13,7 +13,12 @@ import { mergeMessages, messageCursor } from './api/messages';
 import { layGiongDoc, type GiongDoc } from './api/voices';
 import { useThuAm } from './hooks/useThuAm';
 import { docVanBan, dungDoc } from './speech/audio';
-import { setSpeechVoice, useSpeechPreferences } from './speech/preferences';
+import {
+  MAI_TEACHER_EN,
+  MAI_TEACHER_VI,
+  setSpeechVoice,
+  useSpeechPreferences,
+} from './speech/preferences';
 import { LinhThu } from './components/LinhThu';
 import { BieuTuong } from './components/BieuTuong';
 import { AudioSettingsMenu } from './components/AudioSettingsMenu';
@@ -508,9 +513,13 @@ export function Chat({
             setSpeechVoice(speechLanguage, e.target.value);
           }}
         >
-          <option value={speechLanguage === 'en' ? 'UK-Nu-1-TM' : 'HN-Nam-1-BL'}>
-            Giọng mặc định
-          </option>
+          {!voices.some(
+            (v) => v.id === (speechLanguage === 'en' ? MAI_TEACHER_EN : MAI_TEACHER_VI),
+          ) && (
+            <option value={speechLanguage === 'en' ? MAI_TEACHER_EN : MAI_TEACHER_VI}>
+              Mai Teacher
+            </option>
+          )}
           {voices.map((v) => (
             <option key={v.id} value={v.id}>
               {v.name}

@@ -217,7 +217,7 @@ if (width && !params.has('frame')) {
       const language = url.searchParams.get('language') === 'en' ? 'en' : 'vi';
       return json([
         {
-          id: language === 'en' ? 'UK-Nu-1-TM' : 'HN-Nam-1-BL',
+          id: language === 'en' ? 'Female-MaiTeacher' : 'Female-MaiTeacher-Vi',
           name: 'Giọng mẫu',
           language,
           gender: language === 'en' ? 'female' : 'male',

@@ -9,13 +9,13 @@ import {
 } from './preferences';
 
 const defaults = {
-  voiceEn: 'UK-Nu-1-TM',
-  voiceVi: 'HN-Nam-1-BL',
+  voiceEn: 'Female-MaiTeacher',
+  voiceVi: 'Female-MaiTeacher-Vi',
   dialogueVoice: null,
   rate: 1,
 };
 const saved = {
-  version: 1,
+  version: 2,
   voiceEn: 'UK-Nam-1-DT',
   voiceVi: 'HN-Nu-2-BL',
   dialogueVoice: 'UK-Nam-1-DT',
@@ -50,7 +50,7 @@ describe('account speech preferences', () => {
       rate: 0.75,
     });
     const stored: unknown = JSON.parse(localStorage.getItem('engmate-speech:learner')!);
-    expect(stored).toEqual({ version: 1, ...getSpeechPreferences() });
+    expect(stored).toEqual({ version: 2, ...getSpeechPreferences() });
     expect(document.documentElement.dataset.speechVoice).toBe(saved.voiceEn);
     expect(document.documentElement.dataset.speechVoiceVi).toBe(saved.voiceVi);
     expect(document.documentElement.dataset.speechRate).toBe('0.75');
@@ -132,7 +132,8 @@ describe('account speech preferences', () => {
     '{',
     'null',
     '[]',
-    JSON.stringify({ ...saved, version: 2 }),
+    JSON.stringify({ ...saved, version: 1 }),
+    JSON.stringify({ ...saved, version: 3 }),
     JSON.stringify({ ...saved, extra: 'unknown' }),
     JSON.stringify({ voiceEn: saved.voiceEn }),
     JSON.stringify({ ...saved, voiceEn: '<script>' }),

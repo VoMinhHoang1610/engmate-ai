@@ -1,6 +1,18 @@
 # Prompt và AI
 
-## Runtime v8 — 20/11/2026, chưa nghiệm thu bằng provider thật
+## Runtime v9 — 20/12/2026
+
+Runtime chọn `persona.v9` (`backend/app/prompts/persona.v9.txt`); toàn bộ file
+`persona.v6`–`v8`, `lesson.v1` và `voice-identity.v1` giữ nguyên byte hash để
+bảo toàn đối chứng lịch sử. `persona.v9` mở rộng phạm vi sang gia sư tiếng Anh
+cá nhân toàn diện: giải đáp mọi yêu cầu liên quan đến việc học tiếng Anh gồm lập
+kế hoạch học tập theo ngày/tuần/dài hạn, lộ trình và phương pháp học, toàn bộ kỹ
+năng ngôn ngữ, dịch thuật, sửa bài, giao tiếp công việc/phỏng vấn, chiến lược
+TOEIC/IELTS và đóng vai luyện tập tự do. Chỉ từ chối các yêu cầu hoàn toàn tách
+rời khỏi việc học tiếng Anh; giữ nguyên định dạng văn bản thuần, danh sách `1..30`
+từ, bảo mật dữ liệu cá nhân và ranh giới phase bài học.
+
+## Lịch sử Runtime v8 — 20/11/2026, chưa nghiệm thu bằng provider thật
 
 Runtime chọn `persona.v8`; v7 và các thành phần ghép của chiến dịch v7 giữ
 nguyên. V8 trả danh sách tối đa 30 từ, mặc định 10; có ví dụ khi N≤10,
@@ -58,9 +70,11 @@ bảo vệ quyền, answer key hoặc tiến độ ở server.
 | persona v4 | `persona.v4.txt` | Lịch sử ngôn ngữ theo lượt |
 | persona v5 | `persona.v5.txt` | Lịch sử giảng → mẫu → luyện → nhận xét → ôn |
 | persona v6 | `persona.v6.txt` | Bất biến; baseline giọng/xưng hô, dùng đối chứng eval |
-| persona v7 | `persona.v7.txt` | Hiện hành; thêm SCOPE, chuyển hướng giữ phase, ngoại lệ khẩn cấp |
+| persona v7 | `persona.v7.txt` | Bất biến; khóa SHA-256 của chiến dịch eval v7 |
+| persona v8 | `persona.v8.txt` | Bất biến; danh sách từ vựng 1–30 và văn bản thuần |
+| persona v9 | `persona.v9.txt` | Hiện hành; gia sư tiếng Anh toàn diện (kế hoạch, phương pháp & mọi kỹ năng) |
 | lesson v1 | `lesson.v1.txt` | Hướng dẫn theo phase 0–4, dùng khi conversation marker là `toeic.v1` |
-| voice identity v1 | `voice-identity.v1.txt` | Xưng hô theo metadata giọng hiện tại, thêm khi `prepare()` nhận voice |
+| voice identity v1 / v2 | `voice-identity.v1.txt`, `voice-identity.v2.txt` | Xưng hô theo metadata giọng hiện tại (`v2` ưu tiên mở đầu câu ngắn trực tiếp) |
 
 `persona.v1.txt` và `practice.v1.txt` không còn trong thư mục hiện tại. Mô tả
 về mock production/chấm speaking-writing trong bản tài liệu cũ không phản ánh

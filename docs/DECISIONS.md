@@ -984,3 +984,10 @@ Dùng WebSocket `2.0-realtime` cho hội thoại đã bật realtime để bỏ 
 trạng thái và tải job riêng. Giữ hợp đồng MP3 và hàng đợi phát hiện có. Chỉ
 chuyển về batch trước khi gửi câu cho Blaze nhằm tránh tính phí hai lần. Dùng
 chung ngữ cảnh TLS có xác minh chứng chỉ cho cả hai loại WebSocket.
+
+## Nới lỏng phạm vi gia sư (`persona.v9`) & Thống nhất một giọng `Mai Teacher` · 20/12/2026
+
+- **Bối cảnh:** Danh sách `Help only with...` hẹp trong `persona.v8.txt` kết hợp quy tắc cấm `personal advice` khiến model từ chối các câu hỏi thiết thực về học tiếng Anh như *"bạn hãy lên cho tôi một kế hoạch chi tiết để học tiếng anh hiệu quả"*. Đồng thời, việc mở toàn bộ ~275 giọng cộng đồng/Blaze với mặc định khác người giữa tiếng Anh (`UK-Nu-1-TM`) và tiếng Việt (`HN-Nam-1-BL`) gây thiếu đồng nhất nhân vật gia sư theo yêu cầu sản phẩm mới.
+- **Lựa chọn:**
+  1. Tạo `persona.v9.txt` (giữ bất biến `persona.v6`–`v8` để không phá vỡ lịch sử kiểm định hash), định nghĩa rõ mọi câu hỏi về lập kế hoạch học tập, lộ trình ngắn/dài hạn, phương pháp ghi nhớ, lịch ôn luyện và mọi kỹ năng/ngữ cảnh sử dụng tiếng Anh đều nằm trong phạm vi gia sư; chỉ từ chối các tác vụ chuyên môn hoàn toàn tách rời khỏi việc học tiếng Anh.
+  2. Khóa ở cả tầng backend (`resolve_speaker_id` + lọc `load_voices`) và frontend (`preferences.ts` `version: 2`, `audio.ts`, `blaze.ts`, `Shadowing*.tsx`) về duy nhất giọng **Mai Teacher** của Blaze (`Female-MaiTeacher` cho tiếng Anh và `Female-MaiTeacher-Vi` cho tiếng Việt, giới tính `female` → xưng `cô Mate`). Nâng `STORAGE_VERSION = 2` giúp trình duyệt của người dùng cũ tự chuyển sang giọng Mai Teacher ngay khi tải lại trang mà không bị kẹt lựa chọn giọng cũ đã ẩn khỏi catalog.

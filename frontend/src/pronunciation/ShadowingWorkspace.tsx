@@ -362,7 +362,7 @@ export function ShadowingWorkspace() {
         text: text.trim(),
         language: 'en',
         speed: effectiveSpeed,
-        speaker_id: document.documentElement.dataset.speechVoice || 'UK-Nu-1-TM',
+        speaker_id: document.documentElement.dataset.speechVoice || 'Female-MaiTeacher',
       });
       const cached = ttsCacheRef.current.get(payload);
       if (cached) return cached;

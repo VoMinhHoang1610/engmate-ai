@@ -99,10 +99,10 @@ thất bại, có thể dùng batch. Sau khi bắt đầu gửi văn bản, khô
 Body JSON:
 
 ```json
-{"text":"Hello. Welcome to EngMate.","language":"en","speaker_id":"UK-Nu-1-TM","speed":1}
+{"text":"Hello. Welcome to EngMate.","language":"en","speaker_id":"Female-MaiTeacher","speed":1}
 ```
 
-`text` 1–2000 ký tự sau trim; `language` en/vi (mặc định en); `speed` 0.5–2. Bỏ speaker_id sẽ dùng UK-Nu-1-TM cho tiếng Anh, HN-Nam-1-BL cho tiếng Việt.
+`text` 1–2000 ký tự sau trim; `language` en/vi (mặc định en); `speed` 0.5–2. Hệ thống hiện giới hạn cố định một giọng phản hồi duy nhất là **Mai Teacher** cho cả hai ngôn ngữ (`Female-MaiTeacher` cho tiếng Anh và `Female-MaiTeacher-Vi` cho tiếng Việt); bỏ `speaker_id` hoặc gửi mã giọng ngoài Mai Teacher đều được backend quy về đúng giọng Mai Teacher tương ứng.
 
 Response 200 là MP3 với Content-Type `audio/mpeg`. Backend tạo một job qua `/v1/tts`, poll `/v1/tts/{id}/info` (0,2 giây trong 1 giây đầu, sau đó 0,35 giây rồi 0,5 giây), rồi tải `/download`. Không chuyển token hoặc URL cần Bearer xuống trình duyệt. Giới hạn chờ job 90 giây, request mạng 30 giây, output 8 MiB. Chỉ khi tạo job bị `429` mới thử lại tối đa hai lần sau 0,6/1,2 giây; lỗi tạo job khác, job `failed/error/cancelled`, audio sai hoặc lỗi mạng không được replay để tránh nhân phí. Log lỗi chỉ gồm operation/status/reason/số byte, không có job ID, URL, body, token hay nội dung câu. Job ở Blaze có thể vẫn chạy khi client timeout/disconnect; backend chưa lưu job để khôi phục.
 
@@ -137,9 +137,7 @@ lượt, không phải p50/p95 hoặc đánh giá chất lượng/thiết bị t
 
 ## Chọn giọng trong Cài đặt
 
-GET `/api/speech/voices?language=en` lấy danh sách speaker hiện tại từ `/v1/tts/options` của Blaze. Backend chỉ trả id/name/language/gender, lọc ngôn ngữ và giữ key server-side. UI chia giọng nam/nữ; có trạng thái tải, lỗi, tải lại, nghe thử và dừng. Cài đặt `giongDoc` lưu vào localStorage, ánh xạ vào speaker_id của mọi TTS request. Mức mặc định Helen giữ tương thích dữ liệu cũ; không thêm cột hoặc migration SQL. Giọng đã lưu chưa có trong catalog được giữ để người dùng chọn lại, không tự đổi lựa chọn.
-
-Chrome đã kiểm tra 27 giọng en, chọn Alice, tải lại trang, nghe thử và phát câu Speaking bằng đúng speaker_id. Desktop/mobile hiển thị được selector.
+GET `/api/speech/voices?language=en|vi` lọc từ `/v1/tts/options` của Blaze và hiện chỉ trả duy nhất giọng **Mai Teacher** (`Female-MaiTeacher` cho `en`, `Female-MaiTeacher-Vi` cho `vi`, `gender="female"`), giữ key server-side. Cài đặt giọng đọc lưu ở `localStorage` (`version: 2`, tự nâng cấp từ cấu hình `version: 1` cũ về Mai Teacher để tránh kẹt giọng không còn mở) và cho phép nghe thử/dừng theo từng ngôn ngữ cùng điều chỉnh tốc độ đọc.
 
 ## Lịch sử tối ưu giọng máy (đã thay thế)
 

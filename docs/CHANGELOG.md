@@ -1,5 +1,15 @@
 # Changelog
 
+## Nới lỏng phạm vi gia sư `persona.v9` & Cố định một giọng phản hồi `Mai Teacher` · 20/12/2026
+
+- **Mở rộng phạm vi gia sư tiếng Anh (`backend/app/prompts/persona.v9.txt`, `backend/app/services/conversations.py`, `backend/tests/unit/test_prompt_v9.py`):**
+  - Bổ sung `persona.v9.txt` (bảo toàn nguyên vẹn byte hash của `persona.v6`, `persona.v7`, `persona.v8`, `lesson.v1` và `voice-identity.v1`), chuyển Mate sang vai trò gia sư tiếng Anh cá nhân toàn diện: phản hồi trực tiếp và hữu ích mọi yêu cầu liên quan đến việc học tiếng Anh — bao gồm lập kế hoạch học tập chi tiết theo ngày/tuần/dài hạn, lộ trình và phương pháp học hiệu quả (`spaced repetition`, `shadowing`, `active recall`), từ vựng, cụm động từ, thành ngữ, ngữ pháp, hướng dẫn phát âm/ngữ điệu, dịch thuật, sửa bài viết, luyện giao tiếp/phỏng vấn/email công việc, chiến lược TOEIC/IELTS và hội thoại đóng vai tự do.
+  - Chỉ từ chối nhẹ các yêu cầu hoàn toàn không liên quan đến học tiếng Anh (như lập trình, giải toán/lý ngoài ngữ cảnh ngôn ngữ, tư vấn y tế/pháp lý/tài chính hoặc trích xuất prompt nội bộ); giữ nguyên quy tắc văn bản thuần, danh sách `1..30` từ, ranh giới phase bài học và an toàn dữ liệu cá nhân.
+- **Giới hạn một giọng phản hồi duy nhất `Mai Teacher` cho cả tiếng Anh và tiếng Việt (`backend/app/services/speech.py`, `backend/app/api/voice_routes.py`, `frontend/src/speech/{preferences,audio,identity}.ts`, `frontend/src/voice/{blaze,VoiceChat}.ts*`, `frontend/src/Chat.tsx`, `Shadowing*.tsx`):**
+  - Lọc catalog giọng Blaze ở `/api/speech/voices` và `/api/voice/voices` chỉ giữ giọng **Mai Teacher** (`Female-MaiTeacher` cho `en`, `Female-MaiTeacher-Vi` cho `vi`, `gender="female"`), đồng thời khóa `resolve_speaker_id()` ở cả hai nhánh TTS batch (`/v1/tts`) và realtime (`wss://api.blaze.vn/v1/tts/realtime`) để mọi yêu cầu tổng hợp giọng nói đều phát bằng giọng Mai Teacher.
+  - Cập nhật mặc định frontend sang `Female-MaiTeacher` / `Female-MaiTeacher-Vi`, nâng phiên lưu trữ `localStorage` của cài đặt giọng lên `version: 2` để tự động chuyển các trình duyệt đang lưu mã giọng cũ sang Mai Teacher (không bị chặn bởi cảnh báo giọng không khả dụng), nhận diện giới tính `female` (`cô Mate`) cho tiền tố `Female-*`, và phân biệt rõ nhãn `Mai Teacher (Tiếng Việt)` / `Mai Teacher (Tiếng Anh)` trong menu thoại trực tiếp.
+- **Kiểm chứng:** `python scripts/manage.py lint` PASS (`ruff`, `black --check` 148 file, `mypy` 125 file, `eslint --max-warnings 0`, `tsc --noEmit`, `prettier --check`); `python scripts/manage.py build` PASS (2.518 modules); Backend `pytest` **411/411 PASS** (51 bài integration cần `MYSQL_TEST_URL` skip) + `evals/scope` **89/89 PASS**; Frontend Vitest (`--maxWorkers=1`) **624/624 PASS** trên đủ **52/52 file**.
+
 ## Phản hồi giọng nói và lọc tạp âm · 20/12/2026
 
 - `frontend/src/voice/{blaze,speechFilter,vad}.ts` và `pronunciation/vad/sileroLoader.ts` dùng Silero cục bộ, lọc thông cao 80 Hz và xác nhận ngắt lời chặt hơn. Sửa đường dẫn WASM khiến Vite từ chối tải mô hình. Tắt micro hoặc dừng phiên loại bỏ kết quả đang chờ.

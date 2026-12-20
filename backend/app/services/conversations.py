@@ -30,7 +30,7 @@ from app.services.common import (
 )
 from app.services.voice_identity import voice_instructions
 
-PROMPT_VERSION = "persona.v8"
+PROMPT_VERSION = "persona.v9"
 PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / f"{PROMPT_VERSION}.txt"
 NATIVE_VOICE_PROMPT_PATH = PROMPT_PATH.with_name("native-voice.v1.txt")
 TEXT_CONTEXT_MESSAGES = 20

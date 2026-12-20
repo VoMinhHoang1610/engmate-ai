@@ -229,8 +229,7 @@ Mặc định `VOICE_PROVIDER=blaze`, độc lập với `LLM_PROVIDER=gemini`.
 Gemini và Blaze được cấu hình. Đây là trạng thái cấu hình, chưa xác minh quota.
 
 `GET /api/voice/voices` cần bearer, gọi catalog Blaze và trả
-`{provider:"blaze",default_voice,voices:[{id,name,language,gender}]}` cho cả `vi` và
-`en`. Mặc định chọn `HN-Nam-1-BL` nếu có, nếu không chọn ID đầu trong catalog;
+`{provider:"blaze",stt_mode,default_voice,voices:[{id,name,language,gender}]}` giới hạn ở giọng **Mai Teacher** cho cả `vi` (`Female-MaiTeacher-Vi`) và `en` (`Female-MaiTeacher`). Mặc định chọn `Female-MaiTeacher-Vi` nếu có, nếu không chọn ID đầu trong catalog;
 catalog rỗng không cho bắt đầu thoại. Không trả khóa API.
 
 Trong chế độ Blaze, frontend gửi WAV vào `/api/speech/stt?language=vi|en`, gửi

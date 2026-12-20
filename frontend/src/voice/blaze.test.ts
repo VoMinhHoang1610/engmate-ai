@@ -692,11 +692,14 @@ describe('Blaze speech with a text-only Gemini brain', () => {
     expect(streamTurn).not.toHaveBeenCalled();
     socket.event({ type: 'final', text: 'I would like to learn.' });
     await flush();
-    expect(vi.mocked(streamTurn).mock.calls[0][1].message).toBe('I would like to learn.');
+    expect(vi.mocked(streamTurn).mock.calls[0][1]).toMatchObject({
+      message: 'I would like to learn.',
+      voice_gender: 'female',
+    });
     expect(JSON.parse(String(vi.mocked(apiFetch).mock.calls[0][1]?.body))).toMatchObject({
       realtime: true,
       language: 'en',
-      speaker_id: 'UK-Nu-1-TM',
+      speaker_id: 'Female-MaiTeacher',
     });
     expect(vi.mocked(apiFetch).mock.calls.every(([path]) => !path.includes('/stt'))).toBe(true);
     expect(Player.instances[0].play).toHaveBeenCalledOnce();

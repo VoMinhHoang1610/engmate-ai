@@ -53,9 +53,9 @@ def test_exact_prompt_bytes(name: str, expected: str) -> None:
 
 def test_v8_policy_and_legacy_campaign_dependencies() -> None:
     """Check the approved contract without claiming that an LLM follows it."""
-    prompt = read_prompt(conversations.PROMPT_PATH)
-    assert conversations.PROMPT_VERSION == "persona.v8"
-    assert conversations.PROMPT_PATH == PROMPTS / "persona.v8.txt"
+    prompt = read_prompt(PROMPTS / "persona.v8.txt")
+    assert conversations.PROMPT_VERSION == "persona.v9"
+    assert conversations.PROMPT_PATH == PROMPTS / "persona.v9.txt"
     assert learning.LESSON_PROMPT_PATH == PROMPTS / "lesson.v1.txt"
     for rule in (
         "provide exactly N distinct English words",

@@ -26,8 +26,8 @@ LESSON_ID = "foundation-work-office-introductions"
 
 def test_versioned_scope_prompt_preserves_v6() -> None:
     """Require a new bounded persona while preserving the reviewed v6 baseline."""
-    assert conversations.PROMPT_VERSION == "persona.v8"
-    assert conversations.PROMPT_PATH == PROMPTS / "persona.v8.txt"
+    assert conversations.PROMPT_VERSION == "persona.v9"
+    assert conversations.PROMPT_PATH == PROMPTS / "persona.v9.txt"
     v6 = read_prompt(PROMPTS / "persona.v6.txt")
     assert hashlib.sha256(v6.replace("\r\n", "\n").encode()).hexdigest() == V6_SHA256
     v7 = read_prompt(PROMPTS / "persona.v7.txt")
@@ -174,7 +174,7 @@ async def test_prepare_composes_private_lesson_in_order(
     for check in lesson.checks:
         assert check.id not in turn.prompt
         assert json.dumps(check.model_dump(), ensure_ascii=False) not in turn.prompt
-    assert repo.insert.call_args_list[-1].kwargs["PromptVersion"] == "persona.v8"
+    assert repo.insert.call_args_list[-1].kwargs["PromptVersion"] == "persona.v9"
     update.assert_not_called()
     assert server_progress["Phase"] == phase
     # The fake verifies the technical call surface; its text is not a quality eval.
